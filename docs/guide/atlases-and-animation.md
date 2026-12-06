@@ -67,9 +67,13 @@ protected override async Task OnStart()
 
 private void DrawPanel(SpriteBatch spriteBatch)
 {
-    this.panel.Draw(spriteBatch, new RectangleInt(20, 20, 300, 120), Color.White);
+    this.panel.Draw(spriteBatch, new Rectangle(20, 20, 300, 120), Color.White);
 }
 ```
+
+The bounds needn't be whole pixels, so a panel can move or grow smoothly. A scale draws the caps at
+another size, as for a picture kept at twice the size it's shown: `panel.Draw(spriteBatch, bounds,
+Color.White, 0.5f)`. Caps too large for the bounds shrink evenly until they fit.
 
 `NinePatch.FromRegion` uses the caps of a region from an atlas exported by a tool that records them, such
 as TexturePacker.

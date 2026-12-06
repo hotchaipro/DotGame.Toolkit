@@ -277,9 +277,8 @@ DotGame.Toolkit.Graphics.ITextureSource.Bounds.get -> DotGame.Framework.Rectangl
 DotGame.Toolkit.Graphics.ITextureSource.PackedFrame.get -> DotGame.Framework.RectangleInt
 DotGame.Toolkit.Graphics.ITextureSource.Texture.get -> DotGame.Framework.Graphics.Texture!
 DotGame.Toolkit.Graphics.NinePatch
-DotGame.Toolkit.Graphics.NinePatch.Draw(DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Framework.Rectangle bounds, DotGame.Framework.Color color, float capScale) -> void
-DotGame.Toolkit.Graphics.NinePatch.Draw(DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Framework.RectangleInt bounds) -> void
-DotGame.Toolkit.Graphics.NinePatch.Draw(DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Framework.RectangleInt bounds, DotGame.Framework.Color color) -> void
+DotGame.Toolkit.Graphics.NinePatch.Draw(DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Framework.Rectangle bounds, DotGame.Framework.Color color, float scale = 1) -> void
+DotGame.Toolkit.Graphics.NinePatch.Draw(DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Framework.Rectangle bounds) -> void
 DotGame.Toolkit.Graphics.NinePatch.NinePatch(DotGame.Toolkit.Graphics.ITextureSource! source, DotGame.Toolkit.ThicknessInt caps) -> void
 DotGame.Toolkit.Graphics.NinePatch.NinePatch(DotGame.Toolkit.Graphics.ITextureSource! source, DotGame.Toolkit.ThicknessInt caps, DotGame.Toolkit.ThicknessInt outset) -> void
 DotGame.Toolkit.Graphics.NinePatch.Outset.get -> DotGame.Toolkit.ThicknessInt

@@ -294,12 +294,33 @@ public sealed class NinePatchTests
         AssertCovers(calls, 3, 4, 203 + extra, 154 + extra);
     }
 
-    // Fractional bounds and a cap scale
+    // Whole pixels
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(4)]
+    public void WholePixelBounds_WithCapsThatFit_LandOnWholePixels(
+        int trim)
+    {
+        // As a layout in whole pixels draws it: nothing between pixels
+        var patch = new NinePatch(Trimmed(new ThicknessInt(trim)), new ThicknessInt(20), new ThicknessInt(2));
+
+        foreach (var call in Visible(Draw(patch, 3, 4, 157, 91)))
+        {
+            Assert.Equal(MathF.Round(call.Left), call.Left);
+            Assert.Equal(MathF.Round(call.Top), call.Top);
+            Assert.Equal(MathF.Round(call.Right), call.Right, Precision);
+            Assert.Equal(MathF.Round(call.Bottom), call.Bottom, Precision);
+        }
+    }
+
+    // Fractional bounds and a scale
 
     [Theory]
     [InlineData(1f)]
     [InlineData(2f)]
-    public void CapScale_FillsFractionalBounds_WithCapsAtThatScale(
+    [InlineData(0.5f)]
+    public void Scale_FillsFractionalBounds_WithCapsAtThatScale(
         float capScale)
     {
         var patch = new NinePatch(Untrimmed(), new ThicknessInt(20));
@@ -315,7 +336,7 @@ public sealed class NinePatchTests
     }
 
     [Fact]
-    public void CapScale_TooLargeForTheBounds_ShrinksToFit()
+    public void Scale_TooLargeForTheBounds_ShrinksToFit()
     {
         var patch = new NinePatch(Untrimmed(), new ThicknessInt(20));
         var batch = new RecordingBatch();
@@ -323,6 +344,26 @@ public sealed class NinePatchTests
         patch.Draw(batch.Batch, new Rectangle(0, 0, 40, 40), Color.White, 4f);
 
         Assert.Equal(40f, Visible(batch.Calls).Max(c => c.Right), Precision);
+    }
+
+    [Fact]
+    public void Scale_ScalesTheOutsetAndTrim_WithTheCaps()
+    {
+        // Out by the outset and back in by the trim, both at half size
+        var patch = new NinePatch(Trimmed(new ThicknessInt(4)), new ThicknessInt(30), new ThicknessInt(10));
+        var batch = new RecordingBatch();
+
+        patch.Draw(batch.Batch, new Rectangle(50, 50, 100, 100), Color.White, 0.5f);
+
+        AssertCovers(Visible(batch.Calls), 47, 47, 153, 153);
+    }
+
+    [Fact]
+    public void Scale_RejectsZeroOrLess()
+    {
+        var patch = new NinePatch(Untrimmed(), new ThicknessInt(10));
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => patch.Draw(new RecordingBatch().Batch, new Rectangle(0, 0, 50, 50), Color.White, 0f));
     }
 
     // The empty center (review finding T9)
@@ -429,13 +470,19 @@ public sealed class NinePatchTests
     }
 
     [Fact]
-    public void TooSmall_AThinCap_DoesNotCollapse()
+    public void TooSmall_EveryCap_ShrinksByTheSameScale()
     {
+        // 41 of caps across fit in 20 at 20/41, the thin cap with the rest
         var patch = new NinePatch(Untrimmed(), new ThicknessInt(40, 40, 1, 40));
 
         var calls = Visible(Draw(patch, 0, 0, 20, 100));
 
-        Assert.Contains(calls, c => (c.Source!.Value.X == 99) && (c.Right - c.Left >= 1 - Precision));
+        float scale = 20f / 41;
+        Assert.Contains(calls, c => (c.Source!.Value.X == 99) && (MathF.Abs(c.Right - c.Left - scale) < Precision));
+        var corner = SliceAt(calls, 0, 0).Scale;
+        Assert.Equal(scale, corner.X, Precision);
+        Assert.Equal(scale, corner.Y, Precision);
+        AssertCovers(calls, 0, 0, 20, 100);
     }
 
     [Theory]

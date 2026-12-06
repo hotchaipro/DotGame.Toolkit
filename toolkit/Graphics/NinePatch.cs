@@ -47,10 +47,9 @@ public sealed class NinePatch
     private readonly int _logicalWidth;
     private readonly int _logicalHeight;
 
-    // 9 slice rectangles, in source-local logical coordinates, pre-clipped
-    // to the source's Frame (so no slice samples outside the sprite).
-    // Stored as framework Rectangles so the hot Draw path needs no per-call
-    // RectangleInt-to-Rectangle conversion.
+    // The 9 slices, in the texture's own coordinates, clipped to the source's frame (so no slice
+    // samples outside the sprite): worked out once, so a draw hands each straight to the batch,
+    // with no lookup of the source's frame or clipping of its own.
     private readonly Rectangle _sliceTopLeft;
     private readonly Rectangle _sliceTop;
     private readonly Rectangle _sliceTopRight;
@@ -66,12 +65,8 @@ public sealed class NinePatch
     // reciprocal reproduces the original "0 when the extent is empty" result.
     private readonly float _invCenterW;
     private readonly float _invCenterH;
-    private readonly float _invCapL;
-    private readonly float _invCapT;
-    private readonly float _invCapR;
-    private readonly float _invCapB;
-    private readonly float _invLogicalCapW;
-    private readonly float _invLogicalCapH;
+    private readonly float _invVisualCapsW;
+    private readonly float _invVisualCapsH;
 
     // Effective cap extents, in source-local logical pixels. Cached as ints
     // because the framework Rectangle exposes Width/Height as floats.
@@ -185,27 +180,28 @@ public sealed class NinePatch
         int cw = Math.Max(0, fw - effCapLeft - effCapRight);
         int ch = Math.Max(0, fh - effCapTop - effCapBottom);
 
-        this._sliceTopLeft = new Rectangle(fx, fy, effCapLeft, effCapTop);
-        this._sliceTop = new Rectangle(cx, fy, cw, effCapTop);
-        this._sliceTopRight = new Rectangle(cx + cw, fy, effCapRight, effCapTop);
-        this._sliceLeft = new Rectangle(fx, cy, effCapLeft, ch);
-        this._sliceCenter = new Rectangle(cx, cy, cw, ch);
-        this._sliceRight = new Rectangle(cx + cw, cy, effCapRight, ch);
-        this._sliceBottomLeft = new Rectangle(fx, cy + ch, effCapLeft, effCapBottom);
-        this._sliceBottom = new Rectangle(cx, cy + ch, cw, effCapBottom);
-        this._sliceBottomRight = new Rectangle(cx + cw, cy + ch, effCapRight, effCapBottom);
+        // In the texture: the logical rectangle's place in it, plus the slice's place in that
+        int tx = src.X;
+        int ty = src.Y;
+        this._sliceTopLeft = new Rectangle(tx + fx, ty + fy, effCapLeft, effCapTop);
+        this._sliceTop = new Rectangle(tx + cx, ty + fy, cw, effCapTop);
+        this._sliceTopRight = new Rectangle(tx + cx + cw, ty + fy, effCapRight, effCapTop);
+        this._sliceLeft = new Rectangle(tx + fx, ty + cy, effCapLeft, ch);
+        this._sliceCenter = new Rectangle(tx + cx, ty + cy, cw, ch);
+        this._sliceRight = new Rectangle(tx + cx + cw, ty + cy, effCapRight, ch);
+        this._sliceBottomLeft = new Rectangle(tx + fx, ty + cy + ch, effCapLeft, effCapBottom);
+        this._sliceBottom = new Rectangle(tx + cx, ty + cy + ch, cw, effCapBottom);
+        this._sliceBottomRight = new Rectangle(tx + cx + cw, ty + cy + ch, effCapRight, effCapBottom);
 
         // Precompute the reciprocals the hot Draw path multiplies by.
-        this._invCapL = effCapLeft > 0 ? 1f / effCapLeft : 0f;
-        this._invCapT = effCapTop > 0 ? 1f / effCapTop : 0f;
-        this._invCapR = effCapRight > 0 ? 1f / effCapRight : 0f;
-        this._invCapB = effCapBottom > 0 ? 1f / effCapBottom : 0f;
         this._invCenterW = cw > 0 ? 1f / cw : 0f;
         this._invCenterH = ch > 0 ? 1f / ch : 0f;
-        // The too-small path scales against the visual (non-outset) part of
-        // the logical caps, since the outset grows with the same scale.
-        this._invLogicalCapW = 1f / Math.Max(1, this._caps.Horizontal - outset.Horizontal);
-        this._invLogicalCapH = 1f / Math.Max(1, this._caps.Vertical - outset.Vertical);
+        // Caps too large for the bounds shrink by the visual (non-outset) part of the logical caps,
+        // since the outset shrinks with them; 0 for caps with none, which never need to.
+        int visualCapsW = this._caps.Horizontal - outset.Horizontal;
+        int visualCapsH = this._caps.Vertical - outset.Vertical;
+        this._invVisualCapsW = visualCapsW > 0 ? 1f / visualCapsW : 0f;
+        this._invVisualCapsH = visualCapsH > 0 ? 1f / visualCapsH : 0f;
 
         this._capL = effCapLeft;
         this._capR = effCapRight;
@@ -262,199 +258,81 @@ public sealed class NinePatch
     /// Draws the nine-patch stretched to fill the specified bounds.
     /// </summary>
     /// <param name="spriteBatch">
-    /// An active <see cref="SpriteBatch"/> (within
-    /// the scope from <see cref="SpriteBatch.Begin()"/>).
+    /// An active <see cref="SpriteBatch"/> (within the scope from <see cref="SpriteBatch.Begin()"/>).
     /// </param>
     /// <param name="bounds">
-    /// The logical destination rectangle, in pixels. The texture is drawn
+    /// The logical destination rectangle, which need not be whole pixels. The texture is drawn
     /// expanded by <see cref="Outset"/>.
     /// </param>
-    public void Draw(SpriteBatch spriteBatch, RectangleInt bounds)
+    public void Draw(
+        SpriteBatch spriteBatch,
+        Rectangle bounds)
         => this.Draw(spriteBatch, bounds, Color.White);
 
     /// <summary>
-    /// Draws the nine-patch stretched to fill the specified bounds.
+    /// Draws the nine-patch stretched to fill the specified bounds, which need not be whole
+    /// pixels, as if drawn at a scale.
     /// </summary>
-    /// <param name="spriteBatch">
-    /// An active <see cref="SpriteBatch"/> (within
-    /// the scope from <see cref="SpriteBatch.Begin()"/>).
-    /// </param>
-    /// <param name="bounds">
-    /// The logical destination rectangle, in pixels. The texture is drawn
-    /// expanded by <see cref="Outset"/>.
-    /// </param>
-    /// <param name="color">Tint color, multiplied with the sampled pixels.</param>
-    public void Draw(
-        SpriteBatch spriteBatch,
-        RectangleInt bounds,
-        Color color)
-    {
-        ArgumentNullException.ThrowIfNull(spriteBatch);
-
-        if ((bounds.Width <= 0) || (bounds.Height <= 0))
-        {
-            return;
-        }
-
-        // The logical destination, expanded by the outset
-        int logicalW = bounds.Width + this._outset.Horizontal;
-        int logicalH = bounds.Height + this._outset.Vertical;
-
-        int bx, by, bw, bh;
-
-        int capL = this._capL;
-        int capR = this._capR;
-        int capT = this._capT;
-        int capB = this._capB;
-
-        float scaleL, scaleT, scaleR, scaleB;
-        int scaledL, scaledT, scaledR, scaledB;
-        int centerW, centerH;
-
-        if ((logicalW <= 0) || (logicalH <= 0) || (this._caps.Horizontal > logicalW) || (this._caps.Vertical > logicalH))
-        {
-            // Destination too small: scale corners uniformly.
-            // Use the original logical cap sizes (less the outset, which
-            // scales along with them) and the visual destination bounds to
-            // compute the scale factor so that a trimmed source produces the
-            // same visual result as an equivalent untrimmed one.
-            float s = Math.Min(
-                bounds.Width * this._invLogicalCapW,
-                bounds.Height * this._invLogicalCapH);
-
-            // Scale the outset and pad inset by the same factor so the draw
-            // origin and the available destination space for the visible
-            // caps remain proportional to the logical layout.
-            int scaledPadL = (int)(this._pad.Left * s) - (int)(this._outset.Left * s);
-            int scaledPadT = (int)(this._pad.Top * s) - (int)(this._outset.Top * s);
-            int scaledPadR = (int)(this._pad.Right * s) - (int)(this._outset.Right * s);
-            int scaledPadB = (int)(this._pad.Bottom * s) - (int)(this._outset.Bottom * s);
-
-            bx = bounds.X + scaledPadL;
-            by = bounds.Y + scaledPadT;
-            bw = bounds.Width - scaledPadL - scaledPadR;
-            bh = bounds.Height - scaledPadT - scaledPadB;
-
-            scaledL = ScaleCap(capL, s);
-            scaledT = ScaleCap(capT, s);
-            scaledR = ScaleCap(capR, s);
-            scaledB = ScaleCap(capB, s);
-
-            // Each cap rounds alone, so together they may be a pixel over
-            FitCaps(ref scaledL, ref scaledR, bw);
-            FitCaps(ref scaledT, ref scaledB, bh);
-
-            centerW = Math.Max(0, bw - scaledL - scaledR);
-            centerH = Math.Max(0, bh - scaledT - scaledB);
-
-            // Scale each cap to exactly its rounded extent. A single shared scale would draw
-            // asymmetric caps (e.g. 55/61) fractionally short of the integer offsets the next
-            // row and column start at, leaving a hairline seam.
-            scaleL = scaledL * this._invCapL;
-            scaleT = scaledT * this._invCapT;
-            scaleR = scaledR * this._invCapR;
-            scaleB = scaledB * this._invCapB;
-        }
-        else
-        {
-            // Where the frame lands in the destination: the part of the source each edge is in
-            // decides how far it moves
-            int left = ToDestination(this._pad.Left, this._caps.Left, this._caps.Right, this._logicalWidth, logicalW);
-            int top = ToDestination(this._pad.Top, this._caps.Top, this._caps.Bottom, this._logicalHeight, logicalH);
-            int right = ToDestination(this._logicalWidth - this._pad.Right, this._caps.Left, this._caps.Right, this._logicalWidth, logicalW);
-            int bottom = ToDestination(this._logicalHeight - this._pad.Bottom, this._caps.Top, this._caps.Bottom, this._logicalHeight, logicalH);
-
-            bx = bounds.X - this._outset.Left + left;
-            by = bounds.Y - this._outset.Top + top;
-            bw = right - left;
-            bh = bottom - top;
-
-            scaledL = capL;
-            scaledT = capT;
-            scaledR = capR;
-            scaledB = capB;
-            centerW = Math.Max(0, bw - capL - capR);
-            centerH = Math.Max(0, bh - capT - capB);
-            scaleL = 1f;
-            scaleT = 1f;
-            scaleR = 1f;
-            scaleB = 1f;
-        }
-
-        var centerScale = new Vector2(
-            centerW * this._invCenterW,
-            centerH * this._invCenterH);
-
-        // Top row.
-        this.DrawSlice(spriteBatch, new Vector2(bx, by), this._sliceTopLeft, color, new Vector2(scaleL, scaleT));
-        this.DrawSlice(spriteBatch, new Vector2(bx + scaledL, by), this._sliceTop, color, new Vector2(centerScale.X, scaleT));
-        this.DrawSlice(spriteBatch, new Vector2(bx + scaledL + centerW, by), this._sliceTopRight, color, new Vector2(scaleR, scaleT));
-
-        // Middle row.
-        this.DrawSlice(spriteBatch, new Vector2(bx, by + scaledT), this._sliceLeft, color, new Vector2(scaleL, centerScale.Y));
-        this.DrawSlice(spriteBatch, new Vector2(bx + scaledL, by + scaledT), this._sliceCenter, color, centerScale);
-        this.DrawSlice(spriteBatch, new Vector2(bx + scaledL + centerW, by + scaledT), this._sliceRight, color, new Vector2(scaleR, centerScale.Y));
-
-        // Bottom row.
-        this.DrawSlice(spriteBatch, new Vector2(bx, by + scaledT + centerH), this._sliceBottomLeft, color, new Vector2(scaleL, scaleB));
-        this.DrawSlice(spriteBatch, new Vector2(bx + scaledL, by + scaledT + centerH), this._sliceBottom, color, new Vector2(centerScale.X, scaleB));
-        this.DrawSlice(spriteBatch, new Vector2(bx + scaledL + centerW, by + scaledT + centerH), this._sliceBottomRight, color, new Vector2(scaleR, scaleB));
-    }
-
-    /// <summary>
-    /// Draws the nine-patch into bounds that need not be whole pixels, as for an animated panel,
-    /// with its caps scaled: 2 for a source drawn at half the size of a high-density display.
-    /// </summary>
+    /// <remarks>
+    /// The caps, and the trim and outset that go with them, are drawn at <paramref name="scale"/>,
+    /// and only the parts between them stretch. Caps too large for the bounds at that scale shrink
+    /// evenly, both ways, until they fit. Slices meet exactly, so they leave no seam.
+    /// </remarks>
     /// <param name="spriteBatch">
     /// An active <see cref="SpriteBatch"/> (within the scope from <see cref="SpriteBatch.Begin()"/>).
     /// </param>
-    /// <param name="bounds">The logical destination rectangle, in pixels.</param>
+    /// <param name="bounds">
+    /// The logical destination rectangle, which need not be whole pixels. The texture is drawn
+    /// expanded by <see cref="Outset"/>, at the same scale as the caps.
+    /// </param>
     /// <param name="color">Tint color, multiplied with the sampled pixels.</param>
-    /// <param name="capScale">
-    /// The scale of the caps, and of the trim and outset that go with them. Caps that wouldn't fit
-    /// the bounds at this scale shrink to fit.
+    /// <param name="scale">
+    /// The scale the caps are drawn at: 1 for the source's own size, 0.5 for a source kept at
+    /// twice the size it's shown.
     /// </param>
     public void Draw(
         SpriteBatch spriteBatch,
         Rectangle bounds,
         Color color,
-        float capScale)
+        float scale = 1f)
     {
         ArgumentNullException.ThrowIfNull(spriteBatch);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capScale);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(scale);
 
         if ((bounds.Width <= 0) || (bounds.Height <= 0))
         {
             return;
         }
 
-        float scale = capScale;
-        int visualCapsW = this._caps.Horizontal - this._outset.Horizontal;
-        int visualCapsH = this._caps.Vertical - this._outset.Vertical;
-        if (visualCapsW > 0)
+        // Caps that wouldn't fit shrink evenly until they do
+        if (this._invVisualCapsW > 0)
         {
-            scale = MathF.Min(scale, bounds.Width / visualCapsW);
+            scale = MathF.Min(scale, bounds.Width * this._invVisualCapsW);
         }
 
-        if (visualCapsH > 0)
+        if (this._invVisualCapsH > 0)
         {
-            scale = MathF.Min(scale, bounds.Height / visualCapsH);
+            scale = MathF.Min(scale, bounds.Height * this._invVisualCapsH);
         }
 
-        // In the source's pixels: the outset grows the bounds, as in the whole-pixel path
-        float logicalW = (bounds.Width / scale) + this._outset.Horizontal;
-        float logicalH = (bounds.Height / scale) + this._outset.Vertical;
+        // In the source's pixels: the outset grows the bounds
+        float invScale = 1f / scale;
+        float logicalW = (bounds.Width * invScale) + this._outset.Horizontal;
+        float logicalH = (bounds.Height * invScale) + this._outset.Vertical;
 
-        float left = ToDestination((float)this._pad.Left, this._caps.Left, this._caps.Right, this._logicalWidth, logicalW);
-        float top = ToDestination((float)this._pad.Top, this._caps.Top, this._caps.Bottom, this._logicalHeight, logicalH);
-        float right = ToDestination((float)(this._logicalWidth - this._pad.Right), this._caps.Left, this._caps.Right, this._logicalWidth, logicalW);
-        float bottom = ToDestination((float)(this._logicalHeight - this._pad.Bottom), this._caps.Top, this._caps.Bottom, this._logicalHeight, logicalH);
+        // Where the frame lands in the destination: the part of the source each edge is in
+        // decides how far it moves
+        float left = ToDestination(this._pad.Left, this._caps.Left, this._caps.Right, this._logicalWidth, logicalW);
+        float top = ToDestination(this._pad.Top, this._caps.Top, this._caps.Bottom, this._logicalHeight, logicalH);
+        float right = ToDestination(this._logicalWidth - this._pad.Right, this._caps.Left, this._caps.Right, this._logicalWidth, logicalW);
+        float bottom = ToDestination(this._logicalHeight - this._pad.Bottom, this._caps.Top, this._caps.Bottom, this._logicalHeight, logicalH);
 
         float centerW = MathF.Max(0, right - left - this._capL - this._capR);
         float centerH = MathF.Max(0, bottom - top - this._capT - this._capB);
-        float stretchX = centerW * this._invCenterW;
-        float stretchY = centerH * this._invCenterH;
+        float stretchX = centerW * this._invCenterW * scale;
+        float stretchY = centerH * this._invCenterH * scale;
 
+        // Each slice starts where the one before it ends, so they meet exactly
         float x0 = bounds.X + ((left - this._outset.Left) * scale);
         float y0 = bounds.Y + ((top - this._outset.Top) * scale);
         float x1 = x0 + (this._capL * scale);
@@ -462,17 +340,22 @@ public sealed class NinePatch
         float x2 = x1 + (centerW * scale);
         float y2 = y1 + (centerH * scale);
 
-        this.DrawSlice(spriteBatch, new Vector2(x0, y0), this._sliceTopLeft, color, new Vector2(scale, scale));
-        this.DrawSlice(spriteBatch, new Vector2(x1, y0), this._sliceTop, color, new Vector2(stretchX * scale, scale));
-        this.DrawSlice(spriteBatch, new Vector2(x2, y0), this._sliceTopRight, color, new Vector2(scale, scale));
-        this.DrawSlice(spriteBatch, new Vector2(x0, y1), this._sliceLeft, color, new Vector2(scale, stretchY * scale));
-        this.DrawSlice(spriteBatch, new Vector2(x1, y1), this._sliceCenter, color, new Vector2(stretchX * scale, stretchY * scale));
-        this.DrawSlice(spriteBatch, new Vector2(x2, y1), this._sliceRight, color, new Vector2(scale, stretchY * scale));
-        this.DrawSlice(spriteBatch, new Vector2(x0, y2), this._sliceBottomLeft, color, new Vector2(scale, scale));
-        this.DrawSlice(spriteBatch, new Vector2(x1, y2), this._sliceBottom, color, new Vector2(stretchX * scale, scale));
-        this.DrawSlice(spriteBatch, new Vector2(x2, y2), this._sliceBottomRight, color, new Vector2(scale, scale));
+        // The texture, looked up once (a source can be a view that finds it when drawn)
+        var texture = this._source.Texture;
+        var corner = new Vector2(scale, scale);
+        DrawSlice(spriteBatch, texture, new Vector2(x0, y0), this._sliceTopLeft, color, corner);
+        DrawSlice(spriteBatch, texture, new Vector2(x1, y0), this._sliceTop, color, new Vector2(stretchX, scale));
+        DrawSlice(spriteBatch, texture, new Vector2(x2, y0), this._sliceTopRight, color, corner);
+        DrawSlice(spriteBatch, texture, new Vector2(x0, y1), this._sliceLeft, color, new Vector2(scale, stretchY));
+        DrawSlice(spriteBatch, texture, new Vector2(x1, y1), this._sliceCenter, color, new Vector2(stretchX, stretchY));
+        DrawSlice(spriteBatch, texture, new Vector2(x2, y1), this._sliceRight, color, new Vector2(scale, stretchY));
+        DrawSlice(spriteBatch, texture, new Vector2(x0, y2), this._sliceBottomLeft, color, corner);
+        DrawSlice(spriteBatch, texture, new Vector2(x1, y2), this._sliceBottom, color, new Vector2(stretchX, scale));
+        DrawSlice(spriteBatch, texture, new Vector2(x2, y2), this._sliceBottomRight, color, corner);
     }
 
+    // Where a position in the logical source lands in the logical destination: caps keep their
+    // size, and the center stretches.
     private static float ToDestination(
         float position,
         int capStart,
@@ -494,64 +377,9 @@ public sealed class NinePatch
         return capStart + ((position - capStart) * stretch);
     }
 
-    // Where a position in the logical source lands in the logical destination: caps keep their
-    // size, and the center stretches.
-    private static int ToDestination(
-        int position,
-        int capStart,
-        int capEnd,
-        int sourceLength,
-        int destinationLength)
-    {
-        if (position <= capStart)
-        {
-            return position;
-        }
-
-        if (position >= (sourceLength - capEnd))
-        {
-            return destinationLength - (sourceLength - position);
-        }
-
-        float stretch = (destinationLength - capStart - capEnd) / (float)(sourceLength - capStart - capEnd);
-        return capStart + (int)MathF.Round((position - capStart) * stretch);
-    }
-
-    private static void FitCaps(
-        ref int start,
-        ref int end,
-        int available)
-    {
-        int over = start + end - Math.Max(0, available);
-        for (; over > 0; over--)
-        {
-            if (end >= start)
-            {
-                end--;
-            }
-            else
-            {
-                start--;
-            }
-        }
-    }
-
-    // Scales a cap extent without letting a non-empty cap collapse to zero,
-    // so thin (e.g. 1-pixel) trimmed caps remain visible when shrunk.
-    private static int ScaleCap(
-        int cap,
-        float scale)
-    {
-        if (cap <= 0)
-        {
-            return 0;
-        }
-
-        return Math.Max(1, (int)MathF.Round(cap * scale));
-    }
-
-    private void DrawSlice(
+    private static void DrawSlice(
         SpriteBatch spriteBatch,
+        Texture texture,
         Vector2 position,
         Rectangle slice,
         Color color,
@@ -562,18 +390,6 @@ public sealed class NinePatch
             return;
         }
 
-        // The toolkit's Draw(ITextureSource, ..., Rectangle?, ...) extension
-        // translates this source-local logical rectangle into the underlying
-        // GPU texture's coordinate space (adding the source's SourceRectangle
-        // origin), so this draw works correctly for both plain textures and
-        // atlas regions.
-        spriteBatch.Draw(
-            source: this._source,
-            position: position,
-            sourceRectangle: slice,
-            color: color,
-            rotation: Angle.Zero,
-            origin: Vector2.Zero,
-            scale: scale);
+        spriteBatch.Draw(texture, position, color, Angle.Zero, Vector2.Zero, scale, slice);
     }
 }

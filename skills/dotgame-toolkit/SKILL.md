@@ -118,7 +118,7 @@ spriteBatch.Draw(this.heart, new Vector2(20, 20), Color.White);
 - `GetRegion` throws for an unknown name; `TryGetRegion` doesn't. A `TextureRegion` is an `ITextureSource` and draws like a texture.
 - Transparent borders are trimmed when packing, but a region keeps its full logical size, so it draws where you expect.
 - Lossy atlases suit painted art more than flat icons: premultiplied colors can speckle along edges. Check them on their real backgrounds.
-- `new NinePatch(region, new ThicknessInt(16, 16, 16, 16))` stretches to any size and keeps its caps; `panel.Draw(spriteBatch, new RectangleInt(20, 20, 300, 120), Color.White)`. `NinePatch.FromRegion(region)` uses caps recorded in the atlas (`TextureRegion.Caps`, from tools such as TexturePacker); an `Outset` lets a baked shadow extend past the bounds.
+- `new NinePatch(region, new ThicknessInt(16, 16, 16, 16))` stretches to any size and keeps its caps; `panel.Draw(spriteBatch, new Rectangle(20, 20, 300, 120), Color.White)`, its bounds not necessarily whole pixels; a fourth argument draws its caps at a scale (0.5 for a picture kept at twice its shown size), and caps too large for the bounds shrink evenly to fit. `NinePatch.FromRegion(region)` uses caps recorded in the atlas (`TextureRegion.Caps`, from tools such as TexturePacker); an `Outset` lets a baked shadow extend past the bounds.
 
 ## Sound banks and pools
 
