@@ -78,46 +78,34 @@ Gets the texture source backing this nine-patch.
 ### Draw
 
 ```csharp
-public void Draw(SpriteBatch spriteBatch, RectangleInt bounds)
+public void Draw(SpriteBatch spriteBatch, Rectangle bounds)
 ```
 
-Types: [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md), [`RectangleInt`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/RectangleInt.md)
+Types: [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md), [`Rectangle`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Rectangle.md)
 
 Draws the nine-patch stretched to fill the specified bounds.
 
 | Parameter | |
 |---|---|
 | `spriteBatch` | An active [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md) (within the scope from [`SpriteBatch.Begin`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md#begin)). |
-| `bounds` | The logical destination rectangle, in pixels. The texture is drawn expanded by [`Outset`](#outset). |
+| `bounds` | The logical destination rectangle, which need not be whole pixels. The texture is drawn expanded by [`Outset`](#outset). |
 
 ```csharp
-public void Draw(SpriteBatch spriteBatch, RectangleInt bounds, Color color)
-```
-
-Types: [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md), [`RectangleInt`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/RectangleInt.md), [`Color`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Color.md)
-
-Draws the nine-patch stretched to fill the specified bounds.
-
-| Parameter | |
-|---|---|
-| `spriteBatch` | An active [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md) (within the scope from [`SpriteBatch.Begin`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md#begin)). |
-| `bounds` | The logical destination rectangle, in pixels. The texture is drawn expanded by [`Outset`](#outset). |
-| `color` | Tint color, multiplied with the sampled pixels. |
-
-```csharp
-public void Draw(SpriteBatch spriteBatch, Rectangle bounds, Color color, float capScale)
+public void Draw(SpriteBatch spriteBatch, Rectangle bounds, Color color, float scale = 1f)
 ```
 
 Types: [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md), [`Rectangle`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Rectangle.md), [`Color`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Color.md)
 
-Draws the nine-patch into bounds that need not be whole pixels, as for an animated panel, with its caps scaled: 2 for a source drawn at half the size of a high-density display.
+Draws the nine-patch stretched to fill the specified bounds, which need not be whole pixels, as if drawn at a scale.
 
 | Parameter | |
 |---|---|
 | `spriteBatch` | An active [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md) (within the scope from [`SpriteBatch.Begin`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md#begin)). |
-| `bounds` | The logical destination rectangle, in pixels. |
+| `bounds` | The logical destination rectangle, which need not be whole pixels. The texture is drawn expanded by [`Outset`](#outset), at the same scale as the caps. |
 | `color` | Tint color, multiplied with the sampled pixels. |
-| `capScale` | The scale of the caps, and of the trim and outset that go with them. Caps that wouldn't fit the bounds at this scale shrink to fit. |
+| `scale` | The scale the caps are drawn at: 1 for the source's own size, 0.5 for a source kept at twice the size it's shown. |
+
+The caps, and the trim and outset that go with them, are drawn at `scale`, and only the parts between them stretch. Caps too large for the bounds at that scale shrink evenly, both ways, until they fit. Slices meet exactly, so they leave no seam.
 
 ### FromRegion
 
