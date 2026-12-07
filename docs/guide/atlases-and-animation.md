@@ -64,8 +64,8 @@ sprite's name, or a pattern with `*` and `?`:
 |---|---|---|
 | `borders` | A nine-patch's borders, the parts that don't stretch: `{ "left", "top", "right", "bottom" }` in the image's pixels, or one number for all four | [`Borders`](../api/TextureRegion.md#borders) |
 | `outset` | How far the image reaches past its layout bounds (a baked-in shadow), the same way | [`Outset`](../api/TextureRegion.md#outset) |
-| `pivot` | Its pivot, `{ "x", "y" }` as shares of its size from its top-left corner | [`Pivot`](../api/TextureRegion.md#pivot) |
-| `density` | How many of its pixels make a unit, for an engine that lays out in units (2 for art kept at twice the size it's shown) | [`Density`](../api/TextureRegion.md#density) |
+| `pivot` | Its pivot, `{ "x", "y" }` as shares of its size from its top-left corner: the origin a draw that gives none uses | [`Pivot`](../api/TextureRegion.md#pivot) |
+| `density` | How many of its pixels make a unit (2 for art kept at twice the size it's shown): it's drawn at 1 / density | [`Density`](../api/TextureRegion.md#density) |
 
 Each property comes from the most specific entry that has it: an exact name, then the pattern with the
 most characters that aren't wildcards. So above, `panel` has its borders and outset and a density of
@@ -73,7 +73,15 @@ most characters that aren't wildcards. So above, `panel` has its borders and out
 or an exact name the atlas has no image for (a picture renamed) fails the build. Changing the file
 rebuilds the atlas.
 
-The toolkit's own draws are in pixels; density and pivot are for an engine to apply.
+The toolkit's draws honor them: `SpriteBatch.Draw` of a region, a nine-patch, a sprite animation and
+the particle renderers draw it at 1 / its density, so it comes out at its `Size` (its `PixelSize` /
+density), and a draw that gives no origin pivots on its pivot. A scale you pass multiplies the
+density's. Source rectangles, origins and borders stay in the image's pixels.
+
+```csharp
+var hero = atlas.GetRegion("hero_idle");      // 256 x 256 pixels, density 2, pivot (0.5, 1)
+spriteBatch.Draw(hero, feet, Color.White);    // 128 x 128, standing on feet
+```
 
 ### Compression
 

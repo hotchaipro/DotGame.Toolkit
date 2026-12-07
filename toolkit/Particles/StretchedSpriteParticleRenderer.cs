@@ -62,9 +62,11 @@ public sealed record StretchedSpriteParticleRenderer : ParticleRenderer
         out Vector2 origin,
         out Vector2 scale)
     {
+        // (the origin in the texture's pixels; lengths in the size it's drawn at, which the draw
+        // makes 1 / its density of its pixels)
         var source = this.Texture.Bounds;
-        var logicalSize = new Vector2(source.Width, source.Height);
-        origin = logicalSize * 0.5f;
+        origin = new Vector2(source.Width, source.Height) * 0.5f;
+        var logicalSize = this.Texture.Size;
 
         float speed = particle.Velocity.Length();
         if ((speed <= 0) || (logicalSize.X <= 0))

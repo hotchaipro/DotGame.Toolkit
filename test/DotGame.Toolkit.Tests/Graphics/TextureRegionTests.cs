@@ -26,7 +26,8 @@ public sealed class TextureRegionTests
         Assert.Same(Page, region.Texture);
         Assert.Equal(rectangle, region.Bounds);
         Assert.Equal(rectangle, region.PackedFrame);
-        Assert.Equal(new Vector2Int(30, 40), region.Size);
+        Assert.Equal(new Vector2Int(30, 40), region.PixelSize);
+        Assert.Equal(new Vector2(30, 40), region.Size);
         Assert.Null(region.Borders);
         Assert.Null(region.Outset);
     }
@@ -77,7 +78,7 @@ public sealed class TextureRegionTests
 
         Assert.Equal(logical, region.Bounds);
         Assert.Equal(frame, region.PackedFrame);
-        Assert.Equal(new Vector2Int(50, 60), region.Size);
+        Assert.Equal(new Vector2Int(50, 60), region.PixelSize);
     }
 
     [Fact]
@@ -86,7 +87,7 @@ public sealed class TextureRegionTests
         // A sprite packed against the page's corner has only its frame on the page
         var region = new TextureRegion(PageSource, new RectangleInt(-5, -5, 20, 20), new RectangleInt(0, 0, 10, 10));
 
-        Assert.Equal(new Vector2Int(20, 20), region.Size);
+        Assert.Equal(new Vector2Int(20, 20), region.PixelSize);
     }
 
     [Theory]
@@ -139,7 +140,7 @@ public sealed class TextureRegionTests
 
         var plain = new TextureRegion(PageSource, rectangle);
         Assert.Equal(1f, plain.Density);
-        Assert.Null(plain.Pivot);
+        Assert.Equal(Vector2.Zero, plain.Pivot);
 
         var region = new TextureRegion(PageSource, rectangle, density: 2f, pivot: new Vector2(0.5f, 1f));
         Assert.Equal(2f, region.Density);
@@ -153,7 +154,7 @@ public sealed class TextureRegionTests
 
         var child = new TextureRegion(parent, new RectangleInt(10, 10, 20, 20));
         Assert.Equal(2f, child.Density);
-        Assert.Null(child.Pivot);
+        Assert.Equal(Vector2.Zero, child.Pivot);
 
         Assert.Equal(3f, new TextureRegion(parent, new RectangleInt(10, 10, 20, 20), density: 3f).Density);
     }
@@ -272,6 +273,10 @@ public sealed class TextureRegionTests
         public RectangleInt PackedFrame { get; } = rectangle;
 
         public RectangleInt Bounds { get; } = rectangle;
+
+        public float Density { get; init; } = 1f;
+
+        public System.Numerics.Vector2 Pivot { get; init; }
     }
 
     // Outset
@@ -286,7 +291,7 @@ public sealed class TextureRegionTests
 
         Assert.Equal(new RectangleInt(11, 22, 96, 94), outset.Bounds);
         Assert.Equal(rectangle, outset.PackedFrame);
-        Assert.Equal(new Vector2Int(96, 94), outset.Size);
+        Assert.Equal(new Vector2Int(96, 94), outset.PixelSize);
         Assert.Same(Page, outset.Texture);
     }
 
@@ -323,7 +328,7 @@ public sealed class TextureRegionTests
 
         Assert.Null(outset.Borders);
         Assert.Null(outset.Outset);
-        Assert.Null(outset.Pivot);
+        Assert.Equal(Vector2.Zero, outset.Pivot);
         Assert.Equal(2f, outset.Density);
     }
 

@@ -55,6 +55,21 @@ public sealed class ParticleRendererTests
     }
 
     [Fact]
+    public void Sprite_AtADensity_SizesTheDrawnSize()
+    {
+        // 64 x 32 pixels at density 2 is drawn 32 x 16; the draw takes the density, so the
+        // renderer's scale is to the drawn size
+        var region = new TestSource(64, 32) { Density = 2 };
+
+        ParticleRenderer.Sprite(region).Resolve(State(), out var origin, out var scale);
+        Assert.Equal(new Vector2(32, 16), origin);
+        Assert.Equal(Vector2.One, scale);
+
+        (ParticleRenderer.Sprite(region) with { Size = new Vector2(16, 16) }).Resolve(State(), out _, out scale);
+        Assert.Equal(new Vector2(0.5f, 1f), scale);
+    }
+
+    [Fact]
     public void Animation_OverLife_PlaysOncePerLife()
     {
         var frames = Regions(4);

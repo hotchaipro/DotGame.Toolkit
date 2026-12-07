@@ -16,6 +16,8 @@ This is the contract the toolkit's rendering path speaks in. Any type that can b
 
 [`Bounds`](#bounds) is what the caller "sees" — the sprite's untrimmed bounds in the underlying texture's coordinate space, from a layout / positioning point of view. [`PackedFrame`](#packedframe) is the sub-rectangle of [`Texture`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Texture.md) that actually contains the sampleable pixels. For a whole texture the two are equal; for a trimmed atlas region [`PackedFrame`](#packedframe) is inset into [`Bounds`](#bounds) by however many fully-transparent border pixels were removed during packing.
 
+A source also says how it's drawn: its [`Density`](#density) (how many of its pixels make a unit: every toolkit draw of it is at 1 / density, so it comes out at its [`Size`](#size)) and its [`Pivot`](#pivot) (the origin a draw that gives none uses). An atlas's regions take them from its metadata.
+
 ## Properties
 
 ### Bounds
@@ -28,6 +30,14 @@ Types: [`RectangleInt`](https://github.com/hotchaipro/DotGame.Framework/blob/mai
 
 The logical (untrimmed) rectangle within [`Texture`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Texture.md) that this source occupies from the caller's point of view (TexturePacker's `sourceSize`/`spriteSourceSize`). Equal to [`PackedFrame`](#packedframe) for non-trimmed sources.
 
+### Density
+
+```csharp
+float Density { get; }
+```
+
+How many of its pixels make one unit: 1 for a picture drawn at its own size, 2 for one kept at twice the size it's shown. Every toolkit draw of it is at 1 / density.
+
 ### PackedFrame
 
 ```csharp
@@ -37,6 +47,32 @@ RectangleInt PackedFrame { get; }
 Types: [`RectangleInt`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/RectangleInt.md)
 
 The rectangle within [`Texture`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Texture.md) that contains the sampleable pixels (TexturePacker's `frame`).
+
+### Pivot
+
+```csharp
+Vector2 Pivot { get; }
+```
+
+Its pivot, as shares of its logical size from its top-left corner (0.5, 1 is the middle of its foot; (0, 0), its top-left corner, by default): the origin a draw that gives none uses.
+
+### PixelSize
+
+```csharp
+Vector2Int PixelSize { get; }
+```
+
+Types: [`Vector2Int`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Vector2Int.md)
+
+Its logical (untrimmed) size in its pixels: [`Bounds`](#bounds)'s.
+
+### Size
+
+```csharp
+Vector2 Size { get; }
+```
+
+The size it's drawn at: its pixels / [`Density`](#density).
 
 ### Texture
 

@@ -68,6 +68,9 @@ public sealed class NinePatch
     private readonly float _invVisualBordersW;
     private readonly float _invVisualBordersH;
 
+    // 1 / the source's density, which every draw is at
+    private readonly float _invDensity;
+
     // Effective border extents, in source-local logical pixels. Cached as ints
     // because the framework Rectangle exposes Width/Height as floats.
     private readonly int _borderL;
@@ -202,6 +205,7 @@ public sealed class NinePatch
         int visualBordersH = this._borders.Vertical - outset.Vertical;
         this._invVisualBordersW = visualBordersW > 0 ? 1f / visualBordersW : 0f;
         this._invVisualBordersH = visualBordersH > 0 ? 1f / visualBordersH : 0f;
+        this._invDensity = 1f / source.Density;
 
         this._borderL = effBorderLeft;
         this._borderR = effBorderRight;
@@ -287,8 +291,8 @@ public sealed class NinePatch
     /// </param>
     /// <param name="color">Tint color, multiplied with the sampled pixels.</param>
     /// <param name="scale">
-    /// The scale the borders are drawn at: 1 for the source's own size, 0.5 for a source kept at
-    /// twice the size it's shown.
+    /// The scale the borders are drawn at, on top of 1 / the source's
+    /// <see cref="ITextureSource.Density"/>: 1 for its size.
     /// </param>
     public void Draw(
         SpriteBatch spriteBatch,
@@ -303,6 +307,8 @@ public sealed class NinePatch
         {
             return;
         }
+
+        scale *= this._invDensity;
 
         // Borders that wouldn't fit shrink evenly until they do
         if (this._invVisualBordersW > 0)

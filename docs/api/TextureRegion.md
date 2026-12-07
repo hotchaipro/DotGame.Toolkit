@@ -21,7 +21,7 @@ A `TextureRegion` is a non-owning view of its source texture. It has no lifetime
 ## Constructors
 
 ```csharp
-public TextureRegion(ITextureSource source, RectangleInt bounds, RectangleInt? frame = null, ThicknessInt? borders = null, ThicknessInt? outset = null, float? density = null, Vector2? pivot = null)
+public TextureRegion(ITextureSource source, RectangleInt bounds, RectangleInt? frame = null, ThicknessInt? borders = null, ThicknessInt? outset = null, float? density = null, Vector2 pivot = default)
 ```
 
 Types: [`ITextureSource`](ITextureSource.md), [`RectangleInt`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/RectangleInt.md), [`ThicknessInt`](ThicknessInt.md)
@@ -35,8 +35,8 @@ Creates a region of the specified source texture.
 | `frame` | The part of the source holding the sprite's pixels, for a trimmed region, within `bounds`; `null` for all of it. Matches TexturePacker's `frame`. |
 | `borders` | A nine-patch's borders, the parts that don't stretch, in the region's logical pixels, or `null` if it isn't a nine-patch. |
 | `outset` | How far the region's logical rectangle extends outside its layout bounds (a baked-in drop shadow, for example), or `null` if it doesn't. |
-| `density` | How many of its pixels make one unit for an engine that lays out in units, or `null` for the source's own (a region of a region keeps its density), else 1. |
-| `pivot` | Its pivot, as shares of its logical size from its top-left corner, or `null` if none was authored. |
+| `density` | How many of its pixels make one unit (every draw of it is at 1 / density), or `null` for the source's (a region of a region keeps its density). |
+| `pivot` | Its pivot, as shares of its logical size from its top-left corner: the origin a draw that gives none uses. Its top-left corner, (0, 0), by default. |
 
 **Throws `ArgumentNullException`:** `source` is `null`.
 
@@ -70,7 +70,7 @@ Gets the logical (untrimmed) rectangle, within the underlying texture, that this
 public float Density { get; }
 ```
 
-Gets how many of the region's pixels make one unit, for an engine that lays out in units: 1 for a picture drawn at its own size, 2 for one kept at twice the size it's shown (an atlas's `density`). The toolkit's own draws are in pixels, whatever it is.
+Gets how many of the region's pixels make one unit: 1 for a picture drawn at its own size, 2 for one kept at twice the size it's shown (an atlas's `density`). Every toolkit draw of it is at 1 / density, so it comes out at its [`Size`](#size).
 
 ### Outset
 
@@ -95,20 +95,28 @@ Gets the rectangle within [`Texture`](https://github.com/hotchaipro/DotGame.Fram
 ### Pivot
 
 ```csharp
-public Vector2? Pivot { get; }
+public Vector2 Pivot { get; }
 ```
 
-Gets the region's pivot authored for it, as shares of its logical size from its top-left corner (0.5, 1 is the middle of its foot), or `null` when none was: an atlas's `pivot`. The toolkit's own draws take their origin from the caller.
+Gets the region's pivot, as shares of its logical size from its top-left corner (0.5, 1 is the middle of its foot; (0, 0), its top-left corner, unless given): an atlas's `pivot`. A draw that gives no origin uses it.
 
-### Size
+### PixelSize
 
 ```csharp
-public Vector2Int Size { get; }
+public Vector2Int PixelSize { get; }
 ```
 
 Types: [`Vector2Int`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Vector2Int.md)
 
-Gets the logical (untrimmed) size of the region in pixels.
+Gets the logical (untrimmed) size of the region in its pixels.
+
+### Size
+
+```csharp
+public Vector2 Size { get; }
+```
+
+Gets the size the region is drawn at: its logical size in pixels / [`Density`](#density).
 
 ### Texture
 

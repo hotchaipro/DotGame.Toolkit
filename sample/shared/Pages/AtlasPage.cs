@@ -118,7 +118,7 @@ internal sealed class AtlasPage : SamplePage
 
             var region = atlas.GetRegion(name);
             var scale = 64f / Math.Max(region.Size.X, region.Size.Y);
-            spriteBatch.Draw(region, new Vector2(x + 40, y + 36), Color.White, Angle.Zero, (Vector2)region.Size * 0.5f, new Vector2(scale));
+            spriteBatch.Draw(region, new Vector2(x + 40, y + 36), Color.White, Angle.Zero, (Vector2)region.PixelSize * 0.5f, new Vector2(scale));
             game.DrawText(spriteBatch, name, new Vector2(x + 40 - (game.MeasureText(name, 15) / 2), y + 74), 15, Color.FromRgb(0x5A6478));
             x += 100;
             if (x > bounds.Right - 100)
@@ -165,6 +165,6 @@ internal sealed class AtlasPage : SamplePage
 
         // The handle at its corner
         var handle = atlas.GetRegion("star");
-        spriteBatch.Draw(handle, (Vector2)this._resizable.Position + size, Color.White, Angle.Zero, (Vector2)handle.Size * 0.5f, new Vector2(0.5f));
+        spriteBatch.Draw(handle, (Vector2)this._resizable.Position + size, Color.White, Angle.Zero, (Vector2)handle.PixelSize * 0.5f, new Vector2(0.5f));
     }
 }

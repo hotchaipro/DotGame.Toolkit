@@ -87,7 +87,7 @@ public sealed class TextureAtlasLoader : IContentLoader<TextureAtlas>
                         region.Borders,
                         region.Outset,
                         region.Density,
-                        region.Pivot));
+                        region.Pivot ?? System.Numerics.Vector2.Zero));
             }
         }
 

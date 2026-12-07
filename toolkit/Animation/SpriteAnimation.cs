@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using DotGame.Framework;
 
 using DotGame.Toolkit.Graphics;
+using Vector2 = System.Numerics.Vector2;
 
 namespace DotGame.Toolkit.Animation;
 
@@ -94,7 +95,8 @@ public sealed class SpriteAnimation
 
         var copy = new SpriteAnimationFrame[frames.Count];
         var frameEnds = new long[frames.Count];
-        Vector2Int size = default;
+        Vector2Int pixelSize = default;
+        Vector2 size = default;
         double holds = 0;
         long previousEnd = 0;
 
@@ -114,12 +116,13 @@ public sealed class SpriteAnimation
 
             if (i == 0)
             {
+                pixelSize = frame.Region.PixelSize;
                 size = frame.Region.Size;
             }
-            else if (frame.Region.Size != size)
+            else if ((frame.Region.PixelSize != pixelSize) || (frame.Region.Size != size))
             {
                 throw new ArgumentException(
-                    $"Frame {i} is {frame.Region.Size.X}x{frame.Region.Size.Y}, but frame 0 is {size.X}x{size.Y}; every frame of a sprite animation must have the same logical size.",
+                    $"Frame {i} is {frame.Region.PixelSize.X}x{frame.Region.PixelSize.Y} pixels at density {frame.Region.Density}, but frame 0 is {pixelSize.X}x{pixelSize.Y} drawn at {size.X}x{size.Y}; every frame of a sprite animation must have the same logical size and density.",
                     nameof(frames));
             }
 
@@ -153,6 +156,7 @@ public sealed class SpriteAnimation
         this.FramesPerSecond = framesPerSecond;
         this.Playback = playback;
         this.Size = size;
+        this.PixelSize = pixelSize;
     }
 
     /// <summary>
@@ -178,9 +182,15 @@ public sealed class SpriteAnimation
     public TimeSpan Duration => new TimeSpan(this._passTicks);
 
     /// <summary>
-    /// Gets the logical size every frame shares; use it for layout and origins.
+    /// Gets the size every frame is drawn at (its logical pixels / its density): for layout.
     /// </summary>
-    public Vector2Int Size { get; }
+    public Vector2 Size { get; }
+
+    /// <summary>
+    /// Gets the logical (untrimmed) size in pixels every frame shares: for origins, which are in
+    /// a frame's pixels.
+    /// </summary>
+    public Vector2Int PixelSize { get; }
 
     /// <summary>
     /// Gets how long a frame shows: its <see cref="SpriteAnimationFrame.Hold"/>

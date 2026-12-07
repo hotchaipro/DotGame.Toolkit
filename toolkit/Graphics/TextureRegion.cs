@@ -61,12 +61,12 @@ public sealed class TextureRegion : ITextureSource
     /// shadow, for example), or <c>null</c> if it doesn't.
     /// </param>
     /// <param name="density">
-    /// How many of its pixels make one unit for an engine that lays out in units, or <c>null</c> for
-    /// the source's own (a region of a region keeps its density), else 1.
+    /// How many of its pixels make one unit (every draw of it is at 1 / density), or <c>null</c> for
+    /// the source's (a region of a region keeps its density).
     /// </param>
     /// <param name="pivot">
-    /// Its pivot, as shares of its logical size from its top-left corner, or <c>null</c> if none was
-    /// authored.
+    /// Its pivot, as shares of its logical size from its top-left corner: the origin a draw that gives
+    /// none uses. Its top-left corner, (0, 0), by default.
     /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <c>null</c>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
@@ -81,12 +81,12 @@ public sealed class TextureRegion : ITextureSource
         ThicknessInt? borders = null,
         ThicknessInt? outset = null,
         float? density = null,
-        Vector2? pivot = null)
+        Vector2 pivot = default)
         : this(
             (frame is { } trimmed) ? Resolve(source, bounds, trimmed) : Resolve(source, bounds),
             borders,
             outset,
-            CheckDensity(density ?? (source as TextureRegion)?.Density ?? 1f),
+            CheckDensity(density ?? source?.Density ?? 1f),
             pivot)
     {
     }
@@ -96,7 +96,7 @@ public sealed class TextureRegion : ITextureSource
         ThicknessInt? borders,
         ThicknessInt? outset,
         float density,
-        Vector2? pivot)
+        Vector2 pivot)
     {
         this.Texture = resolved.Texture;
         this.Bounds = resolved.SourceRectangle;
@@ -147,23 +147,28 @@ public sealed class TextureRegion : ITextureSource
     public ThicknessInt? Outset { get; }
 
     /// <summary>
-    /// Gets how many of the region's pixels make one unit, for an engine that lays out in units: 1
-    /// for a picture drawn at its own size, 2 for one kept at twice the size it's shown (an
-    /// atlas's <c>density</c>). The toolkit's own draws are in pixels, whatever it is.
+    /// Gets how many of the region's pixels make one unit: 1 for a picture drawn at its own size, 2
+    /// for one kept at twice the size it's shown (an atlas's <c>density</c>). Every toolkit draw of
+    /// it is at 1 / density, so it comes out at its <see cref="Size"/>.
     /// </summary>
     public float Density { get; }
 
     /// <summary>
-    /// Gets the region's pivot authored for it, as shares of its logical size from its top-left
-    /// corner (0.5, 1 is the middle of its foot), or <c>null</c> when none was: an atlas's
-    /// <c>pivot</c>. The toolkit's own draws take their origin from the caller.
+    /// Gets the region's pivot, as shares of its logical size from its top-left corner (0.5, 1 is
+    /// the middle of its foot; (0, 0), its top-left corner, unless given): an atlas's <c>pivot</c>.
+    /// A draw that gives no origin uses it.
     /// </summary>
-    public Vector2? Pivot { get; }
+    public Vector2 Pivot { get; }
 
     /// <summary>
-    /// Gets the logical (untrimmed) size of the region in pixels.
+    /// Gets the logical (untrimmed) size of the region in its pixels.
     /// </summary>
-    public Vector2Int Size => new Vector2Int(this.Bounds.Width, this.Bounds.Height);
+    public Vector2Int PixelSize => new Vector2Int(this.Bounds.Width, this.Bounds.Height);
+
+    /// <summary>
+    /// Gets the size the region is drawn at: its logical size in pixels / <see cref="Density"/>.
+    /// </summary>
+    public Vector2 Size => new Vector2(this.Bounds.Width / this.Density, this.Bounds.Height / this.Density);
 
     /// <summary>
     /// Creates a view of this region whose logical
@@ -224,7 +229,7 @@ public sealed class TextureRegion : ITextureSource
                 "Outset must leave a positive logical width and height.");
         }
 
-        return new TextureRegion((this.Texture, layout, this.PackedFrame), borders: null, outset: null, this.Density, pivot: null);
+        return new TextureRegion((this.Texture, layout, this.PackedFrame), borders: null, outset: null, this.Density, pivot: default);
     }
 
     private static float CheckDensity(

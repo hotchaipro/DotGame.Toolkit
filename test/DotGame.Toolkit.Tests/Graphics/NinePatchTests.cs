@@ -335,6 +335,25 @@ public sealed class NinePatchTests
         Assert.Equal(20 * capScale, corner.Right - corner.Left, Precision);
     }
 
+    [Theory]
+    [InlineData(1f)]
+    [InlineData(0.5f)]
+    public void Density_DrawsTheBordersAtItsSize(
+        float capScale)
+    {
+        // Kept at twice its size: its 40-pixel borders are drawn 20, times the scale
+        var source = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 200, 200), density: 2);
+        var patch = new NinePatch(source, new ThicknessInt(40), new ThicknessInt(8));
+        var batch = new RecordingBatch();
+
+        patch.Draw(batch.Batch, new Rectangle(10, 20, 300, 200), Color.White, capScale);
+
+        var calls = Visible(batch.Calls);
+        var corner = calls.MinBy(c => c.Left + c.Top)!;
+        Assert.Equal(20 * capScale, corner.Right - corner.Left, Precision);
+        AssertCovers(calls, 10 - (4 * capScale), 20 - (4 * capScale), 310 + (4 * capScale), 220 + (4 * capScale));
+    }
+
     [Fact]
     public void Scale_TooLargeForTheBounds_ShrinksToFit()
     {

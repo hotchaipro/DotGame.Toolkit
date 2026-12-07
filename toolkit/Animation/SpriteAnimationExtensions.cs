@@ -128,7 +128,7 @@ public static class SpriteAnimationExtensions
         Vector2 position,
         Color color,
         Angle rotation = default,
-        Vector2 origin = default,
+        Vector2? origin = null,
         Vector2? scale = null,
         SpriteFlip flip = SpriteFlip.None)
     {

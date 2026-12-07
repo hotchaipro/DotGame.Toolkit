@@ -74,6 +74,16 @@ public float FramesPerSecond { get; }
 
 Gets the frame rate. A frame shows for its [`SpriteAnimationFrame.Hold`](SpriteAnimationFrame.md#hold) divided by the frame rate.
 
+### PixelSize
+
+```csharp
+public Vector2Int PixelSize { get; }
+```
+
+Types: [`Vector2Int`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Vector2Int.md)
+
+Gets the logical (untrimmed) size in pixels every frame shares: for origins, which are in a frame's pixels.
+
 ### Playback
 
 ```csharp
@@ -87,12 +97,10 @@ Gets how the animation plays through its frames.
 ### Size
 
 ```csharp
-public Vector2Int Size { get; }
+public Vector2 Size { get; }
 ```
 
-Types: [`Vector2Int`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Vector2Int.md)
-
-Gets the logical size every frame shares; use it for layout and origins.
+Gets the size every frame is drawn at (its logical pixels / its density): for layout.
 
 ## Methods
 

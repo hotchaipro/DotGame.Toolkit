@@ -103,7 +103,7 @@ Draws the nine-patch stretched to fill the specified bounds, which need not be w
 | `spriteBatch` | An active [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md) (within the scope from [`SpriteBatch.Begin`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md#begin)). |
 | `bounds` | The logical destination rectangle, which need not be whole pixels. The texture is drawn expanded by [`Outset`](#outset), at the same scale as the borders. |
 | `color` | Tint color, multiplied with the sampled pixels. |
-| `scale` | The scale the borders are drawn at: 1 for the source's own size, 0.5 for a source kept at twice the size it's shown. |
+| `scale` | The scale the borders are drawn at, on top of 1 / the source's [`ITextureSource.Density`](ITextureSource.md#density): 1 for its size. |
 
 The borders, and the trim and outset that go with them, are drawn at `scale`, and only the parts between them stretch. Borders too large for the bounds at that scale shrink evenly, both ways, until they fit. Slices meet exactly, so they leave no seam.
 

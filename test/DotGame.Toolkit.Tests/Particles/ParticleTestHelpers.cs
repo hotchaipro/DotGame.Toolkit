@@ -106,6 +106,10 @@ internal sealed class TestSource(
     public RectangleInt Bounds { get; } = sourceRectangle;
 
     public RectangleInt PackedFrame { get; } = frame;
+
+    public float Density { get; init; } = 1f;
+
+    public System.Numerics.Vector2 Pivot { get; init; }
 }
 
 /// <summary>

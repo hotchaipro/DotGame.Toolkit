@@ -2,6 +2,7 @@
 
 using DotGame.Framework;
 using DotGame.Framework.Graphics;
+using Vector2 = System.Numerics.Vector2;
 
 namespace DotGame.Toolkit.Graphics;
 
@@ -30,6 +31,12 @@ namespace DotGame.Toolkit.Graphics;
 /// by however many fully-transparent border pixels were removed during
 /// packing.
 /// </para>
+/// <para>
+/// A source also says how it's drawn: its <see cref="Density"/> (how many of its pixels make a
+/// unit: every toolkit draw of it is at 1 / density, so it comes out at its <see cref="Size"/>) and
+/// its <see cref="Pivot"/> (the origin a draw that gives none uses). An atlas's regions take them
+/// from its metadata.
+/// </para>
 /// </remarks>
 public interface ITextureSource
 {
@@ -51,4 +58,22 @@ public interface ITextureSource
     /// for non-trimmed sources.
     /// </summary>
     RectangleInt Bounds { get; }
+
+    /// <summary>
+    /// How many of its pixels make one unit: 1 for a picture drawn at its own size, 2 for one kept
+    /// at twice the size it's shown. Every toolkit draw of it is at 1 / density.
+    /// </summary>
+    float Density { get; }
+
+    /// <summary>
+    /// Its pivot, as shares of its logical size from its top-left corner (0.5, 1 is the middle of
+    /// its foot; (0, 0), its top-left corner, by default): the origin a draw that gives none uses.
+    /// </summary>
+    Vector2 Pivot { get; }
+
+    /// <summary>Its logical (untrimmed) size in its pixels: <see cref="Bounds"/>'s.</summary>
+    Vector2Int PixelSize => new Vector2Int(this.Bounds.Width, this.Bounds.Height);
+
+    /// <summary>The size it's drawn at: its pixels / <see cref="Density"/>.</summary>
+    Vector2 Size => new Vector2(this.Bounds.Width / this.Density, this.Bounds.Height / this.Density);
 }

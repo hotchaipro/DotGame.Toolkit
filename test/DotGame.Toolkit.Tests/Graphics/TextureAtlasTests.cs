@@ -323,12 +323,12 @@ public sealed class TextureAtlasTests
 
         NinePatch.FromRegion(atlas.GetRegion("panel")).Draw(batch.Batch, new RectangleInt(0, 0, 90, 90));
 
-        // Drawn as the 100 x 100 source, out by the outset of 5, with the trim of 10, 8, 10 and
-        // 12 back in from there
-        Assert.Equal(5, batch.Calls.Min(c => c.Left));
-        Assert.Equal(3, batch.Calls.Min(c => c.Top));
-        Assert.Equal(85, batch.Calls.Max(c => c.Right));
-        Assert.Equal(83, batch.Calls.Max(c => c.Bottom));
+        // Drawn at its density of 2: out by half its outset of 5, with half its trim of 10, 8, 10
+        // and 12 back in from there
+        Assert.Equal(2.5f, batch.Calls.Min(c => c.Left));
+        Assert.Equal(1.5f, batch.Calls.Min(c => c.Top));
+        Assert.Equal(87.5f, batch.Calls.Max(c => c.Right));
+        Assert.Equal(86.5f, batch.Calls.Max(c => c.Bottom));
     }
 
     [Fact]

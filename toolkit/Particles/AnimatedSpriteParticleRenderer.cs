@@ -78,9 +78,8 @@ public sealed record AnimatedSpriteParticleRenderer : ParticleRenderer
             index = animation.GetFrameIndex((long)(particle.AgeSeconds * TimeSpan.TicksPerSecond));
         }
 
-        var logicalSize = new Vector2(animation.Size.X, animation.Size.Y);
-        origin = this.Pivot * logicalSize;
-        scale = ScaleTo(logicalSize, this.Size, particle.Scale);
+        origin = this.Pivot * new Vector2(animation.PixelSize.X, animation.PixelSize.Y);
+        scale = ScaleTo(animation.Size, this.Size, particle.Scale);
         return animation.GetRegion(index);
     }
 }

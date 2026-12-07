@@ -9,7 +9,7 @@ namespace DotGame.Toolkit.Particles;
 
 /// <summary>
 /// Draws each particle as a texture, a whole texture or an atlas region, through the toolkit's
-/// trim-aware <see cref="SpriteBatchExtensions.Draw(SpriteBatch, ITextureSource, Vector2, Framework.Color, Framework.Angle, Vector2, Vector2?, Framework.Rectangle?, Framework.Graphics.SpriteFlip)"/>.
+/// trim-aware <see cref="SpriteBatchExtensions.Draw(SpriteBatch, ITextureSource, Vector2, Framework.Color, Framework.Angle, Vector2?, Vector2?, Framework.Rectangle?, Framework.Graphics.SpriteFlip)"/>.
 /// Create one with <see cref="ParticleRenderer.Sprite"/> or <see cref="ParticleRenderer.AnyOf"/>.
 /// </summary>
 /// <remarks>
@@ -70,10 +70,11 @@ public sealed record SpriteParticleRenderer : ParticleRenderer
         var textures = this._textures;
         var texture = (textures.Length == 1) ? textures[0] : textures[(int)(particle.Variant % (uint)textures.Length)];
 
+        // (the origin in the texture's pixels; the scale to a size it's drawn at, which the draw
+        // makes 1 / its density of its pixels)
         var source = texture.Bounds;
-        var logicalSize = new Vector2(source.Width, source.Height);
-        origin = this.Pivot * logicalSize;
-        scale = ScaleTo(logicalSize, this.Size, particle.Scale);
+        origin = this.Pivot * new Vector2(source.Width, source.Height);
+        scale = ScaleTo(texture.Size, this.Size, particle.Scale);
         return texture;
     }
 }
