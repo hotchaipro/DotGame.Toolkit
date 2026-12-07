@@ -48,31 +48,32 @@ internal sealed class AtlasMetadata
             throw new ContentBuildException($"Atlas metadata file not found: '{path}'");
         }
 
-        JsonDocument document;
+        var reader = new Utf8JsonReader(
+            File.ReadAllBytes(path),
+            new JsonReaderOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
         try
         {
-            document = JsonDocument.Parse(File.ReadAllBytes(path), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
-        }
-        catch (JsonException exception)
-        {
-            throw new ContentBuildException($"Atlas metadata '{path}' isn't valid JSON: {exception.Message}");
-        }
-
-        using (document)
-        {
-            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            if (!reader.Read() || (reader.TokenType != JsonTokenType.StartObject))
             {
                 throw new ContentBuildException($"Atlas metadata '{path}' must be an object of sprite names or patterns.");
             }
 
             var entries = new List<Entry>();
             int order = 0;
-            foreach (JsonProperty property in document.RootElement.EnumerateObject())
+            while (reader.Read() && (reader.TokenType != JsonTokenType.EndObject))
             {
-                entries.Add(ReadEntry(path, property, order++));
+                string key = reader.GetString()!;
+                reader.Read();
+                entries.Add(ReadEntry(ref reader, path, key, order++));
             }
 
+            // (nothing may follow the object: the reader throws on anything but the end)
+            reader.Read();
             return new AtlasMetadata(path, entries);
+        }
+        catch (JsonException exception)
+        {
+            throw new ContentBuildException($"Atlas metadata '{path}' isn't valid JSON: {exception.Message}");
         }
     }
 
@@ -123,30 +124,33 @@ internal sealed class AtlasMetadata
         }
     }
 
+    // Reads a sprite's entry, the reader on its value's first token, leaving it on the last
     private static Entry ReadEntry(
+        ref Utf8JsonReader reader,
         string path,
-        JsonProperty property,
+        string key,
         int order)
     {
-        string key = property.Name;
         if (key.Length == 0)
         {
             throw new ContentBuildException($"Atlas metadata '{path}' has an empty sprite name.");
         }
 
-        if (property.Value.ValueKind != JsonValueKind.Object)
+        if (reader.TokenType != JsonTokenType.StartObject)
         {
             throw new ContentBuildException($"Atlas metadata '{path}': '{key}' must be an object of properties.");
         }
 
         var entry = new Entry(key, order);
-        foreach (JsonProperty value in property.Value.EnumerateObject())
+        string where = $"Atlas metadata '{path}': '{key}'";
+        while (reader.Read() && (reader.TokenType != JsonTokenType.EndObject))
         {
-            string where = $"Atlas metadata '{path}': '{key}'";
-            switch (value.Name)
+            string name = reader.GetString()!;
+            reader.Read();
+            switch (name)
             {
                 case "density":
-                    if ((value.Value.ValueKind != JsonValueKind.Number) || !value.Value.TryGetSingle(out float density) || !float.IsFinite(density) || (density <= 0))
+                    if ((reader.TokenType != JsonTokenType.Number) || !reader.TryGetSingle(out float density) || !float.IsFinite(density) || (density <= 0))
                     {
                         throw new ContentBuildException($"{where} has a density that isn't a positive number.");
                     }
@@ -155,36 +159,63 @@ internal sealed class AtlasMetadata
                     break;
 
                 case "pivot":
-                    entry.Pivot = ReadPivot(value.Value, where);
+                    entry.Pivot = ReadPivot(ref reader, where);
                     break;
 
                 case "borders":
-                    entry.Borders = ReadSides(value.Value, where, "borders");
+                    entry.Borders = ReadSides(ref reader, where, "borders");
                     break;
 
                 case "outset":
-                    entry.Outset = ReadSides(value.Value, where, "outset");
+                    entry.Outset = ReadSides(ref reader, where, "outset");
                     break;
 
                 default:
-                    throw new ContentBuildException($"{where} has a property the atlas doesn't know: '{value.Name}' (density, pivot, borders and outset are).");
+                    throw new ContentBuildException($"{where} has a property the atlas doesn't know: '{name}' (density, pivot, borders and outset are).");
             }
         }
 
         return entry;
     }
 
-    // { "x": number, "y": number }, both required
+    // { "x": number, "y": number }, both required and nothing else
     private static (float X, float Y) ReadPivot(
-        JsonElement value,
+        ref Utf8JsonReader reader,
         string where)
     {
-        if ((value.ValueKind == JsonValueKind.Object)
-            && value.TryGetProperty("x", out JsonElement x) && (x.ValueKind == JsonValueKind.Number) && x.TryGetSingle(out float px) && float.IsFinite(px)
-            && value.TryGetProperty("y", out JsonElement y) && (y.ValueKind == JsonValueKind.Number) && y.TryGetSingle(out float py) && float.IsFinite(py)
-            && (value.EnumerateObject().Count() == 2))
+        if (reader.TokenType == JsonTokenType.StartObject)
         {
-            return (px, py);
+            float? x = null;
+            float? y = null;
+            int count = 0;
+            while (reader.Read() && (reader.TokenType != JsonTokenType.EndObject))
+            {
+                string name = reader.GetString()!;
+                reader.Read();
+                count++;
+                if ((reader.TokenType != JsonTokenType.Number) || !reader.TryGetSingle(out float value) || !float.IsFinite(value))
+                {
+                    break;
+                }
+
+                if (name == "x")
+                {
+                    x = value;
+                }
+                else if (name == "y")
+                {
+                    y = value;
+                }
+                else
+                {
+                    break;
+                }
+            }
+
+            if ((reader.TokenType == JsonTokenType.EndObject) && (count == 2) && (x is { } px) && (y is { } py))
+            {
+                return (px, py);
+            }
         }
 
         throw new ContentBuildException($"{where} has a pivot that isn't {{ \"x\": number, \"y\": number }}.");
@@ -193,33 +224,35 @@ internal sealed class AtlasMetadata
     // One whole number for all four sides, or { "left", "top", "right", "bottom" } (a side left
     // out is 0); none negative
     private static (int Left, int Top, int Right, int Bottom) ReadSides(
-        JsonElement value,
+        ref Utf8JsonReader reader,
         string where,
         string property)
     {
-        if ((value.ValueKind == JsonValueKind.Number) && value.TryGetInt32(out int all) && (all >= 0))
+        if ((reader.TokenType == JsonTokenType.Number) && reader.TryGetInt32(out int all) && (all >= 0))
         {
             return (all, all, all, all);
         }
 
-        if (value.ValueKind == JsonValueKind.Object)
+        if (reader.TokenType == JsonTokenType.StartObject)
         {
             int left = 0, top = 0, right = 0, bottom = 0;
-            foreach (JsonProperty side in value.EnumerateObject())
+            while (reader.Read() && (reader.TokenType != JsonTokenType.EndObject))
             {
-                if ((side.Value.ValueKind != JsonValueKind.Number) || !side.Value.TryGetInt32(out int pixels) || (pixels < 0))
+                string name = reader.GetString()!;
+                reader.Read();
+                if ((reader.TokenType != JsonTokenType.Number) || !reader.TryGetInt32(out int pixels) || (pixels < 0))
                 {
-                    throw new ContentBuildException($"{where} has {property} whose '{side.Name}' isn't a whole number of pixels, 0 or more.");
+                    throw new ContentBuildException($"{where} has {property} whose '{name}' isn't a whole number of pixels, 0 or more.");
                 }
 
-                switch (side.Name)
+                switch (name)
                 {
                     case "left": left = pixels; break;
                     case "top": top = pixels; break;
                     case "right": right = pixels; break;
                     case "bottom": bottom = pixels; break;
                     default:
-                        throw new ContentBuildException($"{where} has {property} with a side the atlas doesn't know: '{side.Name}' (left, top, right and bottom are).");
+                        throw new ContentBuildException($"{where} has {property} with a side the atlas doesn't know: '{name}' (left, top, right and bottom are).");
                 }
             }
 

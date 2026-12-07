@@ -372,6 +372,23 @@ public sealed class TextureAtlasCommandTests : IDisposable
         Assert.Equal(2f, Region(atlas, "Hero_Idle").GetProperty("density").GetSingle());
     }
 
+    [Fact]
+    public void Metadata_TakesCommentsAndTrailingCommas()
+    {
+        this.Sprite("hero", Images.Rectangle(8, 8, 1, 1, 1));
+
+        var atlas = this.Build(switches: this.Metadata("""
+            {
+              // Kept at twice its size
+              "hero": { "density": 2, "pivot": { "x": 0.5, "y": 1, }, /* its foot */ },
+            }
+            """));
+
+        var hero = Region(atlas, "hero");
+        Assert.Equal(2f, hero.GetProperty("density").GetSingle());
+        Assert.Equal(1f, hero.GetProperty("pivot").GetProperty("y").GetSingle());
+    }
+
     [Theory]
     [InlineData("""{ "hero": { "density": 0 } }""")] // Not positive
     [InlineData("""{ "hero": { "density": "2" } }""")] // Not a number
@@ -380,6 +397,11 @@ public sealed class TextureAtlasCommandTests : IDisposable
     [InlineData("""{ "hero": { "borders": -1 } }""")] // Negative
     [InlineData("""{ "hero": { "borders": [ 1, 2, 3, 4 ] } }""")] // An array
     [InlineData("""{ "hero": { "pivot": { "x": 0.5 } } }""")] // Half a pivot
+    [InlineData("""{ "hero": { "pivot": { "x": 0.5, "x": 1 } } }""")] // A side given twice, the other not
+    [InlineData("""{ "hero": { "pivot": { "x": 0.5, "y": 1, "z": 0 } } }""")] // More than x and y
+    [InlineData("""{ "hero": { "pivot": { "x": "0.5", "y": 1 } } }""")] // Not a number
+    [InlineData("""{ "": { "density": 2 } }""")] // An empty name
+    [InlineData("""{ "hero": { "density": 2 } } { }""")] // Something after the object
     [InlineData("""{ "hero": { "borders": { "left": 5, "right": 4 } } }""")] // Wider than the sprite
     [InlineData("""{ "hero": { "outset": { "top": 4, "bottom": 4 } } }""")] // No layout left
     [InlineData("""{ "hero": 2 }""")] // Not an object
