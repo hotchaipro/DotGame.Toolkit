@@ -34,10 +34,13 @@
 // at e + a from the glyph's corner, so a = (limit - 1) * e cuts it at limit * e, as SVG does.
 // The true distance is only encoded within half the distance range of the glyph, so a cut can't
 // be further out than that: with too small a range, corners are cut there, short of the limit.
-// A small fixed allowance, fading out as the edges move outward, is kept as well: bilinear
-// sampling between texels whose channels disagree can put the median inside the glyph where it
-// isn't, drawing thin stray lines (seams) beside a stem, while the median keeps the face's own
-// corners sharp where it differs from the true distance by less.
+// A small fixed allowance, fading out as the edges move outward, is kept as well for corners that
+// extend: the true distance can't hold a sharp corner finer than its texels, so the median keeps
+// the face's own corners sharp where it differs from the true distance by less, while bilinear
+// sampling between texels whose channels disagree, which can put the median inside the glyph where
+// it isn't (thin stray lines beside a stem), is still cut. Round corners (a limit of 1) take none,
+// so a thin layer's corners are round too, of its width; the allowance grows to its full size by a
+// limit of 2.
 //
 // Pages are linear, straight alpha, no mipmaps; sample bilinear, clamp. The output is
 // premultiplied, like the sprite batch's default shader.
@@ -117,7 +120,8 @@ float4 DrawDistanceField(
     {
         float trueDistance = (sample.a - 0.5f) * distanceRange;
         float emboldening = max(distanceOffset, 0.0f);
-        float allowance = max(2.0f - emboldening, 0.0f) + (max(miterLimit, 1.0f) - 1.0f) * emboldening;
+        float extension = max(miterLimit, 1.0f) - 1.0f;
+        float allowance = (min(extension, 1.0f) * max(2.0f - emboldening, 0.0f)) + (extension * emboldening);
 
         // The true distance saturates half the range from the glyph, so a cut further out than
         // that would never happen: cut there instead, unless the miter is unlimited
