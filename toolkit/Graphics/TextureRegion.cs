@@ -3,6 +3,7 @@
 using System;
 using DotGame.Framework;
 using DotGame.Framework.Graphics;
+using Vector2 = System.Numerics.Vector2;
 
 namespace DotGame.Toolkit.Graphics;
 
@@ -51,40 +52,59 @@ public sealed class TextureRegion : ITextureSource
     /// <paramref name="bounds"/>; <c>null</c> for all of it. Matches TexturePacker's
     /// <c>frame</c>.
     /// </param>
-    /// <param name="caps">
-    /// 9-slice cap insets in the region's logical coordinate space, or <c>null</c> if it isn't a
-    /// nine-patch.
+    /// <param name="borders">
+    /// A nine-patch's borders, the parts that don't stretch, in the region's logical pixels, or
+    /// <c>null</c> if it isn't a nine-patch.
     /// </param>
     /// <param name="outset">
     /// How far the region's logical rectangle extends outside its layout bounds (a baked-in drop
     /// shadow, for example), or <c>null</c> if it doesn't.
     /// </param>
+    /// <param name="density">
+    /// How many of its pixels make one unit for an engine that lays out in units, or <c>null</c> for
+    /// the source's own (a region of a region keeps its density), else 1.
+    /// </param>
+    /// <param name="pivot">
+    /// Its pivot, as shares of its logical size from its top-left corner, or <c>null</c> if none was
+    /// authored.
+    /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <c>null</c>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="bounds"/> has non-positive size or doesn't fit within the source's
     /// bounds, or it doesn't intersect a trimmed source's frame, or <paramref name="frame"/> doesn't
-    /// lie within the rectangles it must.
+    /// lie within the rectangles it must, or <paramref name="density"/> isn't a positive number.
     /// </exception>
     public TextureRegion(
         ITextureSource source,
         RectangleInt bounds,
         RectangleInt? frame = null,
-        ThicknessInt? caps = null,
-        ThicknessInt? outset = null)
-        : this((frame is { } trimmed) ? Resolve(source, bounds, trimmed) : Resolve(source, bounds), caps, outset)
+        ThicknessInt? borders = null,
+        ThicknessInt? outset = null,
+        float? density = null,
+        Vector2? pivot = null)
+        : this(
+            (frame is { } trimmed) ? Resolve(source, bounds, trimmed) : Resolve(source, bounds),
+            borders,
+            outset,
+            CheckDensity(density ?? (source as TextureRegion)?.Density ?? 1f),
+            pivot)
     {
     }
 
     private TextureRegion(
         (Texture Texture, RectangleInt SourceRectangle, RectangleInt Frame) resolved,
-        ThicknessInt? caps,
-        ThicknessInt? outset)
+        ThicknessInt? borders,
+        ThicknessInt? outset,
+        float density,
+        Vector2? pivot)
     {
         this.Texture = resolved.Texture;
         this.Bounds = resolved.SourceRectangle;
         this.PackedFrame = resolved.Frame;
-        this.Caps = caps;
+        this.Borders = borders;
         this.Outset = outset;
+        this.Density = density;
+        this.Pivot = pivot;
     }
 
     /// <summary>
@@ -112,22 +132,33 @@ public sealed class TextureRegion : ITextureSource
     public RectangleInt PackedFrame { get; }
 
     /// <summary>
-    /// Gets the 9-slice cap insets authored for this region, in the
-    /// region's logical (untrimmed) coordinate space, or <c>null</c> when
-    /// the region is not a nine-patch. Populated by content loaders that
-    /// understand nine-patch metadata (e.g. TexturePacker's <c>border</c>
-    /// field).
+    /// Gets a nine-patch's borders authored for this region, the parts that don't stretch, in its
+    /// logical (untrimmed) pixels, or <c>null</c> when it isn't a nine-patch: an atlas's
+    /// <c>borders</c>.
     /// </summary>
-    public ThicknessInt? Caps { get; }
+    public ThicknessInt? Borders { get; }
 
     /// <summary>
     /// Gets the amount, in logical pixels, that the region's
     /// <see cref="Bounds"/> extends outside its layout (visual)
     /// bounds, such as a baked-in drop shadow or glow, or <c>null</c> when
-    /// none was authored. Populated by content loaders from the atlas
-    /// manifest's <c>layout</c> rectangle.
+    /// none was authored: an atlas's <c>outset</c>.
     /// </summary>
     public ThicknessInt? Outset { get; }
+
+    /// <summary>
+    /// Gets how many of the region's pixels make one unit, for an engine that lays out in units: 1
+    /// for a picture drawn at its own size, 2 for one kept at twice the size it's shown (an
+    /// atlas's <c>density</c>). The toolkit's own draws are in pixels, whatever it is.
+    /// </summary>
+    public float Density { get; }
+
+    /// <summary>
+    /// Gets the region's pivot authored for it, as shares of its logical size from its top-left
+    /// corner (0.5, 1 is the middle of its foot), or <c>null</c> when none was: an atlas's
+    /// <c>pivot</c>. The toolkit's own draws take their origin from the caller.
+    /// </summary>
+    public Vector2? Pivot { get; }
 
     /// <summary>
     /// Gets the logical (untrimmed) size of the region in pixels.
@@ -149,8 +180,9 @@ public sealed class TextureRegion : ITextureSource
     /// visual bounds, excluding the outset.
     /// </para>
     /// <para>
-    /// The returned region is intended for plain sprites. It carries no
-    /// <see cref="Caps"/> or <see cref="Outset"/>; use
+    /// The returned region is intended for plain sprites. It keeps the
+    /// <see cref="Density"/> but carries no <see cref="Borders"/>,
+    /// <see cref="Outset"/> or <see cref="Pivot"/>; use
     /// <see cref="NinePatch"/>'s outset for nine-patches instead.
     /// </para>
     /// </remarks>
@@ -192,7 +224,18 @@ public sealed class TextureRegion : ITextureSource
                 "Outset must leave a positive logical width and height.");
         }
 
-        return new TextureRegion((this.Texture, layout, this.PackedFrame), caps: null, outset: null);
+        return new TextureRegion((this.Texture, layout, this.PackedFrame), borders: null, outset: null, this.Density, pivot: null);
+    }
+
+    private static float CheckDensity(
+        float density)
+    {
+        if (!float.IsFinite(density) || (density <= 0))
+        {
+            throw new ArgumentOutOfRangeException(nameof(density), density, "A density is a positive number of pixels a unit.");
+        }
+
+        return density;
     }
 
     private static (Texture Texture, RectangleInt SourceRectangle, RectangleInt Frame) Resolve(

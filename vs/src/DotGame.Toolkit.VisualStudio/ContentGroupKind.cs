@@ -18,6 +18,7 @@ internal sealed class ContentGroupKind
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["Name"] = "spritesheet",
+            ["AtlasMetadata"] = string.Empty,
             ["Compression"] = "Lossless",
             ["LosslessQuality"] = "10",
             ["LossyQuality"] = "8",

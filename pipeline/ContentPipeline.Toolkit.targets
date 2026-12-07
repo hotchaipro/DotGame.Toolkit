@@ -487,6 +487,16 @@
                 <_InputListFile>$(ContentIntermediateDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name).inputs.txt</_InputListFile>
                 <_EncodeTemplateFile>$(ContentIntermediateDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name).encode.cmd</_EncodeTemplateFile>
                 <_PackingOptionsFile>$(ContentIntermediateDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name).packing.options</_PackingOptionsFile>
+                <!-- The atlas's metadata file (what its sprites say of themselves): the item's
+                          AtlasMetadata, relative to the project, or else an atlas.json beside the
+                          item's image if there is one. Its path goes to the build tool in a list
+                          file, so one atlas is one batch whatever folders its images are in; the
+                          tool leaves it out of the images if an item includes it too, by the file
+                          (resolving links: MSBuild may give one path as macOS's /var or as its
+                          /private/var). -->
+                <_MetadataListFile>$(ContentIntermediateDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name).metadata.txt</_MetadataListFile>
+                <_MetadataFile Condition="'%(TextureAtlasContent.AtlasMetadata)' != ''">$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '%(TextureAtlasContent.AtlasMetadata)'))))</_MetadataFile>
+                <_MetadataFile Condition="'%(TextureAtlasContent.AtlasMetadata)' == '' and Exists('$([System.IO.Path]::GetDirectoryName(%(TextureAtlasContent.FullPath)))/atlas.json')">$([System.IO.Path]::Combine($([System.IO.Path]::GetDirectoryName('%(TextureAtlasContent.FullPath)')), 'atlas.json'))</_MetadataFile>
                 <!-- Resolve {Quality} and {PremultiplyAlpha} at MSBuild time before
                           persisting the encode template; the build tool reads
                           the file verbatim and only substitutes the per-page {InputFile}/
@@ -556,6 +566,11 @@
         <WriteLinesToFile Condition="'@(TextureAtlasContent)' != ''"
                                             File="%(TextureAtlasContent._EncodeTemplateFile)"
                                             Lines="%(TextureAtlasContent._EncodeCommandResolved)"
+                                            Overwrite="true"
+                                            WriteOnlyWhenDifferent="true" />
+        <WriteLinesToFile Condition="'@(TextureAtlasContent)' != ''"
+                                            File="%(TextureAtlasContent._MetadataListFile)"
+                                            Lines="@(TextureAtlasContent->'%(_MetadataFile)'->Distinct())"
                                             Overwrite="true"
                                             WriteOnlyWhenDifferent="true" />
         <!-- A change to these rebuilds the atlas: the cache key has them, but the key only matters once
@@ -654,7 +669,7 @@
 
     <Target Name="BuildTextureAtlas"
                     DependsOnTargets="_BuildContentPipelineTasks;_ValidateTextureAtlasName"
-                    Inputs="@(TextureAtlasContent);@(TextureAtlasContent->'%(_InputListFile)');@(TextureAtlasContent->'%(_EncodeTemplateFile)');@(TextureAtlasContent->'%(_PackingOptionsFile)');$(_ToolkitContentPipelineBuildToolInputs);$(TextureAtlasContentProcessorDeps);$(TextureContentLosslessProcessorDeps);$(TextureContentNearLosslessProcessorDeps);$(TextureContentLossyProcessorDeps)"
+                    Inputs="@(TextureAtlasContent);@(TextureAtlasContent->'%(_InputListFile)');@(TextureAtlasContent->'%(_EncodeTemplateFile)');@(TextureAtlasContent->'%(_PackingOptionsFile)');@(TextureAtlasContent->'%(_MetadataListFile)');@(TextureAtlasContent->'%(_MetadataFile)');$(_ToolkitContentPipelineBuildToolInputs);$(TextureAtlasContentProcessorDeps);$(TextureContentLosslessProcessorDeps);$(TextureContentNearLosslessProcessorDeps);$(TextureContentLossyProcessorDeps)"
                     Outputs="$(ContentOutputDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name).json"
                     Condition="'@(TextureAtlasContent)' != ''">
         <MakeDir Directories="$(ContentOutputDir)%(TextureAtlasContent.OutputRelativeDir);$(ContentIntermediateDir)%(TextureAtlasContent.OutputRelativeDir)" />
@@ -698,7 +713,7 @@
             the produced descriptor (which embeds the page file names).
         -->
         <_TryRestoreFromContentGroupCache
-            SourceFiles="@(TextureAtlasContent->'%(FullPath)')"
+            SourceFiles="@(TextureAtlasContent->'%(FullPath)');@(TextureAtlasContent->'%(_MetadataFile)'->Distinct())"
             OutputBaseFile="$(ContentOutputDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name)"
             CacheDir="$(ContentCacheDir)"
             CommandTemplate="%(TextureAtlasContent._EncodeCommandResolved)"
@@ -714,7 +729,7 @@
                           Importance="high" />
         <Exec Condition="'$(_TextureAtlasCacheRestored)' != 'true'"
                     WorkingDirectory="$(MSBuildProjectDirectory)"
-                    Command="$(_ToolkitContentPipelineBuildCommand) atlas --input-list &quot;$(_TextureAtlasInputListFile)&quot; --output &quot;$(ContentOutputDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name).json&quot; --texture-output-base &quot;$(ContentOutputDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name)&quot; --texture-output-extension &quot;%(TextureAtlasContent._OutputExtension)&quot; --encode-command-file &quot;$(_TextureAtlasEncodeTemplateFile)&quot; --intermediate-dir &quot;$(_TextureAtlasIntermediateDir)&quot; --input-display-dir &quot;$(_TextureAtlasDisplayDir)&quot; --output-display-file &quot;%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name).json&quot; --atlas-display-name &quot;%(TextureAtlasContent.Name)&quot; --padding $(TextureAtlasPadding) --extrude $(TextureAtlasExtrude) --max-width $(TextureAtlasMaxWidth) --max-height $(TextureAtlasMaxHeight) $(_TextureAtlasPowerOfTwoSwitch) $(_TextureAtlasSquareSwitch)" />
+                    Command="$(_ToolkitContentPipelineBuildCommand) atlas --input-list &quot;$(_TextureAtlasInputListFile)&quot; --output &quot;$(ContentOutputDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name).json&quot; --texture-output-base &quot;$(ContentOutputDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name)&quot; --texture-output-extension &quot;%(TextureAtlasContent._OutputExtension)&quot; --encode-command-file &quot;$(_TextureAtlasEncodeTemplateFile)&quot; --intermediate-dir &quot;$(_TextureAtlasIntermediateDir)&quot; --input-display-dir &quot;$(_TextureAtlasDisplayDir)&quot; --output-display-file &quot;%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name).json&quot; --atlas-display-name &quot;%(TextureAtlasContent.Name)&quot; --padding $(TextureAtlasPadding) --extrude $(TextureAtlasExtrude) --max-width $(TextureAtlasMaxWidth) --max-height $(TextureAtlasMaxHeight) $(_TextureAtlasPowerOfTwoSwitch) $(_TextureAtlasSquareSwitch) --metadata-list &quot;%(TextureAtlasContent._MetadataListFile)&quot;" />
         <!--
             Publish the freshly packed atlas (descriptor + every _N page) so the
             next clean build, branch switch, or peer machine can restore it.

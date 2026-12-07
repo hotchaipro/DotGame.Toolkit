@@ -89,7 +89,7 @@ internal sealed class ToolkitSample : Game
         // The panel image has an 8-pixel shadow below and to the right. As an outset, the shadow
         // is drawn outside the bounds the panel is given, so panels line up by their edges.
         var panel = this.Atlas.GetRegion("panel").WithOutset(new ThicknessInt(0, 0, 8, 8));
-        this.Panel = new NinePatch(panel, caps: new ThicknessInt(24));
+        this.Panel = new NinePatch(panel, borders: new ThicknessInt(24));
 
         this._pages.Add(new TextPage(this));
         this._pages.Add(new AtlasPage(this));

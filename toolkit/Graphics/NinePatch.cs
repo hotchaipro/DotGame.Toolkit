@@ -13,7 +13,7 @@ namespace DotGame.Toolkit.Graphics;
 /// <remarks>
 /// <para>
 /// Divides an <see cref="ITextureSource"/> into a 3&#215;3 grid of slices
-/// defined by the cap (border) insets. When drawn at an arbitrary size,
+/// defined by its borders. When drawn at an arbitrary size,
 /// the four corner slices are preserved at a fixed size, the four edge
 /// slices stretch along one axis, and the center slice stretches along
 /// both axes. This is the standard technique used by Android's
@@ -21,9 +21,9 @@ namespace DotGame.Toolkit.Graphics;
 /// sliced sprites, and iOS's resizable images.
 /// </para>
 /// <para>
-/// Cap insets are specified in the source's <em>logical</em> (untrimmed)
+/// Borders are specified in the source's <em>logical</em> (untrimmed)
 /// coordinate space. Trimmed atlas regions are handled automatically:
-/// the trim padding is subtracted from the effective cap insets and from
+/// the trim padding is subtracted from the effective borders and from
 /// the drawn bounds so the visible pixels land in the same place they
 /// would if the source had not been trimmed.
 /// </para>
@@ -39,7 +39,7 @@ namespace DotGame.Toolkit.Graphics;
 public sealed class NinePatch
 {
     private readonly ITextureSource _source;
-    private readonly ThicknessInt _caps;
+    private readonly ThicknessInt _borders;
     private readonly ThicknessInt _outset;
 
     // Trim padding in source-local logical coordinates.
@@ -65,18 +65,18 @@ public sealed class NinePatch
     // reciprocal reproduces the original "0 when the extent is empty" result.
     private readonly float _invCenterW;
     private readonly float _invCenterH;
-    private readonly float _invVisualCapsW;
-    private readonly float _invVisualCapsH;
+    private readonly float _invVisualBordersW;
+    private readonly float _invVisualBordersH;
 
-    // Effective cap extents, in source-local logical pixels. Cached as ints
+    // Effective border extents, in source-local logical pixels. Cached as ints
     // because the framework Rectangle exposes Width/Height as floats.
-    private readonly int _capL;
-    private readonly int _capR;
-    private readonly int _capT;
-    private readonly int _capB;
+    private readonly int _borderL;
+    private readonly int _borderR;
+    private readonly int _borderT;
+    private readonly int _borderB;
 
     /// <summary>
-    /// Creates a <see cref="NinePatch"/> with the specified cap insets.
+    /// Creates a <see cref="NinePatch"/> with the specified borders.
     /// </summary>
     /// <remarks>
     /// When <paramref name="source"/> is a <see cref="TextureRegion"/> that
@@ -84,20 +84,20 @@ public sealed class NinePatch
     /// otherwise the outset is zero.
     /// </remarks>
     /// <param name="source">The texture source to slice.</param>
-    /// <param name="caps">Cap insets in logical pixels.</param>
+    /// <param name="borders">The borders, the parts that don't stretch, in logical pixels.</param>
     public NinePatch(
         ITextureSource source,
-        ThicknessInt caps)
-        : this(source, caps, (source as TextureRegion)?.Outset ?? ThicknessInt.Zero)
+        ThicknessInt borders)
+        : this(source, borders, (source as TextureRegion)?.Outset ?? ThicknessInt.Zero)
     {
     }
 
     /// <summary>
-    /// Creates a <see cref="NinePatch"/> with the specified cap insets and
+    /// Creates a <see cref="NinePatch"/> with the specified borders and
     /// outset.
     /// </summary>
     /// <param name="source">The texture source to slice.</param>
-    /// <param name="caps">Cap insets in logical pixels.</param>
+    /// <param name="borders">The borders, the parts that don't stretch, in logical pixels.</param>
     /// <param name="outset">
     /// The amount, in logical pixels, that the texture extends outside the
     /// bounds it is drawn into. Overrides any outset declared by a
@@ -108,7 +108,7 @@ public sealed class NinePatch
     /// </exception>
     public NinePatch(
         ITextureSource source,
-        ThicknessInt caps,
+        ThicknessInt borders,
         ThicknessInt outset)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -119,7 +119,7 @@ public sealed class NinePatch
         }
 
         this._source = source;
-        this._caps = caps;
+        this._borders = borders;
         this._outset = outset;
 
         var src = source.Bounds;
@@ -139,83 +139,83 @@ public sealed class NinePatch
         int fw = src.Width - this._pad.Left - this._pad.Right;
         int fh = src.Height - this._pad.Top - this._pad.Bottom;
 
-        // Caps reduced by the portion that fell within the trimmed border,
+        // Borders reduced by the portion that fell within the trimmed border,
         // and clamped to the frame so no slice samples outside the sprite
-        // (e.g. when the visible pixels lie entirely within one cap).
-        int effCapLeft = Math.Clamp(caps.Left - this._pad.Left, 0, fw);
-        int effCapTop = Math.Clamp(caps.Top - this._pad.Top, 0, fh);
-        int effCapRight = Math.Clamp(caps.Right - this._pad.Right, 0, fw - effCapLeft);
-        int effCapBottom = Math.Clamp(caps.Bottom - this._pad.Bottom, 0, fh - effCapTop);
+        // (e.g. when the visible pixels lie entirely within one border).
+        int effBorderLeft = Math.Clamp(borders.Left - this._pad.Left, 0, fw);
+        int effBorderTop = Math.Clamp(borders.Top - this._pad.Top, 0, fh);
+        int effBorderRight = Math.Clamp(borders.Right - this._pad.Right, 0, fw - effBorderLeft);
+        int effBorderBottom = Math.Clamp(borders.Bottom - this._pad.Bottom, 0, fh - effBorderTop);
 
-        // Caps that fill an untrimmed source leave no center to stretch, so a pixel of the wider
-        // cap does, rather than a larger patch having a hole. A trim that took the center away
+        // Borders that fill an untrimmed source leave no center to stretch, so a pixel of the wider
+        // border does, rather than a larger patch having a hole. A trim that took the center away
         // is different: nothing is meant to draw there.
-        if ((this._pad.Horizontal == 0) && (fw > 0) && ((effCapLeft + effCapRight) == fw))
+        if ((this._pad.Horizontal == 0) && (fw > 0) && ((effBorderLeft + effBorderRight) == fw))
         {
-            if (effCapRight >= effCapLeft)
+            if (effBorderRight >= effBorderLeft)
             {
-                effCapRight--;
+                effBorderRight--;
             }
             else
             {
-                effCapLeft--;
+                effBorderLeft--;
             }
         }
 
-        if ((this._pad.Vertical == 0) && (fh > 0) && ((effCapTop + effCapBottom) == fh))
+        if ((this._pad.Vertical == 0) && (fh > 0) && ((effBorderTop + effBorderBottom) == fh))
         {
-            if (effCapBottom >= effCapTop)
+            if (effBorderBottom >= effBorderTop)
             {
-                effCapBottom--;
+                effBorderBottom--;
             }
             else
             {
-                effCapTop--;
+                effBorderTop--;
             }
         }
 
         // Center rectangle.
-        int cx = fx + effCapLeft;
-        int cy = fy + effCapTop;
-        int cw = Math.Max(0, fw - effCapLeft - effCapRight);
-        int ch = Math.Max(0, fh - effCapTop - effCapBottom);
+        int cx = fx + effBorderLeft;
+        int cy = fy + effBorderTop;
+        int cw = Math.Max(0, fw - effBorderLeft - effBorderRight);
+        int ch = Math.Max(0, fh - effBorderTop - effBorderBottom);
 
         // In the texture: the logical rectangle's place in it, plus the slice's place in that
         int tx = src.X;
         int ty = src.Y;
-        this._sliceTopLeft = new Rectangle(tx + fx, ty + fy, effCapLeft, effCapTop);
-        this._sliceTop = new Rectangle(tx + cx, ty + fy, cw, effCapTop);
-        this._sliceTopRight = new Rectangle(tx + cx + cw, ty + fy, effCapRight, effCapTop);
-        this._sliceLeft = new Rectangle(tx + fx, ty + cy, effCapLeft, ch);
+        this._sliceTopLeft = new Rectangle(tx + fx, ty + fy, effBorderLeft, effBorderTop);
+        this._sliceTop = new Rectangle(tx + cx, ty + fy, cw, effBorderTop);
+        this._sliceTopRight = new Rectangle(tx + cx + cw, ty + fy, effBorderRight, effBorderTop);
+        this._sliceLeft = new Rectangle(tx + fx, ty + cy, effBorderLeft, ch);
         this._sliceCenter = new Rectangle(tx + cx, ty + cy, cw, ch);
-        this._sliceRight = new Rectangle(tx + cx + cw, ty + cy, effCapRight, ch);
-        this._sliceBottomLeft = new Rectangle(tx + fx, ty + cy + ch, effCapLeft, effCapBottom);
-        this._sliceBottom = new Rectangle(tx + cx, ty + cy + ch, cw, effCapBottom);
-        this._sliceBottomRight = new Rectangle(tx + cx + cw, ty + cy + ch, effCapRight, effCapBottom);
+        this._sliceRight = new Rectangle(tx + cx + cw, ty + cy, effBorderRight, ch);
+        this._sliceBottomLeft = new Rectangle(tx + fx, ty + cy + ch, effBorderLeft, effBorderBottom);
+        this._sliceBottom = new Rectangle(tx + cx, ty + cy + ch, cw, effBorderBottom);
+        this._sliceBottomRight = new Rectangle(tx + cx + cw, ty + cy + ch, effBorderRight, effBorderBottom);
 
         // Precompute the reciprocals the hot Draw path multiplies by.
         this._invCenterW = cw > 0 ? 1f / cw : 0f;
         this._invCenterH = ch > 0 ? 1f / ch : 0f;
-        // Caps too large for the bounds shrink by the visual (non-outset) part of the logical caps,
-        // since the outset shrinks with them; 0 for caps with none, which never need to.
-        int visualCapsW = this._caps.Horizontal - outset.Horizontal;
-        int visualCapsH = this._caps.Vertical - outset.Vertical;
-        this._invVisualCapsW = visualCapsW > 0 ? 1f / visualCapsW : 0f;
-        this._invVisualCapsH = visualCapsH > 0 ? 1f / visualCapsH : 0f;
+        // Borders too large for the bounds shrink by the visual (non-outset) part of the logical borders,
+        // since the outset shrinks with them; 0 for borders with none, which never need to.
+        int visualBordersW = this._borders.Horizontal - outset.Horizontal;
+        int visualBordersH = this._borders.Vertical - outset.Vertical;
+        this._invVisualBordersW = visualBordersW > 0 ? 1f / visualBordersW : 0f;
+        this._invVisualBordersH = visualBordersH > 0 ? 1f / visualBordersH : 0f;
 
-        this._capL = effCapLeft;
-        this._capR = effCapRight;
-        this._capT = effCapTop;
-        this._capB = effCapBottom;
+        this._borderL = effBorderLeft;
+        this._borderR = effBorderRight;
+        this._borderT = effBorderTop;
+        this._borderB = effBorderBottom;
         this._logicalWidth = src.Width;
         this._logicalHeight = src.Height;
     }
 
     /// <summary>
     /// Creates a <see cref="NinePatch"/> from a <see cref="TextureRegion"/>
-    /// that already declares its cap insets via
-    /// <see cref="TextureRegion.Caps"/> (typically loaded from atlas
-    /// metadata that includes a nine-patch <c>center</c> rectangle).
+    /// that already declares its borders via
+    /// <see cref="TextureRegion.Borders"/> (typically from the <c>borders</c> its atlas
+    /// declares for it).
     /// </summary>
     /// <remarks>
     /// The region's <see cref="TextureRegion.Outset"/>, if any, is also
@@ -226,8 +226,8 @@ public sealed class NinePatch
     /// <paramref name="region"/> is <c>null</c>.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// <paramref name="region"/> does not declare nine-patch caps. Pass
-    /// caps explicitly via <see cref="NinePatch(ITextureSource, ThicknessInt)"/>
+    /// <paramref name="region"/> does not declare borders. Pass
+    /// borders explicitly via <see cref="NinePatch(ITextureSource, ThicknessInt)"/>
     /// in that case.
     /// </exception>
     public static NinePatch FromRegion(
@@ -235,12 +235,12 @@ public sealed class NinePatch
     {
         ArgumentNullException.ThrowIfNull(region);
 
-        var caps = region.Caps
+        var borders = region.Borders
             ?? throw new InvalidOperationException(
-                "The texture region does not declare nine-patch caps; "
-                + "supply caps explicitly via the NinePatch constructor.");
+                "The texture region does not declare borders; "
+                + "supply borders explicitly via the NinePatch constructor.");
 
-        return new NinePatch(region, caps, region.Outset ?? ThicknessInt.Zero);
+        return new NinePatch(region, borders, region.Outset ?? ThicknessInt.Zero);
     }
 
     /// <summary>
@@ -274,8 +274,8 @@ public sealed class NinePatch
     /// pixels, as if drawn at a scale.
     /// </summary>
     /// <remarks>
-    /// The caps, and the trim and outset that go with them, are drawn at <paramref name="scale"/>,
-    /// and only the parts between them stretch. Caps too large for the bounds at that scale shrink
+    /// The borders, and the trim and outset that go with them, are drawn at <paramref name="scale"/>,
+    /// and only the parts between them stretch. Borders too large for the bounds at that scale shrink
     /// evenly, both ways, until they fit. Slices meet exactly, so they leave no seam.
     /// </remarks>
     /// <param name="spriteBatch">
@@ -283,11 +283,11 @@ public sealed class NinePatch
     /// </param>
     /// <param name="bounds">
     /// The logical destination rectangle, which need not be whole pixels. The texture is drawn
-    /// expanded by <see cref="Outset"/>, at the same scale as the caps.
+    /// expanded by <see cref="Outset"/>, at the same scale as the borders.
     /// </param>
     /// <param name="color">Tint color, multiplied with the sampled pixels.</param>
     /// <param name="scale">
-    /// The scale the caps are drawn at: 1 for the source's own size, 0.5 for a source kept at
+    /// The scale the borders are drawn at: 1 for the source's own size, 0.5 for a source kept at
     /// twice the size it's shown.
     /// </param>
     public void Draw(
@@ -304,15 +304,15 @@ public sealed class NinePatch
             return;
         }
 
-        // Caps that wouldn't fit shrink evenly until they do
-        if (this._invVisualCapsW > 0)
+        // Borders that wouldn't fit shrink evenly until they do
+        if (this._invVisualBordersW > 0)
         {
-            scale = MathF.Min(scale, bounds.Width * this._invVisualCapsW);
+            scale = MathF.Min(scale, bounds.Width * this._invVisualBordersW);
         }
 
-        if (this._invVisualCapsH > 0)
+        if (this._invVisualBordersH > 0)
         {
-            scale = MathF.Min(scale, bounds.Height * this._invVisualCapsH);
+            scale = MathF.Min(scale, bounds.Height * this._invVisualBordersH);
         }
 
         // In the source's pixels: the outset grows the bounds
@@ -322,21 +322,21 @@ public sealed class NinePatch
 
         // Where the frame lands in the destination: the part of the source each edge is in
         // decides how far it moves
-        float left = ToDestination(this._pad.Left, this._caps.Left, this._caps.Right, this._logicalWidth, logicalW);
-        float top = ToDestination(this._pad.Top, this._caps.Top, this._caps.Bottom, this._logicalHeight, logicalH);
-        float right = ToDestination(this._logicalWidth - this._pad.Right, this._caps.Left, this._caps.Right, this._logicalWidth, logicalW);
-        float bottom = ToDestination(this._logicalHeight - this._pad.Bottom, this._caps.Top, this._caps.Bottom, this._logicalHeight, logicalH);
+        float left = ToDestination(this._pad.Left, this._borders.Left, this._borders.Right, this._logicalWidth, logicalW);
+        float top = ToDestination(this._pad.Top, this._borders.Top, this._borders.Bottom, this._logicalHeight, logicalH);
+        float right = ToDestination(this._logicalWidth - this._pad.Right, this._borders.Left, this._borders.Right, this._logicalWidth, logicalW);
+        float bottom = ToDestination(this._logicalHeight - this._pad.Bottom, this._borders.Top, this._borders.Bottom, this._logicalHeight, logicalH);
 
-        float centerW = MathF.Max(0, right - left - this._capL - this._capR);
-        float centerH = MathF.Max(0, bottom - top - this._capT - this._capB);
+        float centerW = MathF.Max(0, right - left - this._borderL - this._borderR);
+        float centerH = MathF.Max(0, bottom - top - this._borderT - this._borderB);
         float stretchX = centerW * this._invCenterW * scale;
         float stretchY = centerH * this._invCenterH * scale;
 
         // Each slice starts where the one before it ends, so they meet exactly
         float x0 = bounds.X + ((left - this._outset.Left) * scale);
         float y0 = bounds.Y + ((top - this._outset.Top) * scale);
-        float x1 = x0 + (this._capL * scale);
-        float y1 = y0 + (this._capT * scale);
+        float x1 = x0 + (this._borderL * scale);
+        float y1 = y0 + (this._borderT * scale);
         float x2 = x1 + (centerW * scale);
         float y2 = y1 + (centerH * scale);
 
@@ -354,27 +354,27 @@ public sealed class NinePatch
         DrawSlice(spriteBatch, texture, new Vector2(x2, y2), this._sliceBottomRight, color, corner);
     }
 
-    // Where a position in the logical source lands in the logical destination: caps keep their
+    // Where a position in the logical source lands in the logical destination: borders keep their
     // size, and the center stretches.
     private static float ToDestination(
         float position,
-        int capStart,
-        int capEnd,
+        int borderStart,
+        int borderEnd,
         int sourceLength,
         float destinationLength)
     {
-        if (position <= capStart)
+        if (position <= borderStart)
         {
             return position;
         }
 
-        if (position >= (sourceLength - capEnd))
+        if (position >= (sourceLength - borderEnd))
         {
             return destinationLength - (sourceLength - position);
         }
 
-        float stretch = (destinationLength - capStart - capEnd) / (sourceLength - capStart - capEnd);
-        return capStart + ((position - capStart) * stretch);
+        float stretch = (destinationLength - borderStart - borderEnd) / (sourceLength - borderStart - borderEnd);
+        return borderStart + ((position - borderStart) * stretch);
     }
 
     private static void DrawSlice(

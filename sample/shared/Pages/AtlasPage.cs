@@ -23,9 +23,9 @@ namespace Sample.Pages;
 /// image's size, so trimmed and untrimmed images draw alike.
 /// </para>
 /// <para>
-/// A nine-patch is made from an image and its caps: the borders that don't stretch. Here the
-/// caps are given in code; an atlas exported by a tool that records caps (TexturePacker's
-/// nine-patch borders) can use <see cref="NinePatch.FromRegion"/> instead.
+/// A nine-patch is made from an image and its borders: the parts that don't stretch. Here the
+/// borders are given in code; an atlas that declares them (in its metadata file's borders) can
+/// use <see cref="NinePatch.FromRegion"/> instead.
 /// </para>
 /// <para>
 /// The panel image has a drop shadow, which isn't part of the panel's bounds. An outset
@@ -47,7 +47,7 @@ internal sealed class AtlasPage : SamplePage
         : base(game)
     {
         // The game's panel without its outset: the shadow is drawn within the bounds
-        this._noOutset = new NinePatch(game.Atlas.GetRegion("panel"), caps: new ThicknessInt(24));
+        this._noOutset = new NinePatch(game.Atlas.GetRegion("panel"), borders: new ThicknessInt(24));
     }
 
     public override string Title => "Atlases and nine-patches";

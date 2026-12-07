@@ -113,32 +113,32 @@ public sealed class NinePatchTests
     }
 
     // One axis of an untrimmed patch: where a logical source coordinate lands, in a destination
-    // of the given extent. Caps are fixed, and the part between them stretches.
+    // of the given extent. Borders are fixed, and the part between them stretches.
     private static float MapAxis(
         float coordinate,
         float sourceExtent,
-        float capNear,
-        float capFar,
+        float borderNear,
+        float borderFar,
         float destinationExtent)
     {
-        if (coordinate <= capNear)
+        if (coordinate <= borderNear)
         {
             return coordinate;
         }
 
-        if (coordinate >= sourceExtent - capFar)
+        if (coordinate >= sourceExtent - borderFar)
         {
             return destinationExtent - (sourceExtent - coordinate);
         }
 
-        float centerScale = (destinationExtent - capNear - capFar) / (sourceExtent - capNear - capFar);
-        return capNear + ((coordinate - capNear) * centerScale);
+        float centerScale = (destinationExtent - borderNear - borderFar) / (sourceExtent - borderNear - borderFar);
+        return borderNear + ((coordinate - borderNear) * centerScale);
     }
 
     // Every slice of a trimmed source lands where those pixels would land untrimmed
     private static void AssertLandsLikeUntrimmed(
         ThicknessInt trim,
-        ThicknessInt caps,
+        ThicknessInt borders,
         int width,
         int height,
         float tolerance = Precision)
@@ -147,7 +147,7 @@ public sealed class NinePatchTests
         const int SourceY = 300;
         const int SourceSize = 100;
 
-        var calls = Visible(Draw(new NinePatch(Trimmed(trim, SourceSize, SourceSize, SourceX, SourceY), caps), 0, 0, width, height));
+        var calls = Visible(Draw(new NinePatch(Trimmed(trim, SourceSize, SourceSize, SourceX, SourceY), borders), 0, 0, width, height));
         Assert.NotEmpty(calls);
 
         foreach (var call in calls)
@@ -156,19 +156,19 @@ public sealed class NinePatchTests
             float logicalLeft = source.X - SourceX;
             float logicalTop = source.Y - SourceY;
 
-            Assert.Equal(MapAxis(logicalLeft, SourceSize, caps.Left, caps.Right, width), call.Left, tolerance);
-            Assert.Equal(MapAxis(logicalLeft + source.Width, SourceSize, caps.Left, caps.Right, width), call.Right, tolerance);
-            Assert.Equal(MapAxis(logicalTop, SourceSize, caps.Top, caps.Bottom, height), call.Top, tolerance);
-            Assert.Equal(MapAxis(logicalTop + source.Height, SourceSize, caps.Top, caps.Bottom, height), call.Bottom, tolerance);
+            Assert.Equal(MapAxis(logicalLeft, SourceSize, borders.Left, borders.Right, width), call.Left, tolerance);
+            Assert.Equal(MapAxis(logicalLeft + source.Width, SourceSize, borders.Left, borders.Right, width), call.Right, tolerance);
+            Assert.Equal(MapAxis(logicalTop, SourceSize, borders.Top, borders.Bottom, height), call.Top, tolerance);
+            Assert.Equal(MapAxis(logicalTop + source.Height, SourceSize, borders.Top, borders.Bottom, height), call.Bottom, tolerance);
         }
     }
 
     // Slicing
 
     [Fact]
-    public void Slices_FollowTheCaps_InTheSourcesTextureCoordinates()
+    public void Slices_FollowTheBorders_InTheSourcesTextureCoordinates()
     {
-        // Caps of 10, 20, 30 and 40 leave a 60 x 40 center
+        // Borders of 10, 20, 30 and 40 leave a 60 x 40 center
         var patch = new NinePatch(Untrimmed(100, 100, 200, 300), new ThicknessInt(10, 20, 30, 40));
 
         var calls = Draw(patch, 0, 0, 100, 100);
@@ -299,7 +299,7 @@ public sealed class NinePatchTests
     [Theory]
     [InlineData(0)]
     [InlineData(4)]
-    public void WholePixelBounds_WithCapsThatFit_LandOnWholePixels(
+    public void WholePixelBounds_WithBordersThatFit_LandOnWholePixels(
         int trim)
     {
         // As a layout in whole pixels draws it: nothing between pixels
@@ -320,7 +320,7 @@ public sealed class NinePatchTests
     [InlineData(1f)]
     [InlineData(2f)]
     [InlineData(0.5f)]
-    public void Scale_FillsFractionalBounds_WithCapsAtThatScale(
+    public void Scale_FillsFractionalBounds_WithBordersAtThatScale(
         float capScale)
     {
         var patch = new NinePatch(Untrimmed(), new ThicknessInt(20));
@@ -347,7 +347,7 @@ public sealed class NinePatchTests
     }
 
     [Fact]
-    public void Scale_ScalesTheOutsetAndTrim_WithTheCaps()
+    public void Scale_ScalesTheOutsetAndTrim_WithTheBorders()
     {
         // Out by the outset and back in by the trim, both at half size
         var patch = new NinePatch(Trimmed(new ThicknessInt(4)), new ThicknessInt(30), new ThicknessInt(10));
@@ -372,7 +372,7 @@ public sealed class NinePatchTests
     [InlineData(50, 0, 50, 0)]
     [InlineData(0, 50, 0, 50)]
     [InlineData(50, 50, 50, 50)]
-    public void CapsFillingAnUntrimmedSource_AreRejected_OrLeaveNoHole(
+    public void BordersFillingAnUntrimmedSource_AreRejected_OrLeaveNoHole(
         int left,
         int top,
         int right,
@@ -391,13 +391,13 @@ public sealed class NinePatchTests
         AssertCovers(Visible(Draw(patch, 0, 0, 300, 300)), 0, 0, 300, 300);
     }
 
-    // Caps the source can't hold
+    // Borders the source can't hold
 
     [Theory]
     [InlineData(150, 0, 0, 0)]
     [InlineData(60, 60, 60, 60)]
     [InlineData(0, 0, 0, 500)]
-    public void CapsLargerThanTheSource_NeverSampleOutsideIt(
+    public void BordersLargerThanTheSource_NeverSampleOutsideIt(
         int left,
         int top,
         int right,
@@ -418,13 +418,13 @@ public sealed class NinePatchTests
     // Shrinking
 
     [Fact]
-    public void TooSmallForItsCaps_ScalesTheCornersUniformly()
+    public void TooSmallForItsBorders_ScalesTheCornersUniformly()
     {
         var patch = new NinePatch(Untrimmed(), new ThicknessInt(20));
 
         var calls = Draw(patch, 3, 4, 20, 20);
 
-        // The 40 of caps fit in 20 at half size, leaving no center
+        // The 40 of borders fit in 20 at half size, leaving no center
         var topLeft = SliceAt(calls, 0, 0);
         Assert.Equal(new Vector2(3, 4), topLeft.Position);
         Assert.Equal(new Vector2(0.5f, 0.5f), topLeft.Scale);
@@ -445,7 +445,7 @@ public sealed class NinePatchTests
 
         Assert.Equal(new Vector2(0.5f, 0.5f), SliceAt(calls, 0, 0).Scale);
 
-        // The caps are 10 wide now, so the center runs from 10 to 190
+        // The borders are 10 wide now, so the center runs from 10 to 190
         var top = SliceAt(calls, 20, 0);
         Assert.Equal(10, top.Left, Precision);
         Assert.Equal(190, top.Right, Precision);
@@ -459,11 +459,11 @@ public sealed class NinePatchTests
     [InlineData(57, 19)]
     [InlineData(101, 13)]
     [InlineData(115, 79)]
-    public void TooSmall_AsymmetricCaps_LeaveNoSeams(
+    public void TooSmall_AsymmetricBorders_LeaveNoSeams(
         int width,
         int height)
     {
-        // Caps that round differently at each scale
+        // Borders that round differently at each scale
         var patch = new NinePatch(Untrimmed(200, 150), new ThicknessInt(55, 33, 61, 47));
 
         AssertNoSeams(Visible(Draw(patch, 3, 4, width, height)));
@@ -472,7 +472,7 @@ public sealed class NinePatchTests
     [Fact]
     public void TooSmall_EveryCap_ShrinksByTheSameScale()
     {
-        // 41 of caps across fit in 20 at 20/41, the thin cap with the rest
+        // 41 of borders across fit in 20 at 20/41, the thin cap with the rest
         var patch = new NinePatch(Untrimmed(), new ThicknessInt(40, 40, 1, 40));
 
         var calls = Visible(Draw(patch, 0, 0, 20, 100));
@@ -508,7 +508,7 @@ public sealed class NinePatchTests
     [InlineData(5, 0, 15, 2, 240, 130)]
     [InlineData(20, 20, 20, 20, 100, 100)]
     [InlineData(0, 20, 0, 0, 300, 90)]
-    public void TrimWithinTheCaps_LandsWhereTheUntrimmedPixelsWould(
+    public void TrimWithinTheBorders_LandsWhereTheUntrimmedPixelsWould(
         int trimLeft,
         int trimTop,
         int trimRight,
@@ -534,20 +534,20 @@ public sealed class NinePatchTests
 
     [Theory]
     [InlineData(30, 20, 200)] // The frame is inside the center: its 40 pixels should stretch as part of the 60
-    [InlineData(10, 0, 200)] // No caps: the whole source stretches, so its trim should too
+    [InlineData(10, 0, 200)] // No borders: the whole source stretches, so its trim should too
     [InlineData(10, 0, 50)]
-    public void TrimPastTheCaps_LandsWhereTheUntrimmedPixelsWould(
+    public void TrimPastTheBorders_LandsWhereTheUntrimmedPixelsWould(
         int trim,
-        int caps,
+        int borders,
         int size)
     {
-        AssertLandsLikeUntrimmed(new ThicknessInt(trim), new ThicknessInt(caps), size, size, tolerance: 1);
+        AssertLandsLikeUntrimmed(new ThicknessInt(trim), new ThicknessInt(borders), size, size, tolerance: 1);
     }
 
     [Theory]
     [InlineData(10, 15)]
     [InlineData(30, 50)]
-    public void TrimPastTheCaps_StillDrawsAtSmallSizes(
+    public void TrimPastTheBorders_StillDrawsAtSmallSizes(
         int trim,
         int size)
     {
@@ -557,7 +557,7 @@ public sealed class NinePatchTests
     }
 
     [Fact]
-    public void Trimmed_TooSmall_ScalesThePaddingWithTheCaps()
+    public void Trimmed_TooSmall_ScalesThePaddingWithTheBorders()
     {
         // 10 of each 20 cap is trimmed; at half size the visible 5 start 5 in
         var patch = new NinePatch(Trimmed(new ThicknessInt(10)), new ThicknessInt(20));
@@ -589,11 +589,11 @@ public sealed class NinePatchTests
     }
 
     [Fact]
-    public void Outset_TooSmall_ShrinksWithTheCaps()
+    public void Outset_TooSmall_ShrinksWithTheBorders()
     {
         var patch = new NinePatch(Untrimmed(), new ThicknessInt(30), new ThicknessInt(10));
 
-        // The visual part of the caps is 40, so 20 is half size, with half the outset
+        // The visual part of the borders is 40, so 20 is half size, with half the outset
         var calls = Visible(Draw(patch, 50, 50, 20, 20));
 
         AssertCovers(calls, 45, 45, 75, 75);
@@ -641,7 +641,7 @@ public sealed class NinePatchTests
             Page.AsSource(),
             new RectangleInt(0, 0, 100, 100),
             new RectangleInt(0, 0, 100, 100),
-            caps: null,
+            borders: null,
             outset: new ThicknessInt(5));
 
         Assert.Equal(new ThicknessInt(5), new NinePatch(region, new ThicknessInt(10)).Outset);
@@ -651,7 +651,7 @@ public sealed class NinePatchTests
     }
 
     [Fact]
-    public void FromRegion_UsesTheRegionsCapsAndOutset()
+    public void FromRegion_UsesTheRegionsBordersAndOutset()
     {
         var rectangle = new RectangleInt(0, 0, 100, 100);
         var region = new TextureRegion(Page.AsSource(), rectangle, rectangle, new ThicknessInt(10), new ThicknessInt(3));

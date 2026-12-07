@@ -279,8 +279,8 @@ DotGame.Toolkit.Graphics.ITextureSource.Texture.get -> DotGame.Framework.Graphic
 DotGame.Toolkit.Graphics.NinePatch
 DotGame.Toolkit.Graphics.NinePatch.Draw(DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Framework.Rectangle bounds, DotGame.Framework.Color color, float scale = 1) -> void
 DotGame.Toolkit.Graphics.NinePatch.Draw(DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Framework.Rectangle bounds) -> void
-DotGame.Toolkit.Graphics.NinePatch.NinePatch(DotGame.Toolkit.Graphics.ITextureSource! source, DotGame.Toolkit.ThicknessInt caps) -> void
-DotGame.Toolkit.Graphics.NinePatch.NinePatch(DotGame.Toolkit.Graphics.ITextureSource! source, DotGame.Toolkit.ThicknessInt caps, DotGame.Toolkit.ThicknessInt outset) -> void
+DotGame.Toolkit.Graphics.NinePatch.NinePatch(DotGame.Toolkit.Graphics.ITextureSource! source, DotGame.Toolkit.ThicknessInt borders) -> void
+DotGame.Toolkit.Graphics.NinePatch.NinePatch(DotGame.Toolkit.Graphics.ITextureSource! source, DotGame.Toolkit.ThicknessInt borders, DotGame.Toolkit.ThicknessInt outset) -> void
 DotGame.Toolkit.Graphics.NinePatch.Outset.get -> DotGame.Toolkit.ThicknessInt
 DotGame.Toolkit.Graphics.NinePatch.Source.get -> DotGame.Toolkit.Graphics.ITextureSource!
 DotGame.Toolkit.Graphics.SpriteBatchExtensions
@@ -295,12 +295,14 @@ DotGame.Toolkit.Graphics.TextureAtlasLoader.LoadAsync(string! contentKey) -> Sys
 DotGame.Toolkit.Graphics.TextureAtlasLoader.TextureAtlasLoader(DotGame.Framework.Content.ContentService! contentService) -> void
 DotGame.Toolkit.Graphics.TextureRegion
 DotGame.Toolkit.Graphics.TextureRegion.Bounds.get -> DotGame.Framework.RectangleInt
-DotGame.Toolkit.Graphics.TextureRegion.Caps.get -> DotGame.Toolkit.ThicknessInt?
+DotGame.Toolkit.Graphics.TextureRegion.Borders.get -> DotGame.Toolkit.ThicknessInt?
+DotGame.Toolkit.Graphics.TextureRegion.Density.get -> float
+DotGame.Toolkit.Graphics.TextureRegion.Pivot.get -> System.Numerics.Vector2?
 DotGame.Toolkit.Graphics.TextureRegion.Outset.get -> DotGame.Toolkit.ThicknessInt?
 DotGame.Toolkit.Graphics.TextureRegion.PackedFrame.get -> DotGame.Framework.RectangleInt
 DotGame.Toolkit.Graphics.TextureRegion.Size.get -> DotGame.Framework.Vector2Int
 DotGame.Toolkit.Graphics.TextureRegion.Texture.get -> DotGame.Framework.Graphics.Texture!
-DotGame.Toolkit.Graphics.TextureRegion.TextureRegion(DotGame.Toolkit.Graphics.ITextureSource! source, DotGame.Framework.RectangleInt bounds, DotGame.Framework.RectangleInt? frame = null, DotGame.Toolkit.ThicknessInt? caps = null, DotGame.Toolkit.ThicknessInt? outset = null) -> void
+DotGame.Toolkit.Graphics.TextureRegion.TextureRegion(DotGame.Toolkit.Graphics.ITextureSource! source, DotGame.Framework.RectangleInt bounds, DotGame.Framework.RectangleInt? frame = null, DotGame.Toolkit.ThicknessInt? borders = null, DotGame.Toolkit.ThicknessInt? outset = null, float? density = null, System.Numerics.Vector2? pivot = null) -> void
 DotGame.Toolkit.Graphics.TextureRegion.WithOutset(DotGame.Toolkit.ThicknessInt outset) -> DotGame.Toolkit.Graphics.TextureRegion!
 DotGame.Toolkit.Graphics.ViewportScaleMode
 DotGame.Toolkit.Graphics.ViewportScaleMode.Expand = 4 -> DotGame.Toolkit.Graphics.ViewportScaleMode

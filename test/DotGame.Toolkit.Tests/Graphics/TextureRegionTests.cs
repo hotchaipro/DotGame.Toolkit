@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Hot Chai Games LLC. Licensed under the MIT License.
 
+using System.Numerics;
 using DotGame.Framework;
 using DotGame.Framework.Graphics;
 using DotGame.Toolkit.Graphics;
@@ -26,7 +27,7 @@ public sealed class TextureRegionTests
         Assert.Equal(rectangle, region.Bounds);
         Assert.Equal(rectangle, region.PackedFrame);
         Assert.Equal(new Vector2Int(30, 40), region.Size);
-        Assert.Null(region.Caps);
+        Assert.Null(region.Borders);
         Assert.Null(region.Outset);
     }
 
@@ -121,14 +122,51 @@ public sealed class TextureRegionTests
     public void Metadata_IsKept()
     {
         var rectangle = new RectangleInt(0, 0, 100, 100);
-        var caps = new ThicknessInt(1, 2, 3, 4);
+        var borders = new ThicknessInt(1, 2, 3, 4);
         var outset = new ThicknessInt(5, 6, 7, 8);
 
-        Assert.Equal(caps, new TextureRegion(PageSource, rectangle, rectangle, caps).Caps);
+        Assert.Equal(borders, new TextureRegion(PageSource, rectangle, rectangle, borders).Borders);
 
-        var region = new TextureRegion(PageSource, rectangle, rectangle, caps, outset);
-        Assert.Equal(caps, region.Caps);
+        var region = new TextureRegion(PageSource, rectangle, rectangle, borders, outset);
+        Assert.Equal(borders, region.Borders);
         Assert.Equal(outset, region.Outset);
+    }
+
+    [Fact]
+    public void DensityAndPivot_AreKept_DensityOneWhenNotGiven()
+    {
+        var rectangle = new RectangleInt(0, 0, 100, 100);
+
+        var plain = new TextureRegion(PageSource, rectangle);
+        Assert.Equal(1f, plain.Density);
+        Assert.Null(plain.Pivot);
+
+        var region = new TextureRegion(PageSource, rectangle, density: 2f, pivot: new Vector2(0.5f, 1f));
+        Assert.Equal(2f, region.Density);
+        Assert.Equal(new Vector2(0.5f, 1f), region.Pivot);
+    }
+
+    [Fact]
+    public void ARegionOfARegion_KeepsItsDensity_UnlessGivenOne()
+    {
+        var parent = new TextureRegion(PageSource, new RectangleInt(0, 0, 100, 100), density: 2f, pivot: new Vector2(0.5f, 0.5f));
+
+        var child = new TextureRegion(parent, new RectangleInt(10, 10, 20, 20));
+        Assert.Equal(2f, child.Density);
+        Assert.Null(child.Pivot);
+
+        Assert.Equal(3f, new TextureRegion(parent, new RectangleInt(10, 10, 20, 20), density: 3f).Density);
+    }
+
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(-1f)]
+    [InlineData(float.NaN)]
+    [InlineData(float.PositiveInfinity)]
+    public void Density_MustBeAPositiveNumber(
+        float density)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new TextureRegion(PageSource, new RectangleInt(0, 0, 10, 10), density: density));
     }
 
     // Regions of regions
@@ -276,15 +314,17 @@ public sealed class TextureRegionTests
     }
 
     [Fact]
-    public void WithOutset_DropsCapsAndOutset()
+    public void WithOutset_DropsBordersOutsetAndPivot_KeepsDensity()
     {
         var rectangle = new RectangleInt(0, 0, 100, 100);
-        var region = new TextureRegion(PageSource, rectangle, rectangle, new ThicknessInt(1), new ThicknessInt(1));
+        var region = new TextureRegion(PageSource, rectangle, rectangle, new ThicknessInt(1), new ThicknessInt(1), 2f, new Vector2(0.5f));
 
         var outset = region.WithOutset(new ThicknessInt(1));
 
-        Assert.Null(outset.Caps);
+        Assert.Null(outset.Borders);
         Assert.Null(outset.Outset);
+        Assert.Null(outset.Pivot);
+        Assert.Equal(2f, outset.Density);
     }
 
     [Theory]

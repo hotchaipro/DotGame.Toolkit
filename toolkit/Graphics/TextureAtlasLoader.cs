@@ -84,8 +84,10 @@ public sealed class TextureAtlasLoader : IContentLoader<TextureAtlas>
                         pageSource,
                         region.Source,
                         region.Frame,
-                        region.Caps,
-                        region.Outset));
+                        region.Borders,
+                        region.Outset,
+                        region.Density,
+                        region.Pivot));
             }
         }
 

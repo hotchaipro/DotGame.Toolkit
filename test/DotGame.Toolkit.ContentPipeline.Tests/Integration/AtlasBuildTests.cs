@@ -133,6 +133,186 @@ public sealed class AtlasBuildTests
         Assert.Equal(["a", "b"], Regions(Descriptor(project)));
     }
 
+    // The metadata file
+
+    private static void WriteFile(ContentProject project, string path, string text)
+    {
+        string full = Path.Combine(project.ProjectDir, path);
+        Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+        File.WriteAllText(full, text);
+    }
+
+    private static float Density(JsonElement descriptor, string region) =>
+        descriptor.GetProperty("textures")[0].GetProperty("regions").GetProperty(region).GetProperty("density").GetSingle();
+
+    [Fact]
+    public void AtlasJson_BesideTheImages_IsTheAtlasMetadata()
+    {
+        using var project = Project();
+        AddSprite(project, "a");
+        AddSprite(project, "b");
+        WriteFile(project, "sprites/ui/atlas.json", """{ "a": { "density": 2 } }""");
+
+        project.Build().ShouldSucceed();
+
+        Assert.Equal(2f, Density(Descriptor(project), "a"));
+        Assert.False(Descriptor(project).GetProperty("textures")[0].GetProperty("regions").GetProperty("b").TryGetProperty("density", out _));
+    }
+
+    // An atlas's items are its images, read by their bytes: anything else (a source; notes; another
+    // atlas's metadata) fails the build, named
+    [Theory]
+    [InlineData("art.psd")]
+    [InlineData("notes.txt")]
+    [InlineData("other.json")]
+    public void AnItemThatIsntAnImage_FailsTheBuild(
+        string file)
+    {
+        using var project = Project();
+        AddSprite(project, "a");
+        WriteFile(project, $"sprites/ui/{file}", "{ }");
+        project.AddItem("TextureAtlasContent", $"sprites/ui/{file}", $"Content\\{file}").With("Name", "ui");
+
+        string output = project.Build().ShouldFail().Output;
+
+        Assert.Contains(file, output, StringComparison.Ordinal);
+        Assert.Contains("PNG, JPEG or WebP", output, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("b.PNG")]
+    [InlineData("b.jpg")]
+    [InlineData("b.jpeg")]
+    [InlineData("b.webp")]
+    public void ImagesOfEveryFormatThePackerReads_AreItems(
+        string file)
+    {
+        using var project = Project();
+        AddSprite(project, "a");
+        string path = Path.Combine(project.ProjectDir, "sprites", "ui", file);
+        Images.Rectangle(8, 8, 1, 1, 1).SavePng(path);
+        project.AddItem("TextureAtlasContent", $"sprites/ui/{file}", $"Content\\{file}").With("Name", "ui");
+
+        // (the packer reads an image by its bytes, so a PNG serves for each)
+        project.Build().ShouldSucceed();
+
+        Assert.Contains(Path.GetFileNameWithoutExtension(file), Regions(Descriptor(project)));
+    }
+
+    [Fact]
+    public void AnAtlasOfAFoldersEveryFile_LeavesItsAtlasJsonOutOfItsImages()
+    {
+        // As <TextureAtlasContent Include="Content\Sprites\*.*" />, or one item a file of the folder
+        using var project = new ContentProject { ImportLibrary = true };
+        foreach (string name in new[] { "a", "b" })
+        {
+            string path = Path.Combine(project.ProjectDir, "Content", "Sprites", name + ".png");
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            Images.Rectangle(8, 8, (byte)name[0], 1, 1).SavePng(path);
+        }
+
+        WriteFile(project, "Content/Sprites/atlas.json", """{ "a": { "density": 2 } }""");
+        project.AddItem("TextureAtlasContent", "Content/Sprites/*.*");
+
+        project.Build().ShouldSucceed();
+
+        string descriptor = Assert.Single(project.OutputFiles(), file => file.EndsWith(".json", StringComparison.Ordinal));
+        var regions = JsonElement.Parse(project.ReadOutput(descriptor)).GetProperty("textures")[0].GetProperty("regions");
+        Assert.Equal(["a", "b"], regions.EnumerateObject().Select(region => region.Name));
+        Assert.Equal(2f, regions.GetProperty("a").GetProperty("density").GetSingle());
+    }
+
+    [Fact]
+    public void AnAtlasOfAFoldersEveryFile_LeavesTheFileItsAtlasMetadataNamesOut()
+    {
+        using var project = Project();
+        AddSprite(project, "a").With("AtlasMetadata", "sprites/ui/sprites-info.json");
+        WriteFile(project, "sprites/ui/sprites-info.json", """{ "a": { "density": 3 } }""");
+        project.AddItem("TextureAtlasContent", "sprites/ui/sprites-info.json", "Content\\sprites-info.json")
+            .With("Name", "ui")
+            .With("AtlasMetadata", "sprites/ui/sprites-info.json");
+
+        project.Build().ShouldSucceed();
+
+        Assert.Equal(["a"], Regions(Descriptor(project)));
+        Assert.Equal(3f, Density(Descriptor(project), "a"));
+    }
+
+    [Fact]
+    public void AnAtlasDeclaredWithNoSettings_TakesItsAtlasJson_WhichIsntContentOfItsOwn()
+    {
+        // As a game declares one, by its images' type, with the default content items on: the
+        // atlas.json beside them is its metadata, not an image of it, and not shipped
+        using var project = new ContentProject { ImportLibrary = true };
+        foreach (string name in new[] { "a", "b" })
+        {
+            string path = Path.Combine(project.ProjectDir, "Content", "Sprites", name + ".png");
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            Images.Rectangle(8, 8, (byte)name[0], 1, 1).SavePng(path);
+        }
+
+        WriteFile(project, "Content/Sprites/atlas.json", """{ "a": { "density": 2 } }""");
+        project.AddItem("TextureAtlasContent", "Content/Sprites/*.png");
+
+        project.Build().ShouldSucceed();
+
+        string descriptor = Assert.Single(project.OutputFiles(), file => file.EndsWith(".json", StringComparison.Ordinal));
+        Assert.EndsWith("spritesheet.json", descriptor, StringComparison.Ordinal);
+        var regions = JsonElement.Parse(project.ReadOutput(descriptor)).GetProperty("textures")[0].GetProperty("regions");
+        Assert.Equal(2f, regions.GetProperty("a").GetProperty("density").GetSingle());
+        Assert.False(regions.GetProperty("b").TryGetProperty("density", out _));
+    }
+
+    [Fact]
+    public void AtlasMetadata_NamesTheFile_OverTheAtlasJson()
+    {
+        using var project = Project();
+        AddSprite(project, "a").With("AtlasMetadata", "art/ui.json");
+        WriteFile(project, "sprites/ui/atlas.json", """{ "a": { "density": 2 } }""");
+        WriteFile(project, "art/ui.json", """{ "a": { "density": 3 } }""");
+
+        project.Build().ShouldSucceed();
+
+        Assert.Equal(3f, Density(Descriptor(project), "a"));
+    }
+
+    [Fact]
+    public void ChangedMetadata_RebuildsTheAtlas()
+    {
+        using var project = Project();
+        AddSprite(project, "a");
+        WriteFile(project, "sprites/ui/atlas.json", """{ "a": { "density": 2 } }""");
+        project.Build().ShouldSucceed();
+
+        WriteFile(project, "sprites/ui/atlas.json", """{ "a": { "density": 4 } }""");
+        project.Build().ShouldSucceed();
+
+        Assert.Equal(4f, Density(Descriptor(project), "a"));
+    }
+
+    [Fact]
+    public void AddedMetadata_RebuildsTheAtlas()
+    {
+        using var project = Project();
+        AddSprite(project, "a");
+        project.Build().ShouldSucceed();
+
+        WriteFile(project, "sprites/ui/atlas.json", """{ "a": { "density": 2 } }""");
+        project.Build().ShouldSucceed();
+
+        Assert.Equal(2f, Density(Descriptor(project), "a"));
+    }
+
+    [Fact]
+    public void Metadata_NamingASpriteTheAtlasHasnt_FailsTheBuild()
+    {
+        using var project = Project();
+        AddSprite(project, "a");
+        WriteFile(project, "sprites/ui/atlas.json", """{ "missing": { "density": 2 } }""");
+
+        Assert.Contains("missing", project.Build().ShouldFail().Output, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void RemovedSprite_RebuildsTheAtlas()
     {
