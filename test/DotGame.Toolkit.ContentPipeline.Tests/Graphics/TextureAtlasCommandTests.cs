@@ -295,6 +295,148 @@ public sealed class TextureAtlasCommandTests : IDisposable
         Assert.False(File.Exists(this._directory.Path_("out", "atlas.json")));
     }
 
+    // The metadata file
+
+    // The atlas's metadata file, and the list naming it the build tool is given
+    private string[] Metadata(string json)
+    {
+        string file = this._directory.WriteFile("src/atlas.json", json);
+        string list = this._directory.WriteFile("obj/atlas.metadata.txt", file);
+        return ["--metadata-list", list];
+    }
+
+    private static (int Left, int Top, int Right, int Bottom) Sides(JsonElement region, string name)
+    {
+        JsonElement sides = region.GetProperty(name);
+        return (sides.GetProperty("left").GetInt32(), sides.GetProperty("top").GetInt32(), sides.GetProperty("right").GetInt32(), sides.GetProperty("bottom").GetInt32());
+    }
+
+    [Fact]
+    public void Metadata_IsWrittenOnEachRegion_InTheSpritesPixels()
+    {
+        this.Sprite("panel", Images.Rectangle(20, 16, 9, 9, 9, left: 2, top: 3, right: 1, bottom: 1));
+        this.Sprite("hero", Images.Rectangle(8, 8, 1, 1, 1));
+
+        var atlas = this.Build(switches: this.Metadata("""
+            {
+              "panel": { "borders": 5, "outset": { "left": 1, "bottom": 2 } },
+              "hero": { "pivot": { "x": 0.5, "y": 1 }, "density": 2 }
+            }
+            """));
+
+        var panel = Region(atlas, "panel");
+        Assert.Equal((5, 5, 5, 5), Sides(panel, "borders"));
+        Assert.Equal((1, 0, 0, 2), Sides(panel, "outset"));
+        Assert.False(panel.TryGetProperty("pivot", out _));
+        Assert.False(panel.TryGetProperty("density", out _));
+
+        var hero = Region(atlas, "hero");
+        Assert.Equal(0.5f, hero.GetProperty("pivot").GetProperty("x").GetSingle());
+        Assert.Equal(1f, hero.GetProperty("pivot").GetProperty("y").GetSingle());
+        Assert.Equal(2f, hero.GetProperty("density").GetSingle());
+        Assert.False(hero.TryGetProperty("borders", out _));
+    }
+
+    [Fact]
+    public void Metadata_EachProperty_ComesFromTheMostSpecificEntry()
+    {
+        this.Sprite("bar_inside", Images.Rectangle(8, 8, 1, 1, 1));
+        this.Sprite("bar_frame", Images.Rectangle(8, 8, 2, 2, 2));
+        this.Sprite("disc", Images.Rectangle(8, 8, 3, 3, 3));
+
+        var atlas = this.Build(switches: this.Metadata("""
+            {
+              "bar_inside": { "density": 4 },
+              "*": { "density": 2, "pivot": { "x": 0, "y": 0 } },
+              "bar_*": { "density": 3, "borders": 1 },
+              "b*": { "density": 5 }
+            }
+            """));
+
+        // An exact name, then the pattern with the most that isn't a wildcard; properties merge
+        Assert.Equal(4f, Region(atlas, "bar_inside").GetProperty("density").GetSingle());
+        Assert.Equal((1, 1, 1, 1), Sides(Region(atlas, "bar_inside"), "borders"));
+        Assert.Equal(0f, Region(atlas, "bar_inside").GetProperty("pivot").GetProperty("x").GetSingle());
+        Assert.Equal(3f, Region(atlas, "bar_frame").GetProperty("density").GetSingle());
+        Assert.Equal(2f, Region(atlas, "disc").GetProperty("density").GetSingle());
+        Assert.False(Region(atlas, "disc").TryGetProperty("borders", out _));
+    }
+
+    [Fact]
+    public void Metadata_NamesAndPatterns_IgnoreCase()
+    {
+        this.Sprite("Hero_Idle", Images.Rectangle(8, 8, 1, 1, 1));
+
+        var atlas = this.Build(switches: this.Metadata("""{ "hero_?dle": { "density": 2 } }"""));
+
+        Assert.Equal(2f, Region(atlas, "Hero_Idle").GetProperty("density").GetSingle());
+    }
+
+    [Fact]
+    public void Metadata_TakesCommentsAndTrailingCommas()
+    {
+        this.Sprite("hero", Images.Rectangle(8, 8, 1, 1, 1));
+
+        var atlas = this.Build(switches: this.Metadata("""
+            {
+              // Kept at twice its size
+              "hero": { "density": 2, "pivot": { "x": 0.5, "y": 1, }, /* its foot */ },
+            }
+            """));
+
+        var hero = Region(atlas, "hero");
+        Assert.Equal(2f, hero.GetProperty("density").GetSingle());
+        Assert.Equal(1f, hero.GetProperty("pivot").GetProperty("y").GetSingle());
+    }
+
+    [Theory]
+    [InlineData("""{ "hero": { "density": 0 } }""")] // Not positive
+    [InlineData("""{ "hero": { "density": "2" } }""")] // Not a number
+    [InlineData("""{ "hero": { "scale": 2 } }""")] // Unknown property
+    [InlineData("""{ "hero": { "borders": { "middle": 2 } } }""")] // Unknown side
+    [InlineData("""{ "hero": { "borders": -1 } }""")] // Negative
+    [InlineData("""{ "hero": { "borders": [ 1, 2, 3, 4 ] } }""")] // An array
+    [InlineData("""{ "hero": { "pivot": { "x": 0.5 } } }""")] // Half a pivot
+    [InlineData("""{ "hero": { "pivot": { "x": 0.5, "x": 1 } } }""")] // A side given twice, the other not
+    [InlineData("""{ "hero": { "pivot": { "x": 0.5, "y": 1, "z": 0 } } }""")] // More than x and y
+    [InlineData("""{ "hero": { "pivot": { "x": "0.5", "y": 1 } } }""")] // Not a number
+    [InlineData("""{ "": { "density": 2 } }""")] // An empty name
+    [InlineData("""{ "hero": { "density": 2 } } { }""")] // Something after the object
+    [InlineData("""{ "hero": { "borders": { "left": 5, "right": 4 } } }""")] // Wider than the sprite
+    [InlineData("""{ "hero": { "outset": { "top": 4, "bottom": 4 } } }""")] // No layout left
+    [InlineData("""{ "hero": 2 }""")] // Not an object
+    [InlineData("""[ ]""")] // Not an object of names
+    [InlineData("""{ "hero": { """)] // Not JSON
+    public void Metadata_Malformed_FailsTheBuild(
+        string json)
+    {
+        this.Sprite("hero", Images.Rectangle(8, 8, 1, 1, 1));
+
+        Assert.Throws<ContentBuildException>(() => this.Build(switches: this.Metadata(json)));
+    }
+
+    [Fact]
+    public void Metadata_AnExactNameMatchingNoSprite_FailsTheBuild_APatternDoesnt()
+    {
+        this.Sprite("hero", Images.Rectangle(8, 8, 1, 1, 1));
+
+        this.Build(switches: this.Metadata("""{ "villain_*": { "density": 2 } }"""));
+
+        var error = Assert.Throws<ContentBuildException>(() => this.Build(switches: this.Metadata("""{ "villain": { "density": 2 } }""")));
+        Assert.Contains("villain", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Metadata_AnEmptyList_IsNoMetadata()
+    {
+        this.Sprite("hero", Images.Rectangle(8, 8, 1, 1, 1));
+        string list = this._directory.WriteFile("obj/atlas.metadata.txt", "");
+
+        var hero = Region(this.Build(switches: ["--metadata-list", list]), "hero");
+
+        Assert.False(hero.TryGetProperty("density", out _));
+    }
+
     [Fact]
     public void NonAsciiRegionNames_AreWrittenAsTheyAre()
     {

@@ -107,7 +107,29 @@ public sealed class SpriteAnimationTests
     [Fact]
     public void Size_IsTheFramesLogicalSize()
     {
-        Assert.Equal(new Vector2Int(48, 64), new SpriteAnimation([Region(48, 64), Region(48, 64)], 10).Size);
+        var animation = new SpriteAnimation([Region(48, 64), Region(48, 64)], 10);
+
+        Assert.Equal(new Vector2Int(48, 64), animation.PixelSize);
+        Assert.Equal(new System.Numerics.Vector2(48, 64), animation.Size);
+    }
+
+    [Fact]
+    public void Size_IsDrawnAtTheFramesDensity()
+    {
+        var frame = new DotGame.Toolkit.Graphics.TextureRegion(Region(48, 64), new RectangleInt(0, 0, 48, 64), density: 2);
+        var animation = new SpriteAnimation([frame, frame], 10);
+
+        Assert.Equal(new Vector2Int(48, 64), animation.PixelSize);
+        Assert.Equal(new System.Numerics.Vector2(24, 32), animation.Size);
+    }
+
+    [Fact]
+    public void Frames_OfDifferentDensities_AreRejected()
+    {
+        var dense = new DotGame.Toolkit.Graphics.TextureRegion(Region(32, 32), new RectangleInt(0, 0, 32, 32), density: 2);
+
+        var exception = Assert.Throws<ArgumentException>(() => new SpriteAnimation([Region(32, 32), dense], 10));
+        Assert.Contains("same logical size and density", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -137,7 +159,7 @@ public sealed class SpriteAnimationTests
     {
         var exception = Assert.Throws<ArgumentException>(() => new SpriteAnimation([Region(32, 32), Region(16, 32)], 10));
 
-        Assert.Contains("same logical size", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("same logical size and density", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -28,11 +28,12 @@ public static class SpriteBatchExtensions
     /// </param>
     /// <param name="origin">
     /// The point the source is positioned, rotated and scaled about, in its logical (untrimmed)
-    /// pixels from its top-left corner.
+    /// pixels from its top-left corner, or <c>null</c> for its <see cref="ITextureSource.Pivot"/>.
     /// </param>
     /// <param name="scale">
-    /// The scale along each axis, or <c>null</c> for none. A negative component mirrors the
-    /// source about <paramref name="origin"/>, trimmed or not.
+    /// The scale along each axis, on top of 1 / its <see cref="ITextureSource.Density"/>, or
+    /// <c>null</c> for none. A negative component mirrors the source about
+    /// <paramref name="origin"/>, trimmed or not.
     /// </param>
     /// <param name="sourceRectangle">
     /// A sub-rectangle to draw, or <c>null</c> to draw the entire source (trim-aware). When
@@ -58,7 +59,7 @@ public static class SpriteBatchExtensions
         Vector2 position,
         Color color,
         Angle rotation = default,
-        Vector2 origin = default,
+        Vector2? origin = null,
         Vector2? scale = null,
         Rectangle? sourceRectangle = null,
         SpriteFlip flip = SpriteFlip.None)
@@ -70,6 +71,7 @@ public static class SpriteBatchExtensions
         Vector2 effectiveOrigin;
         var frame = source.PackedFrame;
         var logical = source.Bounds;
+        var drawScale = DrawScale(scale, source.Density);
 
         if (sourceRectangle.HasValue)
         {
@@ -78,6 +80,7 @@ public static class SpriteBatchExtensions
             // source, SourceRectangle == Frame so this reduces to a simple
             // offset by Frame.XY.
             var r = sourceRectangle.Value;
+            var origin2 = origin ?? PivotOrigin(source.Pivot, r.Width, r.Height);
             float left = logical.X + r.X;
             float top = logical.Y + r.Y;
 
@@ -102,15 +105,15 @@ public static class SpriteBatchExtensions
             // moves the drawn part from its near side
             float nearX = ((flip & SpriteFlip.Horizontal) != 0) ? (left + r.Width) - clippedRight : clippedLeft - left;
             float nearY = ((flip & SpriteFlip.Vertical) != 0) ? (top + r.Height) - clippedBottom : clippedTop - top;
-            effectiveOrigin = new Vector2(origin.X - nearX, origin.Y - nearY);
+            effectiveOrigin = new Vector2(origin2.X - nearX, origin2.Y - nearY);
         }
         else
         {
             effectiveSourceRectangle = new Rectangle(frame.X, frame.Y, frame.Width, frame.Height);
-            effectiveOrigin = AdjustOriginForTrim(frame, logical, origin, flip);
+            effectiveOrigin = AdjustOriginForTrim(frame, logical, origin ?? PivotOrigin(source.Pivot, logical.Width, logical.Height), flip);
         }
 
-        spriteBatch.Draw(source.Texture, position, color, rotation, effectiveOrigin, scale, effectiveSourceRectangle, flip);
+        spriteBatch.Draw(source.Texture, position, color, rotation, effectiveOrigin, drawScale, effectiveSourceRectangle, flip);
     }
 
     /// <summary>
@@ -123,7 +126,7 @@ public static class SpriteBatchExtensions
         Vector2 position,
         Color color,
         Angle rotation = default,
-        Vector2 origin = default,
+        Vector2? origin = null,
         Vector2? scale = null,
         SpriteFlip flip = SpriteFlip.None)
     {
@@ -131,16 +134,36 @@ public static class SpriteBatchExtensions
         ArgumentNullException.ThrowIfNull(region);
 
         var frame = region.PackedFrame;
+        var logical = region.Bounds;
         spriteBatch.Draw(
             region.Texture,
             position,
             color,
             rotation,
-            AdjustOriginForTrim(frame, region.Bounds, origin, flip),
-            scale,
+            AdjustOriginForTrim(frame, logical, origin ?? PivotOrigin(region.Pivot, logical.Width, logical.Height), flip),
+            DrawScale(scale, region.Density),
             new Rectangle(frame.X, frame.Y, frame.Width, frame.Height),
             flip);
     }
+
+    // The scale a draw gives the batch: the caller's on top of 1 / the source's density
+    private static Vector2? DrawScale(
+        Vector2? scale,
+        float density)
+    {
+        if (density == 1f)
+        {
+            return scale;
+        }
+
+        return (scale ?? Vector2.One) * (1f / density);
+    }
+
+    // A pivot's origin in pixels, of a width and height
+    private static Vector2 PivotOrigin(
+        Vector2 pivot,
+        float width,
+        float height) => new Vector2(pivot.X * width, pivot.Y * height);
 
     /// <summary>
     /// Wraps a plain <see cref="Texture"/> as an <see cref="ITextureSource"/>
@@ -201,6 +224,8 @@ public static class SpriteBatchExtensions
             this._texture = texture;
             var size = texture.Size;
             this._frame = new RectangleInt(0, 0, size.X, size.Y);
+            this.PixelSize = size;
+            this.Size = new Vector2(size.X, size.Y);
         }
 
         public Texture Texture => this._texture;
@@ -208,5 +233,13 @@ public static class SpriteBatchExtensions
         public RectangleInt PackedFrame => this._frame;
 
         public RectangleInt Bounds => this._frame;
+
+        public float Density => 1f;
+
+        public Vector2 Pivot => Vector2.Zero;
+
+        public Vector2Int PixelSize { get; }
+
+        public Vector2 Size { get; }
     }
 }

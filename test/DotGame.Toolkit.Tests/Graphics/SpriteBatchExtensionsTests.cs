@@ -170,6 +170,14 @@ public sealed class SpriteBatchExtensionsTests
         public RectangleInt PackedFrame { get; } = frame;
 
         public RectangleInt Bounds { get; } = sourceRectangle;
+
+        public float Density { get; init; } = 1f;
+
+        public System.Numerics.Vector2 Pivot { get; init; }
+
+        public Vector2Int PixelSize => new Vector2Int(this.Bounds.Width, this.Bounds.Height);
+
+        public System.Numerics.Vector2 Size => new System.Numerics.Vector2(this.Bounds.Width / this.Density, this.Bounds.Height / this.Density);
     }
 
     // A sub-rectangle
@@ -254,6 +262,102 @@ public sealed class SpriteBatchExtensionsTests
         Assert.Empty(batch.Calls);
     }
 
+    // Density and pivot
+
+    [Fact]
+    public void Draw_AtADensity_DrawsAtItsSize()
+    {
+        var region = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 40, 60), density: 2);
+        var batch = new RecordingBatch();
+
+        batch.Batch.Draw(region, new Vector2(10, 20), Color.White);
+
+        var call = Assert.Single(batch.Calls);
+        Assert.Equal(new Vector2(0.5f, 0.5f), call.Scale);
+        Assert.Equal(10, call.Left);
+        Assert.Equal(30, call.Right);
+        Assert.Equal(50, call.Bottom);
+        Assert.Equal(new Vector2(20, 30), region.Size);
+        Assert.Equal(new Vector2Int(40, 60), region.PixelSize);
+    }
+
+    [Fact]
+    public void Draw_AtADensity_MultipliesTheCallersScale()
+    {
+        var region = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 40, 60), density: 2);
+
+        Assert.Equal(new Vector2(1.5f, 0.25f), DrawOne(region, scale: new Vector2(3, 0.5f)).Scale);
+    }
+
+    [Fact]
+    public void Draw_WithoutAnOrigin_PivotsOnThePivot()
+    {
+        // The middle of its foot, at the position
+        var region = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 40, 60), pivot: new Vector2(0.5f, 1f));
+        var batch = new RecordingBatch();
+
+        batch.Batch.Draw(region, new Vector2(100, 200), Color.White);
+
+        var call = Assert.Single(batch.Calls);
+        Assert.Equal(new Vector2(20, 60), call.Origin);
+        Assert.Equal(80, call.Left);
+        Assert.Equal(140, call.Top);
+    }
+
+    [Fact]
+    public void Draw_WithAnOrigin_IgnoresThePivot()
+    {
+        var region = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 40, 60), pivot: new Vector2(0.5f, 1f));
+
+        Assert.Equal(Vector2.Zero, DrawOne(region, origin: Vector2.Zero).Origin);
+    }
+
+    [Fact]
+    public void Draw_PivotAndDensity_PivotOnTheDrawnSize()
+    {
+        var region = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 40, 60), density: 2, pivot: new Vector2(0.5f, 1f));
+        var batch = new RecordingBatch();
+
+        batch.Batch.Draw(region, new Vector2(100, 200), Color.White);
+
+        var call = Assert.Single(batch.Calls);
+        Assert.Equal(90, call.Left);
+        Assert.Equal(110, call.Right);
+        Assert.Equal(170, call.Top);
+        Assert.Equal(200, call.Bottom);
+    }
+
+    [Fact]
+    public void Draw_TrimmedWithAPivot_PivotsOnTheLogicalRectangle()
+    {
+        // Pivoting on the logical rectangle's middle puts the trimmed pixels where the untrimmed
+        // ones would be
+        var region = new TextureRegion(
+            Page.AsSource(),
+            new RectangleInt(100, 100, 50, 50),
+            new RectangleInt(110, 120, 30, 20),
+            pivot: new Vector2(0.5f, 0.5f));
+        var batch = new RecordingBatch();
+
+        batch.Batch.Draw(region, new Vector2(1000, 2000), Color.White);
+
+        var call = Assert.Single(batch.Calls);
+        Assert.Equal(985, call.Left);
+        Assert.Equal(1995, call.Top);
+    }
+
+    [Fact]
+    public void Draw_ASourceRectangle_PivotsOnIt()
+    {
+        var region = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 40, 60), pivot: new Vector2(0.5f, 1f));
+        var batch = new RecordingBatch();
+
+        batch.Batch.Draw(region, new Vector2(100, 200), Color.White, sourceRectangle: new Rectangle(0, 0, 20, 10));
+
+        var call = Assert.Single(batch.Calls);
+        Assert.Equal(new Vector2(10, 10), call.Origin);
+    }
+
     // A sprite animation player's frame
 
     [Fact]
@@ -262,7 +366,7 @@ public sealed class SpriteBatchExtensionsTests
         var player = new SpriteAnimationPlayer(new SpriteAnimation([TrimmedRegion], 10));
         var batch = new RecordingBatch();
 
-        batch.Batch.Draw(player, new Vector2(1000, 2000), Color.Red, origin: (Vector2)player.Animation!.Size / 2f);
+        batch.Batch.Draw(player, new Vector2(1000, 2000), Color.Red, origin: (Vector2)player.Animation!.PixelSize / 2f);
 
         var call = Assert.Single(batch.Calls);
         Assert.Equal(Color.Red, call.Color);
@@ -344,7 +448,7 @@ public sealed class SpriteBatchExtensionsTests
         var position = new Vector2(1000, 2000);
         var batch = new RecordingBatch();
 
-        batch.Batch.Draw(player, position, Color.White, origin: (Vector2)player.Frame!.Size * 0.5f, scale: new Vector2(scaleX, 2));
+        batch.Batch.Draw(player, position, Color.White, origin: (Vector2)player.Frame!.PixelSize * 0.5f, scale: new Vector2(scaleX, 2));
 
         var call = Assert.Single(batch.Calls);
         Assert.Equal(position.X, (call.Left + call.Right) / 2);

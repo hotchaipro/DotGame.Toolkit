@@ -30,10 +30,10 @@ namespace DotGame.Toolkit.ContentPipeline.BuildTool.Graphics;
 /// </code>
 /// frame is the trimmed pixels in the atlas page.  source is the untrimmed
 /// (logical) sprite bounds in the same atlas-page coordinates, and is omitted
-/// when the sprite was not trimmed.  The runtime reader also accepts optional
-/// center (9-slice interior) and layout (layout bounds) rectangles in the same
-/// coordinate space, which this packer does not emit, and TexturePacker's
-/// JSON Hash form.
+/// when the sprite was not trimmed.  What the atlas's metadata file
+/// (<c>--metadata-list</c>, see <see cref="AtlasMetadata"/>) says of a sprite
+/// follows: borders and outset as { left, top, right, bottom } in its untrimmed
+/// pixels, pivot as { x, y } shares of its untrimmed size, and density.
 /// </para>
 /// </remarks>
 internal static class TextureAtlasCommand
@@ -58,6 +58,7 @@ internal static class TextureAtlasCommand
         int maxHeight = options.GetInt32("max-height", 2048, minimum: 1);
         bool powerOfTwo = options.GetSwitch("power-of-two");
         bool square = options.GetSwitch("square");
+        string metadataList = options.GetString("metadata-list");
         options.ThrowIfUnrecognized();
 
         var stopwatch = Stopwatch.StartNew();
@@ -67,7 +68,12 @@ internal static class TextureAtlasCommand
             atlasLabel = textureBaseName;
         }
 
-        List<string> inputPaths = ContentPaths.ReadPathList(inputList);
+        // The atlas's metadata file is never one of its images, however its items came to include it
+        // (an item of a folder's every file, or one a file), whatever its name
+        string? metadataFile = ReadMetadataFile(metadataList);
+        List<string> inputPaths = ContentPaths.ReadPathList(inputList)
+            .Where(path => (metadataFile is null) || !IsSameFile(path, metadataFile))
+            .ToList();
         if (inputPaths.Count == 0)
         {
             throw new ContentBuildException("No input image files specified.");
@@ -76,6 +82,7 @@ internal static class TextureAtlasCommand
 
         ContentBuildOutput.Message($"Processing texture atlas '{atlasLabel}'...");
         List<Sprite> sprites = LoadSprites(inputPaths);
+        ApplyMetadata(sprites, metadataFile);
         List<Sprite> primaries = MarkDuplicates(sprites);
 
         // Reserve each sprite's trimmed footprint plus the extrude band on every
@@ -197,6 +204,83 @@ internal static class TextureAtlasCommand
             sprites.Add(new Sprite(Path.GetFileNameWithoutExtension(path), path, image, x, y, width, height));
         }
         return sprites;
+    }
+
+    // The atlas's metadata file: the one the list names (none, or one: an atlas's images from
+    // several folders each with an atlas.json name theirs on the item)
+    private static string? ReadMetadataFile(string metadataList)
+    {
+        if (metadataList.Length == 0)
+        {
+            return null;
+        }
+
+        List<string> files = ContentPaths.ReadPathList(ContentPaths.Normalize(metadataList))
+            .Select(path => RealPath(path))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (files.Count > 1)
+        {
+            throw new ContentBuildException($"An atlas has more than one metadata file ({string.Join(", ", files)}): name the one it uses with its item's AtlasMetadata.");
+        }
+
+        return (files.Count == 1) ? files[0] : null;
+    }
+
+    // Whether two paths are one file: each with its links resolved (macOS's /var is a link to
+    // /private/var, and MSBuild gives one path either way), without regard to case (Windows' and
+    // macOS's file systems don't by default, and two files differing only by it beside each other
+    // aren't a case to plan for)
+    private static bool IsSameFile(string path, string other) =>
+        string.Equals(RealPath(path), RealPath(other), StringComparison.OrdinalIgnoreCase);
+
+    // A path with every link along it resolved, as realpath does
+    private static string RealPath(string path, int depth = 0)
+    {
+        string full = Path.GetFullPath(path);
+        string root = Path.GetPathRoot(full) ?? string.Empty;
+        string current = root;
+        foreach (string part in full[root.Length..].Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries))
+        {
+            current = Path.Combine(current, part);
+            FileSystemInfo info = Directory.Exists(current) ? new DirectoryInfo(current) : new FileInfo(current);
+            if ((info.LinkTarget is not null) && (depth < 32) && (info.ResolveLinkTarget(returnFinalTarget: true) is { } target))
+            {
+                current = RealPath(target.FullName, depth + 1);
+            }
+        }
+
+        return current;
+    }
+
+    // Gives each sprite what the atlas's metadata file says of it, each checked against its size
+    private static void ApplyMetadata(List<Sprite> sprites, string? metadataFile)
+    {
+        if (metadataFile is null)
+        {
+            return;
+        }
+
+        AtlasMetadata metadata = AtlasMetadata.Load(metadataFile);
+        foreach (Sprite sprite in sprites)
+        {
+            SpriteMetadata data = metadata.Resolve(sprite.Name);
+            int width = sprite.Image.Width;
+            int height = sprite.Image.Height;
+            if (data.Borders is { } b && (((b.Left + b.Right) > width) || ((b.Top + b.Bottom) > height)))
+            {
+                throw new ContentBuildException($"Atlas metadata '{metadata.Path}': the borders of '{sprite.Name}' ({b.Left}, {b.Top}, {b.Right}, {b.Bottom}) don't fit its {width} x {height} pixels.");
+            }
+
+            if (data.Outset is { } o && (((o.Left + o.Right) >= width) || ((o.Top + o.Bottom) >= height)))
+            {
+                throw new ContentBuildException($"Atlas metadata '{metadata.Path}': the outset of '{sprite.Name}' ({o.Left}, {o.Top}, {o.Right}, {o.Bottom}) leaves none of its {width} x {height} pixels to lay out.");
+            }
+
+            sprite.Metadata = data;
+        }
+
+        metadata.ThrowIfUnmatchedNames();
     }
 
     // Tight bounds of the pixels with non-zero alpha, or null when fully transparent.
@@ -430,6 +514,7 @@ internal static class TextureAtlasCommand
                     {
                         WriteRect(writer, "source", p.X - sprite.TrimX, p.Y - sprite.TrimY, sprite.Image.Width, sprite.Image.Height);
                     }
+                    WriteMetadata(writer, sprite.Metadata);
                     writer.WriteEndObject();
                 }
                 writer.WriteEndObject();
@@ -439,6 +524,42 @@ internal static class TextureAtlasCommand
             writer.WriteEndObject();
         }
         File.WriteAllBytes(path, stream.ToArray());
+    }
+
+    private static void WriteMetadata(Utf8JsonWriter writer, SpriteMetadata metadata)
+    {
+        if (metadata.Borders is { } borders)
+        {
+            WriteSides(writer, "borders", borders);
+        }
+
+        if (metadata.Outset is { } outset)
+        {
+            WriteSides(writer, "outset", outset);
+        }
+
+        if (metadata.Pivot is { } pivot)
+        {
+            writer.WriteStartObject("pivot");
+            writer.WriteNumber("x", pivot.X);
+            writer.WriteNumber("y", pivot.Y);
+            writer.WriteEndObject();
+        }
+
+        if (metadata.Density is { } density)
+        {
+            writer.WriteNumber("density", density);
+        }
+    }
+
+    private static void WriteSides(Utf8JsonWriter writer, string name, (int Left, int Top, int Right, int Bottom) sides)
+    {
+        writer.WriteStartObject(name);
+        writer.WriteNumber("left", sides.Left);
+        writer.WriteNumber("top", sides.Top);
+        writer.WriteNumber("right", sides.Right);
+        writer.WriteNumber("bottom", sides.Bottom);
+        writer.WriteEndObject();
     }
 
     private static void WriteRect(Utf8JsonWriter writer, string name, int x, int y, int width, int height)
@@ -469,6 +590,9 @@ internal static class TextureAtlasCommand
 
         /// <summary>The sprite with identical trimmed pixels whose region this sprite shares.</summary>
         public Sprite? Primary { get; set; }
+
+        /// <summary>What the atlas's metadata file says of the sprite.</summary>
+        public SpriteMetadata Metadata { get; set; }
     }
 
     private sealed class SpriteNameComparer : IComparer<Sprite>

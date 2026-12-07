@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using DotGame.Framework;
 using DotGame.Toolkit.IO;
+using Vector2 = System.Numerics.Vector2;
 
 namespace DotGame.Toolkit.Graphics;
 
@@ -123,24 +124,21 @@ internal sealed class TextureAtlasManifest
         }
     }
 
-    // Schema (minimal, two-rectangle form):
-    //   frame:  { x, y, w, h }   trimmed pixels in atlas-page coordinates
-    //   source: { x, y, w, h }   untrimmed sprite bounds in the *same*
-    //                            atlas-page coordinate space; omitted when
-    //                            equal to frame (i.e. not trimmed)
-    //   center: { x, y, w, h }   optional 9-slice interior (stretchable)
-    //                            rectangle in atlas-page coordinates;
-    //                            must be contained within source. The 8
-    //                            outer slices and the cap insets are
-    //                            derived from source - center, matching
-    //                            Android's .9.png convention.
-    //   layout: { x, y, w, h }   optional layout (visual) bounds in
-    //                            atlas-page coordinates; must be contained
-    //                            within source. The outset (e.g. a baked-in
-    //                            drop shadow drawn outside the layout
-    //                            bounds) is derived from source - layout,
-    //                            matching Android's nine-patch layout bounds.
-    //                            Applies to both sprites and nine-patches.
+    // Schema of a region:
+    //   frame:   { x, y, w, h }   trimmed pixels in atlas-page coordinates
+    //   source:  { x, y, w, h }   untrimmed sprite bounds in the *same*
+    //                             atlas-page coordinate space; omitted when
+    //                             equal to frame (i.e. not trimmed)
+    //   borders: { left, top, right, bottom }   optional: a nine-patch's
+    //                             borders, the parts that don't stretch, in
+    //                             the untrimmed sprite's pixels
+    //   outset:  { left, top, right, bottom }   optional: how far the
+    //                             untrimmed sprite reaches past its layout
+    //                             bounds (a baked-in drop shadow, say)
+    //   pivot:   { x, y }         optional: its pivot, as shares of its
+    //                             untrimmed size from its top-left corner
+    //   density: number           optional: how many of its pixels make a
+    //                             unit (1 if omitted)
     private static TextureAtlasRegion ReadRegion(
         ref Utf8JsonReader reader)
     {
@@ -155,17 +153,10 @@ internal sealed class TextureAtlasManifest
         int sourceWidth = 0;
         int sourceHeight = 0;
 
-        bool haveCenter = false;
-        int centerX = 0;
-        int centerY = 0;
-        int centerWidth = 0;
-        int centerHeight = 0;
-
-        bool haveLayout = false;
-        int layoutX = 0;
-        int layoutY = 0;
-        int layoutWidth = 0;
-        int layoutHeight = 0;
+        ThicknessInt? borders = null;
+        ThicknessInt? outset = null;
+        Vector2? pivot = null;
+        float density = 1f;
 
         ReadToken(ref reader, JsonTokenType.StartObject);
 
@@ -186,17 +177,29 @@ internal sealed class TextureAtlasManifest
                 ReadXYWHObject(ref reader, out sourceX, out sourceY, out sourceWidth, out sourceHeight);
                 haveSource = true;
             }
-            else if (string.Equals(propertyName, "center", StringComparison.OrdinalIgnoreCase)
+            else if (string.Equals(propertyName, "borders", StringComparison.OrdinalIgnoreCase)
                 && reader.TokenType == JsonTokenType.StartObject)
             {
-                ReadXYWHObject(ref reader, out centerX, out centerY, out centerWidth, out centerHeight);
-                haveCenter = true;
+                borders = ReadSides(ref reader, "borders");
             }
-            else if (string.Equals(propertyName, "layout", StringComparison.OrdinalIgnoreCase)
+            else if (string.Equals(propertyName, "outset", StringComparison.OrdinalIgnoreCase)
                 && reader.TokenType == JsonTokenType.StartObject)
             {
-                ReadXYWHObject(ref reader, out layoutX, out layoutY, out layoutWidth, out layoutHeight);
-                haveLayout = true;
+                outset = ReadSides(ref reader, "outset");
+            }
+            else if (string.Equals(propertyName, "pivot", StringComparison.OrdinalIgnoreCase)
+                && reader.TokenType == JsonTokenType.StartObject)
+            {
+                pivot = ReadXYObject(ref reader);
+            }
+            else if (string.Equals(propertyName, "density", StringComparison.OrdinalIgnoreCase)
+                && reader.TokenType == JsonTokenType.Number)
+            {
+                density = reader.GetSingle();
+                if (!float.IsFinite(density) || (density <= 0))
+                {
+                    throw new JsonException("Region 'density' must be a positive number.");
+                }
             }
             else
             {
@@ -214,61 +217,95 @@ internal sealed class TextureAtlasManifest
             sourceHeight = frameHeight;
         }
 
-        // Derive cap insets from source - center. center must be contained
-        // within source; otherwise the manifest is malformed.
-        ThicknessInt? caps = null;
-        if (haveCenter)
+        // Borders and an outset must leave the sprite some size between them
+        if (borders is { } b && ((b.Horizontal > sourceWidth) || (b.Vertical > sourceHeight)))
         {
-            int sourceRight = sourceX + sourceWidth;
-            int sourceBottom = sourceY + sourceHeight;
-            int centerRight = centerX + centerWidth;
-            int centerBottom = centerY + centerHeight;
-
-            if (centerX < sourceX || centerY < sourceY
-                || centerRight > sourceRight || centerBottom > sourceBottom
-                || centerWidth < 0 || centerHeight < 0)
-            {
-                throw new JsonException(
-                    "Region 'center' must lie entirely within 'source'.");
-            }
-
-            caps = new ThicknessInt(
-                centerX - sourceX,
-                centerY - sourceY,
-                sourceRight - centerRight,
-                sourceBottom - centerBottom);
+            throw new JsonException("Region 'borders' must fit within the sprite.");
         }
 
-        // Derive the outset from source - layout. layout must be contained
-        // within source; otherwise the manifest is malformed.
-        ThicknessInt? outset = null;
-        if (haveLayout)
+        if (outset is { } o && ((o.Horizontal >= sourceWidth) || (o.Vertical >= sourceHeight)))
         {
-            int sourceRight = sourceX + sourceWidth;
-            int sourceBottom = sourceY + sourceHeight;
-            int layoutRight = layoutX + layoutWidth;
-            int layoutBottom = layoutY + layoutHeight;
-
-            if (layoutX < sourceX || layoutY < sourceY
-                || layoutRight > sourceRight || layoutBottom > sourceBottom
-                || layoutWidth < 0 || layoutHeight < 0)
-            {
-                throw new JsonException(
-                    "Region 'layout' must lie entirely within 'source'.");
-            }
-
-            outset = new ThicknessInt(
-                layoutX - sourceX,
-                layoutY - sourceY,
-                sourceRight - layoutRight,
-                sourceBottom - layoutBottom);
+            throw new JsonException("Region 'outset' must leave the sprite a positive layout size.");
         }
 
         return new TextureAtlasRegion(
             new RectangleInt(frameX, frameY, frameWidth, frameHeight),
             new RectangleInt(sourceX, sourceY, sourceWidth, sourceHeight),
-            caps,
-            outset);
+            borders,
+            outset,
+            density,
+            pivot);
+    }
+
+    // Reads a { left, top, right, bottom } object of whole, non-negative pixels (a side left out is
+    // 0) into a thickness.
+    private static ThicknessInt ReadSides(
+        ref Utf8JsonReader reader,
+        string property)
+    {
+        int left = 0;
+        int top = 0;
+        int right = 0;
+        int bottom = 0;
+
+        while (reader.Read() && reader.TokenType != JsonTokenType.EndObject)
+        {
+            var name = reader.GetString();
+            reader.Read();
+            int value = reader.GetInt32();
+            if (value < 0)
+            {
+                throw new JsonException($"Region '{property}' must not be negative.");
+            }
+
+            if (string.Equals(name, "left", StringComparison.OrdinalIgnoreCase))
+            {
+                left = value;
+            }
+            else if (string.Equals(name, "top", StringComparison.OrdinalIgnoreCase))
+            {
+                top = value;
+            }
+            else if (string.Equals(name, "right", StringComparison.OrdinalIgnoreCase))
+            {
+                right = value;
+            }
+            else if (string.Equals(name, "bottom", StringComparison.OrdinalIgnoreCase))
+            {
+                bottom = value;
+            }
+        }
+
+        return new ThicknessInt(left, top, right, bottom);
+    }
+
+    // Reads an { x, y } object of numbers into a vector.
+    private static Vector2 ReadXYObject(
+        ref Utf8JsonReader reader)
+    {
+        float x = 0;
+        float y = 0;
+
+        while (reader.Read() && reader.TokenType != JsonTokenType.EndObject)
+        {
+            var name = reader.GetString();
+            reader.Read();
+
+            if (string.Equals(name, "x", StringComparison.OrdinalIgnoreCase))
+            {
+                x = reader.GetSingle();
+            }
+            else if (string.Equals(name, "y", StringComparison.OrdinalIgnoreCase))
+            {
+                y = reader.GetSingle();
+            }
+            else
+            {
+                reader.Skip();
+            }
+        }
+
+        return new Vector2(x, y);
     }
 
     // Reads a TexturePacker { x, y, w, h } object into four integers.
@@ -326,8 +363,10 @@ internal sealed class TextureAtlasManifest
     internal readonly struct TextureAtlasRegion(
         RectangleInt frame,
         RectangleInt source,
-        ThicknessInt? caps,
-        ThicknessInt? outset)
+        ThicknessInt? borders,
+        ThicknessInt? outset,
+        float density,
+        Vector2? pivot)
     {
         /// <summary>
         /// The trimmed pixels in atlas-page coordinates
@@ -344,17 +383,21 @@ internal sealed class TextureAtlasManifest
         public RectangleInt Source { get; } = source;
 
         /// <summary>
-        /// Optional 9-slice cap insets in untrimmed-sprite coordinates
-        /// (TexturePacker's <c>border</c> field). <c>null</c> when the
-        /// region is not a nine-patch.
+        /// A nine-patch's borders in untrimmed-sprite pixels (the manifest's <c>borders</c>), or
+        /// <c>null</c> when the region isn't one.
         /// </summary>
-        public ThicknessInt? Caps { get; } = caps;
+        public ThicknessInt? Borders { get; } = borders;
 
         /// <summary>
-        /// Optional outset in untrimmed-sprite coordinates, derived from the
-        /// manifest's <c>layout</c> rectangle. <c>null</c> when absent.
+        /// The outset in untrimmed-sprite pixels (the manifest's <c>outset</c>), or <c>null</c>.
         /// </summary>
         public ThicknessInt? Outset { get; } = outset;
+
+        /// <summary>How many of the region's pixels make a unit (the manifest's <c>density</c>).</summary>
+        public float Density { get; } = density;
+
+        /// <summary>The region's pivot (the manifest's <c>pivot</c>), or <c>null</c>.</summary>
+        public Vector2? Pivot { get; } = pivot;
 
         public bool IsTrimmed => this.Source != this.Frame;
     }

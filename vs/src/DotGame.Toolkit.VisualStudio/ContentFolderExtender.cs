@@ -86,6 +86,15 @@ public sealed class TextureAtlasFolderExtender : ContentFolderExtender
     }
 
     [Category(Category)]
+    [DisplayName("Atlas Metadata")]
+    [Description("The atlas's metadata file, relative to the project: each sprite's density, pivot, borders and outset, by its name or a pattern of names. Blank for atlas.json beside the images, if there is one. The file is never taken for one of the atlas's images.")]
+    public string AtlasMetadata
+    {
+        get => this.Get("AtlasMetadata");
+        set => this.Set("AtlasMetadata", value);
+    }
+
+    [Category(Category)]
     [DisplayName("Compression")]
     [Description("Selects the codec used to encode each atlas page: Lossless (default) keeps every pixel's color, exactly or within Lossless Quality, and keeps sharp edges and flat colors; Lossy only looks right, at Lossy Quality.")]
     [TypeConverter(typeof(CompressionConverter))]

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Hot Chai Games LLC. Licensed under the MIT License.
 
+using System.Numerics;
 using System.Text;
 using System.Text.Json;
 using DotGame.Framework;
@@ -57,8 +58,10 @@ public sealed class TextureAtlasTests
 
         Assert.Equal(new RectangleInt(10, 20, 30, 40), region.Source);
         Assert.False(region.IsTrimmed);
-        Assert.Null(region.Caps);
+        Assert.Null(region.Borders);
         Assert.Null(region.Outset);
+        Assert.Null(region.Pivot);
+        Assert.Equal(1f, region.Density);
     }
 
     [Fact]
@@ -72,38 +75,39 @@ public sealed class TextureAtlasTests
     }
 
     [Fact]
-    public async Task Manifest_Center_GivesTheCaps_MeasuredFromTheSource()
+    public async Task Manifest_ReadsBordersAndOutset_InTheSpritesPixels()
     {
         var region = await ReadRegion(
-            Frame + """, "source": { "x": 0, "y": 0, "w": 100, "h": 100 }, "center": { "x": 10, "y": 20, "w": 60, "h": 40 } """);
+            Frame + """, "source": { "x": 0, "y": 0, "w": 100, "h": 100 }, "borders": { "left": 10, "top": 20, "right": 30, "bottom": 40 }, "outset": { "left": 1, "top": 2, "right": 9, "bottom": 18 } """);
 
-        Assert.Equal(new ThicknessInt(10, 20, 30, 40), region.Caps);
-    }
-
-    [Fact]
-    public async Task Manifest_Center_MeasuresFromTheFrame_WhenUntrimmed()
-    {
-        var region = await ReadRegion(Frame + """, "center": { "x": 15, "y": 25, "w": 20, "h": 30 } """);
-
-        Assert.Equal(new ThicknessInt(5, 5, 5, 5), region.Caps);
-    }
-
-    [Fact]
-    public async Task Manifest_Layout_GivesTheOutset_MeasuredFromTheSource()
-    {
-        var region = await ReadRegion(
-            Frame + """, "source": { "x": 0, "y": 0, "w": 100, "h": 100 }, "layout": { "x": 1, "y": 2, "w": 90, "h": 80 } """);
-
+        Assert.Equal(new ThicknessInt(10, 20, 30, 40), region.Borders);
         Assert.Equal(new ThicknessInt(1, 2, 9, 18), region.Outset);
+    }
+
+    [Fact]
+    public async Task Manifest_ASideLeftOut_IsZero()
+    {
+        var region = await ReadRegion(Frame + """, "borders": { "left": 5, "right": 5 } """);
+
+        Assert.Equal(new ThicknessInt(5, 0, 5, 0), region.Borders);
+    }
+
+    [Fact]
+    public async Task Manifest_ReadsPivotAndDensity()
+    {
+        var region = await ReadRegion(Frame + """, "pivot": { "x": 0.5, "y": 1 }, "density": 1.5 """);
+
+        Assert.Equal(new Vector2(0.5f, 1f), region.Pivot);
+        Assert.Equal(1.5f, region.Density);
     }
 
     [Fact]
     public async Task Manifest_MembersMayComeInAnyOrder()
     {
         var region = await ReadRegion(
-            """ "center": { "h": 80, "w": 80, "y": 10, "x": 10 }, "source": { "x": 0, "y": 0, "w": 100, "h": 100 }, "frame": { "x": 0, "y": 0, "w": 100, "h": 100 } """);
+            """ "borders": { "bottom": 10, "right": 10, "top": 10, "left": 10 }, "source": { "x": 0, "y": 0, "w": 100, "h": 100 }, "frame": { "x": 0, "y": 0, "w": 100, "h": 100 } """);
 
-        Assert.Equal(new ThicknessInt(10), region.Caps);
+        Assert.Equal(new ThicknessInt(10), region.Borders);
     }
 
     [Fact]
@@ -146,23 +150,19 @@ public sealed class TextureAtlasTests
     }
 
     [Theory]
-    [InlineData("-1", "0", "10", "10")] // Starts before the source
-    [InlineData("0", "-1", "10", "10")]
-    [InlineData("95", "0", "10", "10")] // Ends after it
-    [InlineData("0", "95", "10", "10")]
-    [InlineData("0", "0", "-1", "10")] // Inverted
-    [InlineData("0", "0", "10", "-1")]
-    public async Task Manifest_CenterOrLayoutOutsideTheSource_IsMalformed(
-        string x,
-        string y,
-        string width,
-        string height)
+    [InlineData(""" "borders": { "left": 60, "right": 50 } """)] // Wider than the sprite
+    [InlineData(""" "borders": { "top": 101 } """)]
+    [InlineData(""" "borders": { "left": -1 } """)] // Negative
+    [InlineData(""" "outset": { "left": 50, "right": 50 } """)] // No layout left
+    [InlineData(""" "outset": { "bottom": -2 } """)]
+    [InlineData(""" "density": 0 """)] // Not positive
+    [InlineData(""" "density": -1.5 """)]
+    public async Task Manifest_MetadataThatDoesntFitTheSprite_IsMalformed(
+        string member)
     {
         const string Source = """ "frame": { "x": 0, "y": 0, "w": 100, "h": 100 } """;
-        string rectangle = $$"""{ "x": {{x}}, "y": {{y}}, "w": {{width}}, "h": {{height}} }""";
 
-        await Assert.ThrowsAsync<JsonException>(() => ReadRegion($$"""{{Source}}, "center": {{rectangle}}"""));
-        await Assert.ThrowsAsync<JsonException>(() => ReadRegion($$"""{{Source}}, "layout": {{rectangle}}"""));
+        await Assert.ThrowsAsync<JsonException>(() => ReadRegion($$"""{{Source}}, {{member}}"""));
     }
 
     [Theory]
@@ -206,8 +206,10 @@ public sealed class TextureAtlasTests
               "panel": {
                 "frame": { "x": 40, "y": 8, "w": 80, "h": 80 },
                 "source": { "x": 30, "y": 0, "w": 100, "h": 100 },
-                "center": { "x": 50, "y": 20, "w": 60, "h": 60 },
-                "layout": { "x": 35, "y": 5, "w": 90, "h": 90 }
+                "borders": { "left": 20, "top": 20, "right": 20, "bottom": 20 },
+                "outset": { "left": 5, "top": 5, "right": 5, "bottom": 5 },
+                "pivot": { "x": 0.5, "y": 1 },
+                "density": 2
               }
             } },
             { "name": "ui_1", "regions": { "icon": { "frame": { "x": 2, "y": 4, "w": 8, "h": 8 } } } }
@@ -295,8 +297,11 @@ public sealed class TextureAtlasTests
         var panel = atlas.GetRegion("panel");
         Assert.Equal(new RectangleInt(30, 0, 100, 100), panel.Bounds);
         Assert.Equal(new RectangleInt(40, 8, 80, 80), panel.PackedFrame);
-        Assert.Equal(new ThicknessInt(20, 20, 20, 20), panel.Caps);
+        Assert.Equal(new ThicknessInt(20, 20, 20, 20), panel.Borders);
         Assert.Equal(new ThicknessInt(5), panel.Outset);
+        Assert.Equal(new Vector2(0.5f, 1f), panel.Pivot);
+        Assert.Equal(2f, panel.Density);
+        Assert.Equal(1f, atlas.GetRegion("button").Density);
     }
 
     [Fact]
@@ -318,12 +323,12 @@ public sealed class TextureAtlasTests
 
         NinePatch.FromRegion(atlas.GetRegion("panel")).Draw(batch.Batch, new RectangleInt(0, 0, 90, 90));
 
-        // Drawn as the 100 x 100 source, out by the outset of 5, with the trim of 10, 8, 10 and
-        // 12 back in from there
-        Assert.Equal(5, batch.Calls.Min(c => c.Left));
-        Assert.Equal(3, batch.Calls.Min(c => c.Top));
-        Assert.Equal(85, batch.Calls.Max(c => c.Right));
-        Assert.Equal(83, batch.Calls.Max(c => c.Bottom));
+        // Drawn at its density of 2: out by half its outset of 5, with half its trim of 10, 8, 10
+        // and 12 back in from there
+        Assert.Equal(2.5f, batch.Calls.Min(c => c.Left));
+        Assert.Equal(1.5f, batch.Calls.Min(c => c.Top));
+        Assert.Equal(87.5f, batch.Calls.Max(c => c.Right));
+        Assert.Equal(86.5f, batch.Calls.Max(c => c.Bottom));
     }
 
     [Fact]

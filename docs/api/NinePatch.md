@@ -12,41 +12,41 @@ A nine-patch (a.k.a. 9-slice) renderer for a textured rectangle.
 
 ## Remarks
 
-Divides an [`ITextureSource`](ITextureSource.md) into a 3×3 grid of slices defined by the cap (border) insets. When drawn at an arbitrary size, the four corner slices are preserved at a fixed size, the four edge slices stretch along one axis, and the center slice stretches along both axes. This is the standard technique used by Android's `NinePatchDrawable`, Godot's `NinePatchRect`, Unity's sliced sprites, and iOS's resizable images.
+Divides an [`ITextureSource`](ITextureSource.md) into a 3×3 grid of slices defined by its borders. When drawn at an arbitrary size, the four corner slices are preserved at a fixed size, the four edge slices stretch along one axis, and the center slice stretches along both axes. This is the standard technique used by Android's `NinePatchDrawable`, Godot's `NinePatchRect`, Unity's sliced sprites, and iOS's resizable images.
 
-Cap insets are specified in the source's logical (untrimmed) coordinate space. Trimmed atlas regions are handled automatically: the trim padding is subtracted from the effective cap insets and from the drawn bounds so the visible pixels land in the same place they would if the source had not been trimmed.
+Borders are specified in the source's logical (untrimmed) coordinate space. Trimmed atlas regions are handled automatically: the trim padding is subtracted from the effective borders and from the drawn bounds so the visible pixels land in the same place they would if the source had not been trimmed.
 
 An optional [`Outset`](#outset) describes how far the texture extends outside the bounds it is drawn into, such as a drop shadow or glow baked into the texture. Layout uses the visual bounds (excluding the outset) and the texture is drawn expanded by the outset, like CSS `border-image-outset`, Godot's `StyleBoxTexture` expand margins, or Android's nine-patch layout bounds.
 
 ## Constructors
 
 ```csharp
-public NinePatch(ITextureSource source, ThicknessInt caps)
+public NinePatch(ITextureSource source, ThicknessInt borders)
 ```
 
 Types: [`ITextureSource`](ITextureSource.md), [`ThicknessInt`](ThicknessInt.md)
 
-Creates a `NinePatch` with the specified cap insets.
+Creates a `NinePatch` with the specified borders.
 
 | Parameter | |
 |---|---|
 | `source` | The texture source to slice. |
-| `caps` | Cap insets in logical pixels. |
+| `borders` | The borders, the parts that don't stretch, in logical pixels. |
 
 When `source` is a [`TextureRegion`](TextureRegion.md) that declares an [`TextureRegion.Outset`](TextureRegion.md#outset), that outset is used; otherwise the outset is zero.
 
 ```csharp
-public NinePatch(ITextureSource source, ThicknessInt caps, ThicknessInt outset)
+public NinePatch(ITextureSource source, ThicknessInt borders, ThicknessInt outset)
 ```
 
 Types: [`ITextureSource`](ITextureSource.md), [`ThicknessInt`](ThicknessInt.md)
 
-Creates a `NinePatch` with the specified cap insets and outset.
+Creates a `NinePatch` with the specified borders and outset.
 
 | Parameter | |
 |---|---|
 | `source` | The texture source to slice. |
-| `caps` | Cap insets in logical pixels. |
+| `borders` | The borders, the parts that don't stretch, in logical pixels. |
 | `outset` | The amount, in logical pixels, that the texture extends outside the bounds it is drawn into. Overrides any outset declared by a [`TextureRegion`](TextureRegion.md) source. Must not be negative. |
 
 **Throws `ArgumentOutOfRangeException`:** `outset` has a negative side.
@@ -101,11 +101,11 @@ Draws the nine-patch stretched to fill the specified bounds, which need not be w
 | Parameter | |
 |---|---|
 | `spriteBatch` | An active [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md) (within the scope from [`SpriteBatch.Begin`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md#begin)). |
-| `bounds` | The logical destination rectangle, which need not be whole pixels. The texture is drawn expanded by [`Outset`](#outset), at the same scale as the caps. |
+| `bounds` | The logical destination rectangle, which need not be whole pixels. The texture is drawn expanded by [`Outset`](#outset), at the same scale as the borders. |
 | `color` | Tint color, multiplied with the sampled pixels. |
-| `scale` | The scale the caps are drawn at: 1 for the source's own size, 0.5 for a source kept at twice the size it's shown. |
+| `scale` | The scale the borders are drawn at, on top of 1 / the source's [`ITextureSource.Density`](ITextureSource.md#density): 1 for its size. |
 
-The caps, and the trim and outset that go with them, are drawn at `scale`, and only the parts between them stretch. Caps too large for the bounds at that scale shrink evenly, both ways, until they fit. Slices meet exactly, so they leave no seam.
+The borders, and the trim and outset that go with them, are drawn at `scale`, and only the parts between them stretch. Borders too large for the bounds at that scale shrink evenly, both ways, until they fit. Slices meet exactly, so they leave no seam.
 
 ### FromRegion
 
@@ -115,7 +115,7 @@ public static NinePatch FromRegion(TextureRegion region)
 
 Types: [`TextureRegion`](TextureRegion.md)
 
-Creates a `NinePatch` from a [`TextureRegion`](TextureRegion.md) that already declares its cap insets via [`TextureRegion.Caps`](TextureRegion.md#caps) (typically loaded from atlas metadata that includes a nine-patch `center` rectangle).
+Creates a `NinePatch` from a [`TextureRegion`](TextureRegion.md) that already declares its borders via [`TextureRegion.Borders`](TextureRegion.md#borders) (typically from the `borders` its atlas declares for it).
 
 | Parameter | |
 |---|---|
@@ -123,6 +123,6 @@ Creates a `NinePatch` from a [`TextureRegion`](TextureRegion.md) that already de
 
 **Throws `ArgumentNullException`:** `region` is `null`.
 
-**Throws `InvalidOperationException`:** `region` does not declare nine-patch caps. Pass caps explicitly via `NinePatch` in that case.
+**Throws `InvalidOperationException`:** `region` does not declare borders. Pass borders explicitly via `NinePatch` in that case.
 
 The region's [`TextureRegion.Outset`](TextureRegion.md#outset), if any, is also applied.

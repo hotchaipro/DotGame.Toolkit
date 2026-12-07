@@ -64,6 +64,7 @@ internal static class Program
                         --intermediate-dir <dir>
                         [--padding <px>] [--extrude <px>] [--max-width <px>] [--max-height <px>]
                         [--power-of-two] [--square]
+                        [--metadata-list <file>]            The atlas's metadata file's path, if any
                         [--ffmpeg <exe>]                    Decodes images other than 8-bit PNGs
                         [--input-display-dir <dir>] [--output-display-file <file>] [--atlas-display-name <name>]
 

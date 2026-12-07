@@ -22,7 +22,7 @@ apply to the whole atlas or bank.
 
 | Folder | Settings |
 | --- | --- |
-| Texture Atlas | Atlas Name, Compression, Lossless Quality, Lossy Quality, GPU Compression, Preload |
+| Texture Atlas | Atlas Name, Atlas Metadata, Compression, Lossless Quality, Lossy Quality, GPU Compression, Preload |
 | Sound Bank | Bank Name, Compression, Lossy Quality, Lossless Format, Lossy Format, Preload |
 
 A folder's items are the ones Solution Explorer shows in it: the folder their `Link` puts them in (as

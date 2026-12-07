@@ -38,7 +38,7 @@ Call it once when the atlas is loaded and keep the result.
 ### Draw
 
 ```csharp
-public static void Draw(this SpriteBatch spriteBatch, SpriteAnimationPlayer player, Vector2 position, Color color, Angle rotation = default, Vector2 origin = default, Vector2? scale = null, SpriteFlip flip = SpriteFlip.None)
+public static void Draw(this SpriteBatch spriteBatch, SpriteAnimationPlayer player, Vector2 position, Color color, Angle rotation = default, Vector2? origin = null, Vector2? scale = null, SpriteFlip flip = SpriteFlip.None)
 ```
 
 Types: [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md), [`SpriteAnimationPlayer`](SpriteAnimationPlayer.md), [`Color`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Color.md), [`Angle`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Angle.md), [`SpriteFlip`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteFlip.md)

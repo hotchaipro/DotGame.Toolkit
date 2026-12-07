@@ -21,7 +21,7 @@ A `TextureRegion` is a non-owning view of its source texture. It has no lifetime
 ## Constructors
 
 ```csharp
-public TextureRegion(ITextureSource source, RectangleInt bounds, RectangleInt? frame = null, ThicknessInt? caps = null, ThicknessInt? outset = null)
+public TextureRegion(ITextureSource source, RectangleInt bounds, RectangleInt? frame = null, ThicknessInt? borders = null, ThicknessInt? outset = null, float? density = null, Vector2 pivot = default)
 ```
 
 Types: [`ITextureSource`](ITextureSource.md), [`RectangleInt`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/RectangleInt.md), [`ThicknessInt`](ThicknessInt.md)
@@ -33,14 +33,26 @@ Creates a region of the specified source texture.
 | `source` | The texture this region is a view of. If `source` is itself a `TextureRegion`, the rectangles are in that region's coordinate space and are composed with it, and the result points directly at the underlying texture. |
 | `bounds` | The logical (untrimmed) rectangle this region covers, in the source's coordinate space. Must have positive width and height and lie within the source's bounds. Matches TexturePacker's `sourceSize`/`spriteSourceSize`. |
 | `frame` | The part of the source holding the sprite's pixels, for a trimmed region, within `bounds`; `null` for all of it. Matches TexturePacker's `frame`. |
-| `caps` | 9-slice cap insets in the region's logical coordinate space, or `null` if it isn't a nine-patch. |
+| `borders` | A nine-patch's borders, the parts that don't stretch, in the region's logical pixels, or `null` if it isn't a nine-patch. |
 | `outset` | How far the region's logical rectangle extends outside its layout bounds (a baked-in drop shadow, for example), or `null` if it doesn't. |
+| `density` | How many of its pixels make one unit (every draw of it is at 1 / density), or `null` for the source's (a region of a region keeps its density). |
+| `pivot` | Its pivot, as shares of its logical size from its top-left corner: the origin a draw that gives none uses. Its top-left corner, (0, 0), by default. |
 
 **Throws `ArgumentNullException`:** `source` is `null`.
 
-**Throws `ArgumentOutOfRangeException`:** `bounds` has non-positive size or doesn't fit within the source's bounds, or it doesn't intersect a trimmed source's frame, or `frame` doesn't lie within the rectangles it must.
+**Throws `ArgumentOutOfRangeException`:** `bounds` has non-positive size or doesn't fit within the source's bounds, or it doesn't intersect a trimmed source's frame, or `frame` doesn't lie within the rectangles it must, or `density` isn't a positive number.
 
 ## Properties
+
+### Borders
+
+```csharp
+public ThicknessInt? Borders { get; }
+```
+
+Types: [`ThicknessInt`](ThicknessInt.md)
+
+Gets a nine-patch's borders authored for this region, the parts that don't stretch, in its logical (untrimmed) pixels, or `null` when it isn't a nine-patch: an atlas's `borders`.
 
 ### Bounds
 
@@ -52,15 +64,13 @@ Types: [`RectangleInt`](https://github.com/hotchaipro/DotGame.Framework/blob/mai
 
 Gets the logical (untrimmed) rectangle, within the underlying texture, that this region occupies. Equivalent to TexturePacker's `sourceSize`/`spriteSourceSize`.
 
-### Caps
+### Density
 
 ```csharp
-public ThicknessInt? Caps { get; }
+public float Density { get; }
 ```
 
-Types: [`ThicknessInt`](ThicknessInt.md)
-
-Gets the 9-slice cap insets authored for this region, in the region's logical (untrimmed) coordinate space, or `null` when the region is not a nine-patch. Populated by content loaders that understand nine-patch metadata (e.g. TexturePacker's `border` field).
+Gets how many of the region's pixels make one unit: 1 for a picture drawn at its own size, 2 for one kept at twice the size it's shown (an atlas's `density`). Every toolkit draw of it is at 1 / density, so it comes out at its [`Size`](#size).
 
 ### Outset
 
@@ -70,7 +80,7 @@ public ThicknessInt? Outset { get; }
 
 Types: [`ThicknessInt`](ThicknessInt.md)
 
-Gets the amount, in logical pixels, that the region's [`Bounds`](#bounds) extends outside its layout (visual) bounds, such as a baked-in drop shadow or glow, or `null` when none was authored. Populated by content loaders from the atlas manifest's `layout` rectangle.
+Gets the amount, in logical pixels, that the region's [`Bounds`](#bounds) extends outside its layout (visual) bounds, such as a baked-in drop shadow or glow, or `null` when none was authored: an atlas's `outset`.
 
 ### PackedFrame
 
@@ -82,15 +92,31 @@ Types: [`RectangleInt`](https://github.com/hotchaipro/DotGame.Framework/blob/mai
 
 Gets the rectangle within [`Texture`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Texture.md) that contains this region's actual pixels (TexturePacker's `frame`). For a non-trimmed region this equals [`Bounds`](#bounds); for a region whose fully-transparent border was trimmed during atlas packing it is a (possibly smaller) sub-rectangle lying inside [`Bounds`](#bounds). For a region created by [`WithOutset`](#withoutset) it extends outside [`Bounds`](#bounds) by the outset.
 
-### Size
+### Pivot
 
 ```csharp
-public Vector2Int Size { get; }
+public Vector2 Pivot { get; }
+```
+
+Gets the region's pivot, as shares of its logical size from its top-left corner (0.5, 1 is the middle of its foot; (0, 0), its top-left corner, unless given): an atlas's `pivot`. A draw that gives no origin uses it.
+
+### PixelSize
+
+```csharp
+public Vector2Int PixelSize { get; }
 ```
 
 Types: [`Vector2Int`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Vector2Int.md)
 
-Gets the logical (untrimmed) size of the region in pixels.
+Gets the logical (untrimmed) size of the region in its pixels.
+
+### Size
+
+```csharp
+public Vector2 Size { get; }
+```
+
+Gets the size the region is drawn at: its logical size in pixels / [`Density`](#density).
 
 ### Texture
 
@@ -124,4 +150,4 @@ Creates a view of this region whose logical [`Bounds`](#bounds) is deflated by `
 
 This is the inverse of trimming: the frame extends outside the logical rectangle instead of lying inside it. The existing trim-aware draw path offsets the frame accordingly, so there is no additional per-draw cost. Layout (via [`Size`](#size)) uses the visual bounds, excluding the outset.
 
-The returned region is intended for plain sprites. It carries no [`Caps`](#caps) or [`Outset`](#outset); use [`NinePatch`](NinePatch.md)'s outset for nine-patches instead.
+The returned region is intended for plain sprites. It keeps the [`Density`](#density) but carries no [`Borders`](#borders), [`Outset`](#outset) or [`Pivot`](#pivot); use [`NinePatch`](NinePatch.md)'s outset for nine-patches instead.

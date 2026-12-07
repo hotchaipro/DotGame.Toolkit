@@ -21,8 +21,9 @@ DotGame.Toolkit.Animation.SpriteAnimation.FramesPerSecond.get -> float
 DotGame.Toolkit.Animation.SpriteAnimation.GetFrame(System.TimeSpan time) -> DotGame.Toolkit.Graphics.TextureRegion!
 DotGame.Toolkit.Animation.SpriteAnimation.GetFrameDuration(int index) -> System.TimeSpan
 DotGame.Toolkit.Animation.SpriteAnimation.GetFrameIndex(System.TimeSpan time) -> int
+DotGame.Toolkit.Animation.SpriteAnimation.PixelSize.get -> DotGame.Framework.Vector2Int
 DotGame.Toolkit.Animation.SpriteAnimation.Playback.get -> DotGame.Toolkit.Animation.PlaybackMode
-DotGame.Toolkit.Animation.SpriteAnimation.Size.get -> DotGame.Framework.Vector2Int
+DotGame.Toolkit.Animation.SpriteAnimation.Size.get -> System.Numerics.Vector2
 DotGame.Toolkit.Animation.SpriteAnimation.SpriteAnimation(System.Collections.Generic.IReadOnlyList<DotGame.Toolkit.Animation.SpriteAnimationFrame>! frames, float framesPerSecond, DotGame.Toolkit.Animation.PlaybackMode playback = DotGame.Toolkit.Animation.PlaybackMode.Loop) -> void
 DotGame.Toolkit.Animation.SpriteAnimation.SpriteAnimation(System.Collections.Generic.IReadOnlyList<DotGame.Toolkit.Graphics.TextureRegion!>! frames, float framesPerSecond, DotGame.Toolkit.Animation.PlaybackMode playback = DotGame.Toolkit.Animation.PlaybackMode.Loop) -> void
 DotGame.Toolkit.Animation.SpriteAnimationExtensions
@@ -274,13 +275,17 @@ DotGame.Toolkit.Graphics.HsvColor.V.get -> float
 DotGame.Toolkit.Graphics.HsvColor.V.init -> void
 DotGame.Toolkit.Graphics.ITextureSource
 DotGame.Toolkit.Graphics.ITextureSource.Bounds.get -> DotGame.Framework.RectangleInt
+DotGame.Toolkit.Graphics.ITextureSource.Density.get -> float
 DotGame.Toolkit.Graphics.ITextureSource.PackedFrame.get -> DotGame.Framework.RectangleInt
+DotGame.Toolkit.Graphics.ITextureSource.Pivot.get -> System.Numerics.Vector2
+DotGame.Toolkit.Graphics.ITextureSource.PixelSize.get -> DotGame.Framework.Vector2Int
+DotGame.Toolkit.Graphics.ITextureSource.Size.get -> System.Numerics.Vector2
 DotGame.Toolkit.Graphics.ITextureSource.Texture.get -> DotGame.Framework.Graphics.Texture!
 DotGame.Toolkit.Graphics.NinePatch
 DotGame.Toolkit.Graphics.NinePatch.Draw(DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Framework.Rectangle bounds, DotGame.Framework.Color color, float scale = 1) -> void
 DotGame.Toolkit.Graphics.NinePatch.Draw(DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Framework.Rectangle bounds) -> void
-DotGame.Toolkit.Graphics.NinePatch.NinePatch(DotGame.Toolkit.Graphics.ITextureSource! source, DotGame.Toolkit.ThicknessInt caps) -> void
-DotGame.Toolkit.Graphics.NinePatch.NinePatch(DotGame.Toolkit.Graphics.ITextureSource! source, DotGame.Toolkit.ThicknessInt caps, DotGame.Toolkit.ThicknessInt outset) -> void
+DotGame.Toolkit.Graphics.NinePatch.NinePatch(DotGame.Toolkit.Graphics.ITextureSource! source, DotGame.Toolkit.ThicknessInt borders) -> void
+DotGame.Toolkit.Graphics.NinePatch.NinePatch(DotGame.Toolkit.Graphics.ITextureSource! source, DotGame.Toolkit.ThicknessInt borders, DotGame.Toolkit.ThicknessInt outset) -> void
 DotGame.Toolkit.Graphics.NinePatch.Outset.get -> DotGame.Toolkit.ThicknessInt
 DotGame.Toolkit.Graphics.NinePatch.Source.get -> DotGame.Toolkit.Graphics.ITextureSource!
 DotGame.Toolkit.Graphics.SpriteBatchExtensions
@@ -295,12 +300,15 @@ DotGame.Toolkit.Graphics.TextureAtlasLoader.LoadAsync(string! contentKey) -> Sys
 DotGame.Toolkit.Graphics.TextureAtlasLoader.TextureAtlasLoader(DotGame.Framework.Content.ContentService! contentService) -> void
 DotGame.Toolkit.Graphics.TextureRegion
 DotGame.Toolkit.Graphics.TextureRegion.Bounds.get -> DotGame.Framework.RectangleInt
-DotGame.Toolkit.Graphics.TextureRegion.Caps.get -> DotGame.Toolkit.ThicknessInt?
+DotGame.Toolkit.Graphics.TextureRegion.Borders.get -> DotGame.Toolkit.ThicknessInt?
+DotGame.Toolkit.Graphics.TextureRegion.Density.get -> float
+DotGame.Toolkit.Graphics.TextureRegion.Pivot.get -> System.Numerics.Vector2
 DotGame.Toolkit.Graphics.TextureRegion.Outset.get -> DotGame.Toolkit.ThicknessInt?
 DotGame.Toolkit.Graphics.TextureRegion.PackedFrame.get -> DotGame.Framework.RectangleInt
-DotGame.Toolkit.Graphics.TextureRegion.Size.get -> DotGame.Framework.Vector2Int
+DotGame.Toolkit.Graphics.TextureRegion.Size.get -> System.Numerics.Vector2
+DotGame.Toolkit.Graphics.TextureRegion.PixelSize.get -> DotGame.Framework.Vector2Int
 DotGame.Toolkit.Graphics.TextureRegion.Texture.get -> DotGame.Framework.Graphics.Texture!
-DotGame.Toolkit.Graphics.TextureRegion.TextureRegion(DotGame.Toolkit.Graphics.ITextureSource! source, DotGame.Framework.RectangleInt bounds, DotGame.Framework.RectangleInt? frame = null, DotGame.Toolkit.ThicknessInt? caps = null, DotGame.Toolkit.ThicknessInt? outset = null) -> void
+DotGame.Toolkit.Graphics.TextureRegion.TextureRegion(DotGame.Toolkit.Graphics.ITextureSource! source, DotGame.Framework.RectangleInt bounds, DotGame.Framework.RectangleInt? frame = null, DotGame.Toolkit.ThicknessInt? borders = null, DotGame.Toolkit.ThicknessInt? outset = null, float? density = null, System.Numerics.Vector2 pivot = default(System.Numerics.Vector2)) -> void
 DotGame.Toolkit.Graphics.TextureRegion.WithOutset(DotGame.Toolkit.ThicknessInt outset) -> DotGame.Toolkit.Graphics.TextureRegion!
 DotGame.Toolkit.Graphics.ViewportScaleMode
 DotGame.Toolkit.Graphics.ViewportScaleMode.Expand = 4 -> DotGame.Toolkit.Graphics.ViewportScaleMode
@@ -707,7 +715,7 @@ static DotGame.Toolkit.Animation.Easing.SineOut.get -> DotGame.Toolkit.Animation
 static DotGame.Toolkit.Animation.Easing.Spring(float damping = 0.5) -> DotGame.Toolkit.Animation.Easing!
 static DotGame.Toolkit.Animation.Easing.Steps(int count) -> DotGame.Toolkit.Animation.Easing!
 static DotGame.Toolkit.Animation.SpriteAnimationExtensions.CreateAnimation(this DotGame.Toolkit.Graphics.TextureAtlas! atlas, string! name, float framesPerSecond, DotGame.Toolkit.Animation.PlaybackMode playback = DotGame.Toolkit.Animation.PlaybackMode.Loop) -> DotGame.Toolkit.Animation.SpriteAnimation!
-static DotGame.Toolkit.Animation.SpriteAnimationExtensions.Draw(this DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Toolkit.Animation.SpriteAnimationPlayer! player, System.Numerics.Vector2 position, DotGame.Framework.Color color, DotGame.Framework.Angle rotation = default(DotGame.Framework.Angle), System.Numerics.Vector2 origin = default(System.Numerics.Vector2), System.Numerics.Vector2? scale = null, DotGame.Framework.Graphics.SpriteFlip flip = DotGame.Framework.Graphics.SpriteFlip.None) -> void
+static DotGame.Toolkit.Animation.SpriteAnimationExtensions.Draw(this DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Toolkit.Animation.SpriteAnimationPlayer! player, System.Numerics.Vector2 position, DotGame.Framework.Color color, DotGame.Framework.Angle rotation = default(DotGame.Framework.Angle), System.Numerics.Vector2? origin = null, System.Numerics.Vector2? scale = null, DotGame.Framework.Graphics.SpriteFlip flip = DotGame.Framework.Graphics.SpriteFlip.None) -> void
 static DotGame.Toolkit.Animation.SpriteAnimationExtensions.GetAnimationFrames(this DotGame.Toolkit.Graphics.TextureAtlas! atlas, string! name) -> System.Collections.Generic.IReadOnlyList<DotGame.Toolkit.Graphics.TextureRegion!>!
 static DotGame.Toolkit.Animation.SpriteAnimationFrame.operator !=(DotGame.Toolkit.Animation.SpriteAnimationFrame left, DotGame.Toolkit.Animation.SpriteAnimationFrame right) -> bool
 static DotGame.Toolkit.Animation.SpriteAnimationFrame.operator ==(DotGame.Toolkit.Animation.SpriteAnimationFrame left, DotGame.Toolkit.Animation.SpriteAnimationFrame right) -> bool
@@ -751,8 +759,8 @@ static DotGame.Toolkit.Graphics.HsvColor.operator !=(DotGame.Toolkit.Graphics.Hs
 static DotGame.Toolkit.Graphics.HsvColor.operator ==(DotGame.Toolkit.Graphics.HsvColor left, DotGame.Toolkit.Graphics.HsvColor right) -> bool
 static DotGame.Toolkit.Graphics.NinePatch.FromRegion(DotGame.Toolkit.Graphics.TextureRegion! region) -> DotGame.Toolkit.Graphics.NinePatch!
 static DotGame.Toolkit.Graphics.SpriteBatchExtensions.AsSource(this DotGame.Framework.Graphics.Texture! texture) -> DotGame.Toolkit.Graphics.ITextureSource!
-static DotGame.Toolkit.Graphics.SpriteBatchExtensions.Draw(this DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Toolkit.Graphics.ITextureSource! source, System.Numerics.Vector2 position, DotGame.Framework.Color color, DotGame.Framework.Angle rotation = default(DotGame.Framework.Angle), System.Numerics.Vector2 origin = default(System.Numerics.Vector2), System.Numerics.Vector2? scale = null, DotGame.Framework.Rectangle? sourceRectangle = null, DotGame.Framework.Graphics.SpriteFlip flip = DotGame.Framework.Graphics.SpriteFlip.None) -> void
-static DotGame.Toolkit.Graphics.SpriteBatchExtensions.Draw(this DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Toolkit.Graphics.TextureRegion! region, System.Numerics.Vector2 position, DotGame.Framework.Color color, DotGame.Framework.Angle rotation = default(DotGame.Framework.Angle), System.Numerics.Vector2 origin = default(System.Numerics.Vector2), System.Numerics.Vector2? scale = null, DotGame.Framework.Graphics.SpriteFlip flip = DotGame.Framework.Graphics.SpriteFlip.None) -> void
+static DotGame.Toolkit.Graphics.SpriteBatchExtensions.Draw(this DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Toolkit.Graphics.ITextureSource! source, System.Numerics.Vector2 position, DotGame.Framework.Color color, DotGame.Framework.Angle rotation = default(DotGame.Framework.Angle), System.Numerics.Vector2? origin = null, System.Numerics.Vector2? scale = null, DotGame.Framework.Rectangle? sourceRectangle = null, DotGame.Framework.Graphics.SpriteFlip flip = DotGame.Framework.Graphics.SpriteFlip.None) -> void
+static DotGame.Toolkit.Graphics.SpriteBatchExtensions.Draw(this DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Toolkit.Graphics.TextureRegion! region, System.Numerics.Vector2 position, DotGame.Framework.Color color, DotGame.Framework.Angle rotation = default(DotGame.Framework.Angle), System.Numerics.Vector2? origin = null, System.Numerics.Vector2? scale = null, DotGame.Framework.Graphics.SpriteFlip flip = DotGame.Framework.Graphics.SpriteFlip.None) -> void
 static DotGame.Toolkit.Graphics.SpriteBatchShapeExtensions.DrawCircle(this DotGame.Framework.Graphics.SpriteBatch! spriteBatch, System.Numerics.Vector2 center, float radius, DotGame.Framework.Color color, float thickness = 1, int? segments = null) -> void
 static DotGame.Toolkit.Graphics.SpriteBatchShapeExtensions.DrawLine(this DotGame.Framework.Graphics.SpriteBatch! spriteBatch, System.Numerics.Vector2 start, System.Numerics.Vector2 end, DotGame.Framework.Color color, float thickness = 1) -> void
 static DotGame.Toolkit.Graphics.SpriteBatchShapeExtensions.DrawPolygon(this DotGame.Framework.Graphics.SpriteBatch! spriteBatch, System.ReadOnlySpan<System.Numerics.Vector2> points, DotGame.Framework.Color color, float thickness = 1) -> void

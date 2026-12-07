@@ -32,6 +32,12 @@
                   Description="The atlas's name (default spritesheet): the file name of its descriptor (.json) and pages. All items of a folder sharing a name are packed into the same atlas."
                   Category="ContentPipeline" />
 
+  <StringProperty Name="AtlasMetadata"
+                  DisplayName="Atlas Metadata"
+                  Description="The atlas's metadata file, relative to the project: each sprite's density, pivot, borders and outset, by its name or a pattern of names. Default: atlas.json beside the images, if there is one."
+                  Category="ContentPipeline"
+                  Subtype="file" />
+
   <EnumProperty Name="Compression"
                 DisplayName="Compression"
                 Description="Selects the codec used to encode each atlas page: Lossless (default) keeps every pixel's color, exactly or within LosslessQuality, and keeps sharp edges and flat colors; Lossy only looks right, at LossyQuality."

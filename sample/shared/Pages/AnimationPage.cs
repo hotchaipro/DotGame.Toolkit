@@ -161,7 +161,7 @@ internal sealed class AnimationPage : SamplePage
         // jump, which rises 60 pixels.
         var ground = new Vector2(x + (ButtonsWidth / 2f), bounds.Y + 340);
 
-        var origin = (this._character.Frame is { } characterFrame) ? new Vector2(characterFrame.Size.X * 0.5f, characterFrame.Size.Y - 8) : Vector2.Zero;
+        var origin = (this._character.Frame is { } characterFrame) ? new Vector2(characterFrame.PixelSize.X * 0.5f, characterFrame.PixelSize.Y - 8) : Vector2.Zero;
         var flip = this._facingLeft ? SpriteFlip.Horizontal : SpriteFlip.None;
         spriteBatch.Draw(this._character, ground, Color.White, origin: origin, flip: flip);
 
@@ -177,7 +177,7 @@ internal sealed class AnimationPage : SamplePage
         {
             var frame = this._coin.GetFrame(time + TimeSpan.FromSeconds(i * 0.08));
             var position = new Vector2(ground.X + ((i - 2.5f) * 70), bounds.Y + 56);
-            spriteBatch.Draw(frame, position, Color.White, Angle.Zero, (Vector2)frame.Size * 0.5f, Vector2.One);
+            spriteBatch.Draw(frame, position, Color.White, Angle.Zero, (Vector2)frame.PixelSize * 0.5f, Vector2.One);
         }
 
         this._jumpButton = new RectangleInt(x, y, 140, 56);
