@@ -224,6 +224,8 @@ public static class SpriteBatchExtensions
             this._texture = texture;
             var size = texture.Size;
             this._frame = new RectangleInt(0, 0, size.X, size.Y);
+            this.PixelSize = size;
+            this.Size = new Vector2(size.X, size.Y);
         }
 
         public Texture Texture => this._texture;
@@ -235,5 +237,9 @@ public static class SpriteBatchExtensions
         public float Density => 1f;
 
         public Vector2 Pivot => Vector2.Zero;
+
+        public Vector2Int PixelSize { get; }
+
+        public Vector2 Size { get; }
     }
 }

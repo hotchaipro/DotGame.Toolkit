@@ -64,7 +64,7 @@ Vector2Int PixelSize { get; }
 
 Types: [`Vector2Int`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Vector2Int.md)
 
-Its logical (untrimmed) size in its pixels: [`Bounds`](#bounds)'s.
+Its logical (untrimmed) size in its pixels: [`Bounds`](#bounds)'s width and height.
 
 ### Size
 
@@ -72,7 +72,7 @@ Its logical (untrimmed) size in its pixels: [`Bounds`](#bounds)'s.
 Vector2 Size { get; }
 ```
 
-The size it's drawn at: its pixels / [`Density`](#density).
+The size it's drawn at: [`PixelSize`](#pixelsize) / [`Density`](#density), as every draw of it is. An implementation computes or stores it as suits it, but must keep to that.
 
 ### Texture
 

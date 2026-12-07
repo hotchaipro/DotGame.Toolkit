@@ -105,6 +105,7 @@ public sealed class TextureRegion : ITextureSource
         this.Outset = outset;
         this.Density = density;
         this.Pivot = pivot;
+        this.Size = new Vector2(this.Bounds.Width / density, this.Bounds.Height / density);
     }
 
     /// <summary>
@@ -168,7 +169,7 @@ public sealed class TextureRegion : ITextureSource
     /// <summary>
     /// Gets the size the region is drawn at: its logical size in pixels / <see cref="Density"/>.
     /// </summary>
-    public Vector2 Size => new Vector2(this.Bounds.Width / this.Density, this.Bounds.Height / this.Density);
+    public Vector2 Size { get; }
 
     /// <summary>
     /// Creates a view of this region whose logical

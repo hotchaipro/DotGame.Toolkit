@@ -71,9 +71,14 @@ public interface ITextureSource
     /// </summary>
     Vector2 Pivot { get; }
 
-    /// <summary>Its logical (untrimmed) size in its pixels: <see cref="Bounds"/>'s.</summary>
-    Vector2Int PixelSize => new Vector2Int(this.Bounds.Width, this.Bounds.Height);
+    /// <summary>
+    /// Its logical (untrimmed) size in its pixels: <see cref="Bounds"/>'s width and height.
+    /// </summary>
+    Vector2Int PixelSize { get; }
 
-    /// <summary>The size it's drawn at: its pixels / <see cref="Density"/>.</summary>
-    Vector2 Size => new Vector2(this.Bounds.Width / this.Density, this.Bounds.Height / this.Density);
+    /// <summary>
+    /// The size it's drawn at: <see cref="PixelSize"/> / <see cref="Density"/>, as every draw of it
+    /// is. An implementation computes or stores it as suits it, but must keep to that.
+    /// </summary>
+    Vector2 Size { get; }
 }
