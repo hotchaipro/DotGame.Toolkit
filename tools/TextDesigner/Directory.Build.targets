@@ -1,0 +1,14 @@
+<Project>
+
+    <!--
+        As the sample's: the framework and the toolkit from their source, through the toolkit's include,
+        and the toolkit's content pipeline tool, whose font builder the designer runs in process.
+    -->
+    <Import Project="..\..\packaging\build\DotGame.Toolkit.targets" />
+
+    <ItemGroup>
+        <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\toolkit\DotGame.Toolkit.csproj" />
+        <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\pipeline\tool\DotGame.Toolkit.ContentPipeline.BuildTool.csproj" />
+    </ItemGroup>
+
+</Project>

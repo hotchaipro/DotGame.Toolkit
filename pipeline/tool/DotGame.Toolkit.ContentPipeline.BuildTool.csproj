@@ -42,6 +42,7 @@
 
     <ItemGroup>
         <InternalsVisibleTo Include="DotGame.Toolkit.ContentPipeline.Tests" />
+        <InternalsVisibleTo Include="DotGame.TextDesigner" />
     </ItemGroup>
 
     <ItemGroup>
