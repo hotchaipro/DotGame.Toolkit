@@ -1,0 +1,20 @@
+<Project>
+
+    <!--
+        The designer is a DotGame desktop app: these settings take the place of the repository's, as a
+        game's Directory.Build.props does (the sample's are the same), so it builds as a game does.
+    -->
+    <Import Project="..\..\eng\Versions.props" />
+    <Import Project="..\..\eng\DotGame.FrameworkDir.props" Condition="'$(_DotGameFrameworkDirImported)' != 'true'" />
+    <Import Project="$(DotGameFrameworkDir)eng\Versions.props" Condition="'$(DotGameFrameworkDir)' != '' And Exists('$(DotGameFrameworkDir)eng\Versions.props')" />
+
+    <PropertyGroup>
+        <Nullable>enable</Nullable>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <InvariantGlobalization>true</InvariantGlobalization>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    </PropertyGroup>
+
+    <Import Project="..\..\eng\DotGame.BuildRoot.props" />
+
+</Project>

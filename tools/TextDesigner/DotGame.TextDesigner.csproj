@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+        Text Designer: a text style by eye, drawn by the toolkit's own text renderer as it's tuned, and
+        copied into a game as C#. Windows, macOS and Linux. See README.md.
+    -->
+    <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <TargetFramework>net11.0</TargetFramework>
+        <RootNamespace>DotGame.TextDesigner</RootNamespace>
+        <AssemblyName>DotGame.TextDesigner</AssemblyName>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="SDL3-CS" Version="$(Sdl3CsVersion)" Aliases="Sdl" />
+    </ItemGroup>
+
+    <!-- The designer's own font, for its interface (Inter, SIL Open Font License) -->
+    <ItemGroup Label="Content">
+        <SpriteFontContent Include="Content\Fonts\Inter-Medium.ttf" PxRange="8">
+            <LinkBase>Content\Fonts</LinkBase>
+        </SpriteFontContent>
+    </ItemGroup>
+
+    <!-- glyphgen, which builds the fonts it opens, for the host -->
+    <ItemGroup>
+        <None Include="..\..\native\glyphgen\**\glyphgen*" LinkBase="glyphgen" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
+</Project>

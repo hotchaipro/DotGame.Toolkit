@@ -17,6 +17,7 @@
     <ItemGroup>
         <InternalsVisibleTo Include="DotGame.Toolkit.Tests" />
         <InternalsVisibleTo Include="DotGame.Toolkit.ContentPipeline.Tests" />
+        <InternalsVisibleTo Include="DotGame.TextDesigner" />
     </ItemGroup>
 
     <Import Project="$(DotGameFrameworkDir)eng\DotGame.PublicApi.props" Condition="'$(DotGameFrameworkDir)' != ''" />
