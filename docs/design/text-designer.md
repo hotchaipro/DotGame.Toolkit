@@ -5,7 +5,9 @@ font, stack underlays, tune every property with an inspector, and see the result
 toolkit's own text renderer as you change it. A style is saved as the designer's own file, and goes
 into a game as C#, copied from the designer and pasted: nothing is read at run time.
 
-Status: approved 2026-12-07; being built.
+Status: approved 2026-12-07. The designer is in `tools/TextDesigner` and builds from source, but it
+has not been tested yet. Still to do: the checks, tests and README in the quality bar below, and
+packaging it as a .NET tool, so `dotnet tool install` does not work yet.
 
 ## What it does
 
