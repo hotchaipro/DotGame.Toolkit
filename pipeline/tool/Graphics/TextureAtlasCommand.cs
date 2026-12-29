@@ -15,7 +15,7 @@ namespace DotGame.Toolkit.ContentPipeline.BuildTool.Graphics;
 /// <remarks>
 /// <para>
 /// Each sprite is trimmed to its non-transparent pixels, packed with MaxRects
-/// BSSF, and extruded: its edge pixels are repeated outward by
+/// into the smallest page found of many shapes, and extruded: its edge pixels are repeated outward by
 /// <c>--extrude</c> pixels so bilinear filtering at draw time samples the
 /// sprite's own edge color rather than transparency.  <c>--padding</c> adds
 /// transparent space between the extruded footprints (TexturePacker's
@@ -347,10 +347,102 @@ internal static class TextureAtlasCommand
         return Convert.ToHexString(hash.GetHashAndReset());
     }
 
+    // Packs as many sprites as fit on one page, as small a page as is found: the size PackGrowing
+    // arrives at depends on luck, so where the page can be any size, the sprites are also packed in
+    // columns of many widths, each as short as it goes, and the least area wins.
+    private static (Dictionary<Sprite, Placement> Placements, List<Sprite> Unplaced) PackPage(
+        List<Sprite> sprites, int outset, int maxWidth, int maxHeight, bool powerOfTwo, bool square)
+    {
+        (Dictionary<Sprite, Placement> placements, List<Sprite> unplaced) = PackGrowing(sprites, outset, maxWidth, maxHeight, powerOfTwo, square);
+        if (powerOfTwo || square)
+        {
+            return (placements, unplaced);
+        }
+
+        // (one that spilled is worse than any that holds everything)
+        long bestArea = long.MaxValue;
+        if (unplaced.Count == 0)
+        {
+            int right = 0;
+            int bottom = 0;
+            foreach ((Sprite sprite, Placement p) in placements)
+            {
+                right = Math.Max(right, p.X + sprite.TrimWidth + outset);
+                bottom = Math.Max(bottom, p.Y + sprite.TrimHeight + outset);
+            }
+            bestArea = (long)right * bottom;
+        }
+
+        long area = 0;
+        int widest = 0;
+        foreach (Sprite sprite in sprites)
+        {
+            area += (long)(sprite.TrimWidth + outset) * (sprite.TrimHeight + outset);
+            widest = Math.Max(widest, sprite.TrimWidth + outset);
+        }
+        List<Sprite> tallestFirst = sprites
+            .OrderByDescending(s => s.TrimHeight)
+            .ThenByDescending(s => s.TrimWidth)
+            .ThenBy(s => s.Name, ContentPaths.NameComparer)
+            .ToList();
+
+        // From about twice as tall as it's wide to twice as wide as it's tall
+        double side = Math.Sqrt(area);
+        int previousWidth = 0;
+        for (int step = 0; step <= WidthSteps; step++)
+        {
+            int width = Math.Clamp((int)Math.Ceiling(side * (0.7 + (0.75 * step / WidthSteps))), widest, maxWidth);
+            if (width == previousWidth)
+            {
+                continue;
+            }
+            previousWidth = width;
+            foreach (List<Sprite> order in new[] { tallestFirst, sprites })
+            {
+                if (TryPackColumn(order, outset, width, maxHeight, bestArea) is { } column)
+                {
+                    (placements, bestArea) = column;
+                    unplaced = [];
+                }
+            }
+        }
+
+        return (placements, unplaced);
+    }
+
+    // How many widths PackPage tries
+    private const int WidthSteps = 30;
+
+    // Packs every sprite in a page of a width, as short as it goes; null if they don't all fit or
+    // its area isn't under a given one.
+    private static (Dictionary<Sprite, Placement> Placements, long Area)? TryPackColumn(
+        List<Sprite> sprites, int outset, int width, int maxHeight, long maxArea)
+    {
+        var packer = new MaxRectsPacker(width, maxHeight, bottomLeft: true);
+        var placements = new Dictionary<Sprite, Placement>(sprites.Count);
+        int right = 0;
+        int bottom = 0;
+        foreach (Sprite sprite in sprites)
+        {
+            if (!packer.TryInsert(sprite.TrimWidth + outset, sprite.TrimHeight + outset, out int x, out int y))
+            {
+                return null;
+            }
+            placements[sprite] = new Placement(x, y, sprite.TrimWidth, sprite.TrimHeight);
+            right = Math.Max(right, x + sprite.TrimWidth + outset);
+            bottom = Math.Max(bottom, y + sprite.TrimHeight + outset);
+            if ((long)right * bottom >= maxArea)
+            {
+                return null;
+            }
+        }
+        return (placements, (long)right * bottom);
+    }
+
     // Packs as many sprites as fit on one page.  The page starts at the square root of
     // the remaining area and grows (doubling the shorter side, or both if square) until
     // everything fits or it reaches the maximum size; the rest spills to the next page.
-    private static (Dictionary<Sprite, Placement> Placements, List<Sprite> Unplaced) PackPage(
+    private static (Dictionary<Sprite, Placement> Placements, List<Sprite> Unplaced) PackGrowing(
         List<Sprite> sprites, int outset, int maxWidth, int maxHeight, bool powerOfTwo, bool square)
     {
         long area = 0;
