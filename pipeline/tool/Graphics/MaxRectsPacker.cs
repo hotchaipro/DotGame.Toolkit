@@ -3,25 +3,29 @@
 namespace DotGame.Toolkit.ContentPipeline.BuildTool.Graphics;
 
 /// <summary>
-/// MaxRects bin packer with the Best-Short-Side-Fit heuristic: each rectangle
-/// goes into the free rectangle whose shorter leftover side is smallest, and the
-/// free space is split into maximal (possibly overlapping) free rectangles.
-/// Generally outperforms shelf packing in both density and robustness to mixed
-/// aspect ratios.
+/// MaxRects bin packer: the free space is kept as maximal (possibly overlapping)
+/// free rectangles, and each rectangle goes into one of them.  With the
+/// Best-Short-Side-Fit heuristic that's the one whose shorter leftover side is
+/// smallest, which packs a bin of a given size densely; bottom-left takes the
+/// place that ends highest up, then furthest left, which keeps what's used of a
+/// tall bin short.  Generally outperforms shelf packing in both density and
+/// robustness to mixed aspect ratios.
 /// </summary>
 internal sealed class MaxRectsPacker
 {
     private readonly List<Rect> _free = [];
+    private readonly bool _bottomLeft;
 
-    public MaxRectsPacker(int width, int height)
+    public MaxRectsPacker(int width, int height, bool bottomLeft = false)
     {
+        this._bottomLeft = bottomLeft;
         this._free.Add(new Rect(0, 0, width, height));
     }
 
     public bool TryInsert(int width, int height, out int x, out int y)
     {
-        int bestShort = int.MaxValue;
-        int bestLong = int.MaxValue;
+        int bestFirst = int.MaxValue;
+        int bestSecond = int.MaxValue;
         int bestIndex = -1;
         x = y = 0;
         for (int i = 0; i < this._free.Count; i++)
@@ -33,12 +37,12 @@ internal sealed class MaxRectsPacker
             }
             int leftoverX = free.Width - width;
             int leftoverY = free.Height - height;
-            int shortSide = Math.Min(leftoverX, leftoverY);
-            int longSide = Math.Max(leftoverX, leftoverY);
-            if (shortSide < bestShort || (shortSide == bestShort && longSide < bestLong))
+            int first = this._bottomLeft ? free.Y + height : Math.Min(leftoverX, leftoverY);
+            int second = this._bottomLeft ? free.X : Math.Max(leftoverX, leftoverY);
+            if (first < bestFirst || (first == bestFirst && second < bestSecond))
             {
-                bestShort = shortSide;
-                bestLong = longSide;
+                bestFirst = first;
+                bestSecond = second;
                 bestIndex = i;
                 x = free.X;
                 y = free.Y;

@@ -206,6 +206,28 @@ public sealed class TextureAtlasCommandTests : IDisposable
     }
 
     [Fact]
+    public void Page_IsNearlyFull()
+    {
+        // Sprites of many shapes, the same every run
+        var random = new Random(12345);
+        long area = 0;
+        for (int i = 0; i < 200; i++)
+        {
+            int width = random.Next(4, 60);
+            int height = random.Next(4, 60);
+            area += (width + 2) * (height + 2);
+            this.Sprite($"s{i}", Images.Rectangle(width, height, (byte)(i + 1), (byte)width, (byte)height));
+        }
+
+        JsonElement atlas = this.Build(maxWidth: 2048, maxHeight: 2048, padding: 2);
+
+        Assert.Single(atlas.GetProperty("textures").EnumerateArray());
+        RgbaImage page = this.Page();
+        double fill = (double)area / (page.Width * page.Height);
+        Assert.True(fill > 0.92, $"The page is {fill:P1} full.");
+    }
+
+    [Fact]
     public void Sprite_TooLargeForAPage_FailsNamingIt()
     {
         this.Sprite("huge", Images.Rectangle(40, 40, 1, 1, 1));

@@ -15,7 +15,7 @@
     -->
 
     <PropertyGroup>
-        <ToolkitContentPipelineTextureAtlasVersion>2</ToolkitContentPipelineTextureAtlasVersion>
+        <ToolkitContentPipelineTextureAtlasVersion>3</ToolkitContentPipelineTextureAtlasVersion>
         <ToolkitContentPipelineSoundBankVersion>3</ToolkitContentPipelineSoundBankVersion>
         <ToolkitContentPipelineSpriteFontVersion>4</ToolkitContentPipelineSpriteFontVersion>
     </PropertyGroup>
