@@ -151,16 +151,9 @@ public sealed class RealToolkitToolTests
         project.Build().ShouldSucceed();
 
         // The glyphs are floating-point work by a per-platform binary: a golden per platform
-        string identity = $"{ContentVersions.Of("ToolkitContentPipelineSpriteFontVersion")}+{RuntimeId}+{RealTools.Identity(GlyphGen())}";
+        string identity = $"{ContentVersions.Of("ToolkitContentPipelineSpriteFontVersion")}+{RuntimeId}+{RealTools.Identity(ToolkitPaths.GlyphGen)}";
         Goldens.Check(Project, "font.spritefont", identity, File.ReadAllBytes(project.OutputPath("Content/Fonts/Body.spritefont")));
         Goldens.Check(Project, "font.page.pixels", identity, Ktx2Texture.Read(File.ReadAllBytes(project.OutputPath("Content/Fonts/Body_0.ktx2")), "page").Data.ToArray());
         Assert.Contains("Content/_toolkit/Shaders/spritefont.frag.dxil", project.OutputFiles());
-    }
-
-    private static string GlyphGen()
-    {
-        string os = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux";
-        string architecture = System.Runtime.InteropServices.RuntimeInformation.OSArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? "arm64" : "x64";
-        return Path.Combine(ToolkitPaths.Root, "native", "glyphgen", $"{os}-{architecture}", OperatingSystem.IsWindows() ? "glyphgen.exe" : "glyphgen");
     }
 }

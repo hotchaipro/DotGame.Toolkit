@@ -219,6 +219,30 @@
         </PropertyGroup>
         <Error Condition="!Exists('$(_ToolkitContentPipelineBuildTool)')"
                       Text="The DotGame toolkit content pipeline build tool was not found: '$(_ToolkitContentPipelineBuildTool)'." />
+        <!--
+            Which tools the content is built with, each with its time. Another tool can be older than the
+            last build's output (a package's files keep the time they were packed), so its time alone
+            doesn't rebuild the content. These files change whenever the tool does.
+        -->
+        <PropertyGroup>
+            <_ToolkitContentPipelineBuildToolStampFile>$(ContentIntermediateDir)toolkit-build-tool.stamp</_ToolkitContentPipelineBuildToolStampFile>
+            <_GlyphGenStampFile>$(ContentIntermediateDir)glyphgen.stamp</_GlyphGenStampFile>
+            <_ToolkitContentPipelineBuildToolInputs>$(_ToolkitContentPipelineBuildToolInputs);$(_ToolkitContentPipelineBuildToolStampFile)</_ToolkitContentPipelineBuildToolInputs>
+        </PropertyGroup>
+        <ItemGroup>
+            <_ToolkitContentPipelineStampedTool Include="$(_ToolkitContentPipelineBuildTool)" />
+            <_GlyphGenStampedTool Include="$(GlyphGenExe)" />
+        </ItemGroup>
+        <MakeDir Directories="$(ContentIntermediateDir)" />
+        <WriteLinesToFile File="$(_ToolkitContentPipelineBuildToolStampFile)"
+                                            Lines="@(_ToolkitContentPipelineStampedTool->'%(FullPath) %(ModifiedTime)')"
+                                            Overwrite="true"
+                                            WriteOnlyWhenDifferent="true" />
+        <WriteLinesToFile Condition="'@(SpriteFontContent)' != ''"
+                                            File="$(_GlyphGenStampFile)"
+                                            Lines="@(_GlyphGenStampedTool->'%(FullPath) %(ModifiedTime)')"
+                                            Overwrite="true"
+                                            WriteOnlyWhenDifferent="true" />
     </Target>
 
     <!--
@@ -853,7 +877,7 @@
 
     <Target Name="BuildSpriteFont"
                     DependsOnTargets="_BuildContentPipelineTasks;_PrepareSpriteFontContentItems"
-                    Inputs="%(SpriteFontContent._SourceFiles);%(SpriteFontContent._SettingsFile);$(_ToolkitContentPipelineBuildToolInputs);$(SpriteFontContentProcessorDeps);$(TextureContentLosslessProcessorDeps);$(GlyphGenExe)"
+                    Inputs="%(SpriteFontContent._SourceFiles);%(SpriteFontContent._SettingsFile);$(_ToolkitContentPipelineBuildToolInputs);$(SpriteFontContentProcessorDeps);$(TextureContentLosslessProcessorDeps);$(GlyphGenExe);$(_GlyphGenStampFile)"
                     Outputs="$(ContentOutputDir)%(SpriteFontContent.OutputRelativeDir)%(SpriteFontContent.FontName).spritefont"
                     Condition="'@(SpriteFontContent)' != ''">
         <MakeDir Directories="$(ContentOutputDir)%(SpriteFontContent.OutputRelativeDir);$(ContentIntermediateDir)%(SpriteFontContent.OutputRelativeDir)" />
