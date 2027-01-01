@@ -54,9 +54,9 @@ channels; then `width * height * channels` bytes, rows top to bottom.
 
 | Component | Version | License |
 |---|---|---|
-| [msdfgen](https://github.com/Chlumsky/msdfgen) (core + ext/import-font) | v1.13 (submodule `src/msdfgen`) | MIT |
-| [FreeType](https://freetype.org) | 2.14.3 (submodule `src/freetype`) | FreeType License (FTL) |
-| [Clipper2](https://github.com/AngusJohnson/Clipper2) (CPP/Clipper2Lib) | 1.5.4 (submodule `src/clipper2`) | Boost Software License 1.0 |
+| [msdfgen](https://github.com/Chlumsky/msdfgen) (core + ext/import-font) | v1.13.1 (submodule `src/msdfgen`) | MIT |
+| [FreeType](https://freetype.org) | 2.15.0 (submodule `src/freetype`) | FreeType License (FTL) |
+| [Clipper2](https://github.com/AngusJohnson/Clipper2) (CPP/Clipper2Lib) | 2.0.1 (submodule `src/clipper2`) | Boost Software License 1.0 |
 
 The FreeType module list is reduced by `src/config/freetype/config/ftmodule.h`
 (TrueType, CFF/OpenType, Type 1 helpers, autofit, smooth and mono rasterizers).
@@ -70,7 +70,7 @@ pwsh native/glyphgen/build.ps1 -Platform linux-x64  # one RID
 pwsh native/glyphgen/build.ps1 -Platform all        # all RIDs
 ```
 
-The build uses [Zig](https://ziglang.org) 0.16.0 as a self-contained C/C++
+The build uses [Zig](https://ziglang.org) 0.17.1 as a self-contained C/C++
 cross-compiler (clang + libc for every target), so all six binaries are built from
 one machine with no Visual Studio, Xcode, CMake or vcpkg. Pass `-ZigExe` to use an
 installed Zig; otherwise the script downloads it into `build/zig` (git-ignored),

@@ -6,7 +6,7 @@ is built from the third-party software below, under the licenses shown.
 Portions of this software are copyright © 2026 The FreeType Project (https://freetype.org).
 All rights reserved.
 
-## msdfgen 1.13
+## msdfgen 1.13.1
 
 - Source: https://github.com/Chlumsky/msdfgen
 - License: MIT
@@ -15,7 +15,7 @@ All rights reserved.
 ```
 MIT License
 
-Copyright (c) 2014 - 2025 Viktor Chlumsky
+Copyright (c) 2014 - 2026 Viktor Chlumsky
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -36,7 +36,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## FreeType 2.14.3
+## FreeType 2.15.0
 
 - Source: https://freetype.org
 - License: FreeType License (chosen from FTL OR GPL-2.0)
@@ -214,7 +214,7 @@ Legal Terms
 --- end of FTL.TXT ---
 ```
 
-## Clipper2 1.5.4
+## Clipper2 2.0.1
 
 - Source: https://github.com/AngusJohnson/Clipper2
 - License: BSL-1.0
