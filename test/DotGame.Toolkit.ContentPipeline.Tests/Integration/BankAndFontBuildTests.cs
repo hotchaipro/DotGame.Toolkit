@@ -234,6 +234,66 @@ public sealed class BankAndFontBuildTests
         Assert.Single(project.Build().ShouldSucceed().CallsOf("texture"));
     }
 
+    /// <summary>
+    /// A package's files keep the time they were packed, so a new tool can be older than the last build's output.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Font_ChangedGlyphGen_OlderThanTheOutput_RebuildsTheFont(bool samePath)
+    {
+        using var project = Project();
+        AddFont(project);
+        string shipped = ToolkitPaths.GlyphGen;
+        string first = CopyTool(shipped, Path.Combine(project.Root, "first"), daysOld: 20);
+        project.Properties["GlyphGenExe"] = first;
+        project.Properties["ContentCacheEnabled"] = "false";
+        project.Build().ShouldSucceed();
+        Assert.Empty(project.Build().ShouldSucceed().Calls);
+
+        project.Properties["GlyphGenExe"] = CopyTool(shipped, samePath ? Path.GetDirectoryName(first)! : Path.Combine(project.Root, "second"), daysOld: 10);
+
+        Assert.Single(project.Build().ShouldSucceed().CallsOf("texture"));
+        Assert.Empty(project.Build().ShouldSucceed().Calls);
+    }
+
+    [Fact]
+    public void ChangedBuildTool_OlderThanTheOutput_RebuildsFontsBanksAndAtlases()
+    {
+        using var project = Project();
+        AddFont(project);
+        AddSound(project, "hit");
+        string sprite = project.WriteSource("sprites/a.png", "");
+        Images.Rectangle(4, 4, 200, 1, 1).SavePng(sprite);
+        project.AddItem("TextureAtlasContent", "sprites/a.png", "Content\\a.png").With("Name", "ui");
+        project.Properties["ContentCacheEnabled"] = "false";
+        string shipped = Path.Combine(AppContext.BaseDirectory, "DotGame.Toolkit.ContentPipeline.BuildTool.dll");
+        project.Properties["ToolkitContentPipelineBuildTool"] = CopyTool(shipped, Path.Combine(project.Root, "first"), daysOld: 20);
+        project.Build().ShouldSucceed();
+        Assert.Empty(project.Build().ShouldSucceed().Calls);
+
+        project.Properties["ToolkitContentPipelineBuildTool"] = CopyTool(shipped, Path.Combine(project.Root, "second"), daysOld: 10);
+
+        BuildResult rebuilt = project.Build().ShouldSucceed();
+        Assert.Equal(2, rebuilt.CallsOf("texture").Count);
+        Assert.Single(rebuilt.CallsOf("sound"));
+        Assert.Empty(project.Build().ShouldSucceed().Calls);
+    }
+
+    /// <summary>Copies a tool, with the files beside it, to <paramref name="folder"/>; its path there.</summary>
+    private static string CopyTool(string tool, string folder, int daysOld)
+    {
+        Directory.CreateDirectory(folder);
+        foreach (string file in Directory.GetFiles(Path.GetDirectoryName(tool)!))
+        {
+            string copy = Path.Combine(folder, Path.GetFileName(file));
+            File.Copy(file, copy, overwrite: true);
+            File.SetLastWriteTimeUtc(copy, DateTime.UtcNow.AddDays(-daysOld));
+        }
+
+        return Path.Combine(folder, Path.GetFileName(tool));
+    }
+
     [Fact]
     public void Font_WithKerning_WritesThePairs()
     {
