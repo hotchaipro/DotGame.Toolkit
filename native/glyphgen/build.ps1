@@ -43,7 +43,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-$ZigVersion = '0.16.0'
+$ZigVersion = '0.17.1'
 
 $ScriptDir = $PSScriptRoot
 $SrcDir = Join-Path $ScriptDir 'src'
