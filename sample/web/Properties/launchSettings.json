@@ -1,6 +1,6 @@
 {
   "profiles": {
-    "DotGame.Toolkit.Sample.WebGL": {
+    "DotGame.Toolkit.Sample.Web": {
       "commandName": "Project",
       "launchBrowser": true,
       "environmentVariables": {

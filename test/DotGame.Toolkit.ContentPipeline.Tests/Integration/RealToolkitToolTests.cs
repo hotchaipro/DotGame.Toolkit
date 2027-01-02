@@ -93,7 +93,7 @@ public sealed class RealToolkitToolTests
         // the sample its offset names once decoded (Ogg's pre-skip is the decoder's to drop)
         string ffmpeg = RealTools.Require("ffmpeg");
         using var project = RealProject();
-        project.Properties["ContentPipelinePlatform"] = "webgl";
+        project.Properties["ContentPipelinePlatform"] = "web";
         project.Properties["FFmpegExe"] = ffmpeg;
         Directory.CreateDirectory(Path.Combine(project.ProjectDir, "sounds"));
         foreach ((string name, string duration) in new[] { ("a", "0.25"), ("b", "0.5") })

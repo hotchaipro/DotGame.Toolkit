@@ -18,7 +18,7 @@
         <DefaultItemExcludes>$(DefaultItemExcludes);obj\**;bin\**</DefaultItemExcludes>
         <!--
             A web game's publish asks its references for their static web assets with the properties
-            each reference declares here (the WebGL platform project runs its WebAssembly publish then),
+            each reference declares here (the web platform project runs its WebAssembly publish then),
             not with the reference's own, so the property is declared for those calls too.
         -->
         <StaticWebAssetsAdditionalBuildProperties>$(StaticWebAssetsAdditionalBuildProperties);DotGameBuildRoot=$(DotGameBuildRoot)</StaticWebAssetsAdditionalBuildProperties>

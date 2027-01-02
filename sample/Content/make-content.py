@@ -4,7 +4,7 @@
 # numbers, with fixed seeds) except for the character, so the sample can be shared under the
 # repository's MIT license. Writes Sprites/*.png (the character's idle and jump frames, the coin's
 # spin, two gems, a heart, a star and the nine-patch panel), LaunchScreen/logo.png and the app's
-# icons (in the desktop, ios, android and webgl folders beside Content), and Sounds/*.wav (blip,
+# icons (in the desktop, ios, android and web folders beside Content), and Sounds/*.wav (blip,
 # chime, coin, jump and pop). The character, Source/character.png, is the framework sample's; the
 # font, Fonts/Inter-Medium.ttf, is Inter's, under the SIL Open Font License 1.1 (Fonts/OFL.txt).
 #
@@ -263,7 +263,7 @@ def logo_and_icons():
     icon.save(os.path.join(sample, 'desktop', 'icon.ico'), sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
     # The web: the page's icon, and the installed app's
     for n in (180, 192, 512):
-        icon.resize((n, n), Image.LANCZOS).save(os.path.join(sample, 'webgl', 'wwwroot', f'icon-{n}.png'), optimize=True)
+        icon.resize((n, n), Image.LANCZOS).save(os.path.join(sample, 'web', 'wwwroot', f'icon-{n}.png'), optimize=True)
     # Android: an adaptive icon, a background and a foreground that the launcher masks to its own
     # shape, showing at least the middle two thirds (so the character is smaller), and the plain
     # icon for launchers before Android 8

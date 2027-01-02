@@ -103,13 +103,13 @@
             The bank's concatenated PCM is produced at the same rate the
             framework's sound content processor encodes at, so a bank and a
             standalone sound effect always land on the same output rate (and,
-            on WebGL, on the AudioContext rate — see ContentPipeline.webgl.targets).
+            on the web, on the AudioContext rate — see ContentPipeline.web.targets).
             Segment offsets are snapped to sample boundaries at this rate, so it
             must match the rate the final encode uses or the snapping is
             meaningless.  Normally inherited from the imported platform targets
             file; the fallback only applies if none defined it.
             SoundContentLossySampleRate is a lossy bank's, where the lossy encoder
-            needs another (Opus on WebGL is 48 kHz); it defaults to the same.
+            needs another (Opus on the web is 48 kHz); it defaults to the same.
         -->
         <SoundContentSampleRate Condition="'$(SoundContentSampleRate)' == ''">44100</SoundContentSampleRate>
         <SoundContentLossySampleRate Condition="'$(SoundContentLossySampleRate)' == ''">$(SoundContentSampleRate)</SoundContentLossySampleRate>

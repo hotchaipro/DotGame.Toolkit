@@ -145,7 +145,7 @@ jobs:
         shell: bash
         run: |
           feed=$RUNNER_TEMP/packages; if command -v cygpath > /dev/null; then feed=$(cygpath -m "$feed"); fi
-          FEEDS="$feed" packaging/test-packages.sh desktop webgl
+          FEEDS="$feed" packaging/test-packages.sh desktop web
 
   # The guide's steps on machines with only the .NET SDK: Microsoft's SDK images, with no JDK, Android
   # SDK, Python or compilers (packaging/test-clean.ps1). iOS needs a Mac with Xcode, which no container has.
@@ -164,7 +164,7 @@ jobs:
       - name: Install Python 3, as the guide says
         run: apt-get update -qq && apt-get install -y -qq python3 > /dev/null
       - name: The guide's steps
-        run: pwsh packaging/test-clean.ps1 feed "$VERSION" webgl android
+        run: pwsh packaging/test-clean.ps1 feed "$VERSION" web android
 
   clean-windows:
     needs: packages
@@ -181,7 +181,7 @@ jobs:
         run: |
           docker run --rm -v "${env:GITHUB_WORKSPACE}:C:\w" -e DOTGAME_CLEAN_WORK=C:\clean `
             mcr.microsoft.com/dotnet/sdk:11.0-windowsservercore-ltsc2025 `
-            pwsh -File C:\w\packaging\test-clean.ps1 C:\w\feed $env:VERSION webgl android
+            pwsh -File C:\w\packaging\test-clean.ps1 C:\w\feed $env:VERSION web android
           exit $LASTEXITCODE
 
   publish:
