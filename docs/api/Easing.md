@@ -301,7 +301,7 @@ A cubic Bezier curve from (0, 0) to (1, 1) through two control points, as CSS's 
 ### Custom
 
 ```csharp
-public static Easing Custom(Func<float, float> easeIn, EasingMode mode)
+public static Easing Custom(EasingMode mode, Func<float, float> easeIn)
 ```
 
 Types: [`EasingMode`](EasingMode.md)
@@ -310,8 +310,8 @@ A curve of your own.
 
 | Parameter | |
 |---|---|
-| `easeIn` | The curve as it eases in, which should be 0 at 0 and 1 at 1. |
 | `mode` | How the curve is applied. |
+| `easeIn` | The curve as it eases in, which should be 0 at 0 and 1 at 1. |
 
 ### Elastic
 
@@ -342,12 +342,12 @@ The eased progress at `normalizedTime`. It's 0 at or before 0 and 1 at or after 
 ### Exponential
 
 ```csharp
-public static Easing Exponential(EasingMode mode, float exponent = 2f)
+public static Easing Exponential(EasingMode mode, float exponent)
 ```
 
 Types: [`EasingMode`](EasingMode.md)
 
-An exponential curve with your own steepness. [`ExpoOut`](#expoout) and the others use the standard one, of about 7.
+An exponential curve with your own steepness. For the standard one, of about 7, use [`ExpoIn`](#expoin), [`ExpoOut`](#expoout) or [`ExpoInOut`](#expoinout).
 
 | Parameter | |
 |---|---|

@@ -248,9 +248,12 @@ private sealed class Arched(float middle, float radius) : ICharacterAttributes
 private void DrawArched(SpriteBatch spriteBatch, string text, Vector2 position)
 {
     float width = this.font.MeasureString(text).X;
-    spriteBatch.DrawString(this.font, text, new Arched(width / 2, radius: 400), CharacterCursor.Start, position, Color.White);
+    spriteBatch.DrawString(this.font, text, position, Color.White, new Arched(width / 2, radius: 400));
 }
 ```
+
+The attributes come after the color. For one long text drawn in pieces, such as a line at a time, give
+each piece's `cursorOffset`, where it starts in the whole, and one set of attributes describes it all.
 
 A class is the simple way to write one. A `struct` draws without allocating, and has to implement
 every attribute, the ones it leaves alone too (returning `null`, `Vector2.Zero` and `default`): the

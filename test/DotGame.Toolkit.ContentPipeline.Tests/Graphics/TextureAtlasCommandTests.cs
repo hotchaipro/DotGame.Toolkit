@@ -341,8 +341,11 @@ public sealed class TextureAtlasCommandTests : IDisposable
 
         var atlas = this.Build(switches: this.Metadata("""
             {
-              "panel": { "borders": 5, "outset": { "left": 1, "bottom": 2 } },
-              "hero": { "pivot": { "x": 0.5, "y": 1 }, "density": 2 }
+              "$schema": "https://example.com/atlas.schema.json",
+              "sprites": {
+                "panel": { "borders": 5, "outset": { "left": 1, "bottom": 2 } },
+                "hero": { "pivot": { "x": 0.5, "y": 1 }, "density": 2 }
+              }
             }
             """));
 
@@ -368,10 +371,12 @@ public sealed class TextureAtlasCommandTests : IDisposable
 
         var atlas = this.Build(switches: this.Metadata("""
             {
-              "bar_inside": { "density": 4 },
-              "*": { "density": 2, "pivot": { "x": 0, "y": 0 } },
-              "bar_*": { "density": 3, "borders": 1 },
-              "b*": { "density": 5 }
+              "sprites": {
+                "bar_inside": { "density": 4 },
+                "*": { "density": 2, "pivot": { "x": 0, "y": 0 } },
+                "bar_*": { "density": 3, "borders": 1 },
+                "b*": { "density": 5 }
+              }
             }
             """));
 
@@ -389,7 +394,7 @@ public sealed class TextureAtlasCommandTests : IDisposable
     {
         this.Sprite("Hero_Idle", Images.Rectangle(8, 8, 1, 1, 1));
 
-        var atlas = this.Build(switches: this.Metadata("""{ "hero_?dle": { "density": 2 } }"""));
+        var atlas = this.Build(switches: this.Metadata("""{ "sprites": { "hero_?dle": { "density": 2 } } }"""));
 
         Assert.Equal(2f, Region(atlas, "Hero_Idle").GetProperty("density").GetSingle());
     }
@@ -401,8 +406,10 @@ public sealed class TextureAtlasCommandTests : IDisposable
 
         var atlas = this.Build(switches: this.Metadata("""
             {
-              // Kept at twice its size
-              "hero": { "density": 2, "pivot": { "x": 0.5, "y": 1, }, /* its foot */ },
+              "sprites": {
+                // Kept at twice its size
+                "hero": { "density": 2, "pivot": { "x": 0.5, "y": 1, }, /* its foot */ },
+              },
             }
             """));
 
@@ -412,29 +419,50 @@ public sealed class TextureAtlasCommandTests : IDisposable
     }
 
     [Theory]
-    [InlineData("""{ "hero": { "density": 0 } }""")] // Not positive
-    [InlineData("""{ "hero": { "density": "2" } }""")] // Not a number
-    [InlineData("""{ "hero": { "scale": 2 } }""")] // Unknown property
-    [InlineData("""{ "hero": { "borders": { "middle": 2 } } }""")] // Unknown side
-    [InlineData("""{ "hero": { "borders": -1 } }""")] // Negative
-    [InlineData("""{ "hero": { "borders": [ 1, 2, 3, 4 ] } }""")] // An array
-    [InlineData("""{ "hero": { "pivot": { "x": 0.5 } } }""")] // Half a pivot
-    [InlineData("""{ "hero": { "pivot": { "x": 0.5, "x": 1 } } }""")] // A side given twice, the other not
-    [InlineData("""{ "hero": { "pivot": { "x": 0.5, "y": 1, "z": 0 } } }""")] // More than x and y
-    [InlineData("""{ "hero": { "pivot": { "x": "0.5", "y": 1 } } }""")] // Not a number
-    [InlineData("""{ "": { "density": 2 } }""")] // An empty name
-    [InlineData("""{ "hero": { "density": 2 } } { }""")] // Something after the object
-    [InlineData("""{ "hero": { "borders": { "left": 5, "right": 4 } } }""")] // Wider than the sprite
-    [InlineData("""{ "hero": { "outset": { "top": 4, "bottom": 4 } } }""")] // No layout left
-    [InlineData("""{ "hero": 2 }""")] // Not an object
+    [InlineData("""{ "sprites": { "hero": { "density": 0 } } }""")] // Not positive
+    [InlineData("""{ "sprites": { "hero": { "density": "2" } } }""")] // Not a number
+    [InlineData("""{ "sprites": { "hero": { "scale": 2 } } }""")] // Unknown property
+    [InlineData("""{ "sprites": { "hero": { "borders": { "middle": 2 } } } }""")] // Unknown side
+    [InlineData("""{ "sprites": { "hero": { "borders": -1 } } }""")] // Negative
+    [InlineData("""{ "sprites": { "hero": { "borders": [ 1, 2, 3, 4 ] } } }""")] // An array
+    [InlineData("""{ "sprites": { "hero": { "pivot": { "x": 0.5 } } } }""")] // Half a pivot
+    [InlineData("""{ "sprites": { "hero": { "pivot": { "x": 0.5, "x": 1 } } } }""")] // A side given twice, the other not
+    [InlineData("""{ "sprites": { "hero": { "pivot": { "x": 0.5, "y": 1, "z": 0 } } } }""")] // More than x and y
+    [InlineData("""{ "sprites": { "hero": { "pivot": { "x": "0.5", "y": 1 } } } }""")] // Not a number
+    [InlineData("""{ "sprites": { "": { "density": 2 } } }""")] // An empty name
+    [InlineData("""{ "sprites": { "hero": { "density": 2 } } } { }""")] // Something after the object
+    [InlineData("""{ "sprites": { "hero": { "borders": { "left": 5, "right": 4 } } } }""")] // Wider than the sprite
+    [InlineData("""{ "sprites": { "hero": { "outset": { "top": 4, "bottom": 4 } } } }""")] // No layout left
+    [InlineData("""{ "sprites": { "hero": 2 } }""")] // Not an object
     [InlineData("""[ ]""")] // Not an object of names
-    [InlineData("""{ "hero": { """)] // Not JSON
+    [InlineData("""{ "sprites": { "hero": { """)] // Not JSON
+    [InlineData("""{ "sprites": [ ] }""")] // Sprites that aren't an object
+    [InlineData("""{ "sprites": { }, "sprites": { } }""")] // Sprites twice
     public void Metadata_Malformed_FailsTheBuild(
         string json)
     {
         this.Sprite("hero", Images.Rectangle(8, 8, 1, 1, 1));
 
-        Assert.Throws<ContentBuildException>(() => this.Build(switches: this.Metadata(json)));
+        var error = Assert.Throws<ContentBuildException>(() => this.Build(switches: this.Metadata(json)));
+
+        // (For what's wrong with it, not for where its sprites are)
+        Assert.DoesNotContain("top level", error.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("hero")] // A file from before the sprites were in "sprites"
+    [InlineData("*")]
+    [InlineData("padding")]
+    [InlineData("Sprites")]
+    public void Metadata_AnotherKeyBesideTheSprites_FailsTheBuild_SayingWhereSpritesGo(
+        string key)
+    {
+        this.Sprite("hero", Images.Rectangle(8, 8, 1, 1, 1));
+
+        var error = Assert.Throws<ContentBuildException>(() => this.Build(switches: this.Metadata($$"""{ "{{key}}": { "density": 2 } }""")));
+
+        Assert.Contains($"'{key}'", error.Message, StringComparison.Ordinal);
+        Assert.Contains($$"""{ "sprites": { "{{key}}": { ... } } }""", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -442,9 +470,9 @@ public sealed class TextureAtlasCommandTests : IDisposable
     {
         this.Sprite("hero", Images.Rectangle(8, 8, 1, 1, 1));
 
-        this.Build(switches: this.Metadata("""{ "villain_*": { "density": 2 } }"""));
+        this.Build(switches: this.Metadata("""{ "sprites": { "villain_*": { "density": 2 } } }"""));
 
-        var error = Assert.Throws<ContentBuildException>(() => this.Build(switches: this.Metadata("""{ "villain": { "density": 2 } }""")));
+        var error = Assert.Throws<ContentBuildException>(() => this.Build(switches: this.Metadata("""{ "sprites": { "villain": { "density": 2 } } }""")));
         Assert.Contains("villain", error.Message, StringComparison.Ordinal);
     }
 

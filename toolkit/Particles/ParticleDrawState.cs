@@ -40,7 +40,7 @@ public readonly struct ParticleDrawState
     public Vector2 Position { get; }
 
     /// <summary>
-    /// Its scale, after <see cref="ParticleEffect.ScaleOverLife"/> and its flip.
+    /// Its scale, after <see cref="ParticleEffect.ScaleOverLife"/> and its flutter.
     /// </summary>
     public Vector2 Scale { get; }
 

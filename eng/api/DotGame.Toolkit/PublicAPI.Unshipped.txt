@@ -76,9 +76,6 @@ DotGame.Toolkit.Audio.SoundBank.GetSegment(string! name) -> DotGame.Toolkit.Audi
 DotGame.Toolkit.Audio.SoundBank.IsDisposed.get -> bool
 DotGame.Toolkit.Audio.SoundBank.SegmentNames.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
 DotGame.Toolkit.Audio.SoundBank.TryGetSegment(string! name, out DotGame.Toolkit.Audio.SoundSegment segment) -> bool
-DotGame.Toolkit.Audio.SoundBankLoader
-DotGame.Toolkit.Audio.SoundBankLoader.LoadAsync(string! contentKey) -> System.Threading.Tasks.Task<DotGame.Toolkit.Audio.SoundBank!>!
-DotGame.Toolkit.Audio.SoundBankLoader.SoundBankLoader(DotGame.Framework.Content.ContentService! contentService) -> void
 DotGame.Toolkit.Audio.SoundExtensions
 DotGame.Toolkit.Audio.SoundPool
 DotGame.Toolkit.Audio.SoundPool.Dispose() -> void
@@ -123,19 +120,14 @@ DotGame.Toolkit.Fonts.SpriteFont.Descender.get -> float
 DotGame.Toolkit.Fonts.SpriteFont.EmSize.get -> float
 DotGame.Toolkit.Fonts.SpriteFont.IsDisposed.get -> bool
 DotGame.Toolkit.Fonts.SpriteFont.LineHeight.get -> float
-DotGame.Toolkit.Fonts.SpriteFont.MeasureString(int codePoint, float tracking = 0) -> System.Numerics.Vector2
+DotGame.Toolkit.Fonts.SpriteFont.MeasureCharacter(int codePoint, float tracking = 0) -> System.Numerics.Vector2
 DotGame.Toolkit.Fonts.SpriteFont.MeasureString(System.ReadOnlySpan<char> text, float tracking = 0) -> System.Numerics.Vector2
 DotGame.Toolkit.Fonts.SpriteFont.MeasureString(System.Text.StringBuilder! text, float tracking = 0) -> System.Numerics.Vector2
-DotGame.Toolkit.Fonts.SpriteFont.Pages.get -> System.Collections.Generic.IReadOnlyList<DotGame.Framework.Graphics.Texture!>!
 DotGame.Toolkit.Fonts.SpriteFont.Shader.get -> DotGame.Framework.Graphics.Shader!
 DotGame.Toolkit.Fonts.SpriteFont.Shader.set -> void
 DotGame.Toolkit.Fonts.SpriteFont.SheenAcross(System.ReadOnlySpan<char> text, float progress, DotGame.Toolkit.Fonts.TextSheen sheen, float tracking = 0) -> DotGame.Toolkit.Fonts.TextSheen
-DotGame.Toolkit.Fonts.SpriteFont.TextureSize.get -> System.Numerics.Vector2
 DotGame.Toolkit.Fonts.SpriteFont.UnderlinePosition.get -> float
 DotGame.Toolkit.Fonts.SpriteFont.UnderlineThickness.get -> float
-DotGame.Toolkit.Fonts.SpriteFontLoader
-DotGame.Toolkit.Fonts.SpriteFontLoader.LoadAsync(string! contentKey) -> System.Threading.Tasks.Task<DotGame.Toolkit.Fonts.SpriteFont!>!
-DotGame.Toolkit.Fonts.SpriteFontLoader.SpriteFontLoader(DotGame.Framework.Content.ContentService! contentService) -> void
 DotGame.Toolkit.Fonts.TextAlignment
 DotGame.Toolkit.Fonts.TextAlignment.Center = 1 -> DotGame.Toolkit.Fonts.TextAlignment
 DotGame.Toolkit.Fonts.TextAlignment.Left = 0 -> DotGame.Toolkit.Fonts.TextAlignment
@@ -283,7 +275,6 @@ DotGame.Toolkit.Graphics.ITextureSource.Size.get -> System.Numerics.Vector2
 DotGame.Toolkit.Graphics.ITextureSource.Texture.get -> DotGame.Framework.Graphics.Texture!
 DotGame.Toolkit.Graphics.NinePatch
 DotGame.Toolkit.Graphics.NinePatch.Draw(DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Framework.Rectangle bounds, DotGame.Framework.Color color, float scale = 1) -> void
-DotGame.Toolkit.Graphics.NinePatch.Draw(DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Framework.Rectangle bounds) -> void
 DotGame.Toolkit.Graphics.NinePatch.NinePatch(DotGame.Toolkit.Graphics.ITextureSource! source, DotGame.Toolkit.ThicknessInt borders) -> void
 DotGame.Toolkit.Graphics.NinePatch.NinePatch(DotGame.Toolkit.Graphics.ITextureSource! source, DotGame.Toolkit.ThicknessInt borders, DotGame.Toolkit.ThicknessInt outset) -> void
 DotGame.Toolkit.Graphics.NinePatch.Outset.get -> DotGame.Toolkit.ThicknessInt
@@ -295,20 +286,21 @@ DotGame.Toolkit.Graphics.TextureAtlas.GetRegion(string! name) -> DotGame.Toolkit
 DotGame.Toolkit.Graphics.TextureAtlas.IsDisposed.get -> bool
 DotGame.Toolkit.Graphics.TextureAtlas.RegionNames.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
 DotGame.Toolkit.Graphics.TextureAtlas.TryGetRegion(string! name, out DotGame.Toolkit.Graphics.TextureRegion? region) -> bool
-DotGame.Toolkit.Graphics.TextureAtlasLoader
-DotGame.Toolkit.Graphics.TextureAtlasLoader.LoadAsync(string! contentKey) -> System.Threading.Tasks.Task<DotGame.Toolkit.Graphics.TextureAtlas!>!
-DotGame.Toolkit.Graphics.TextureAtlasLoader.TextureAtlasLoader(DotGame.Framework.Content.ContentService! contentService) -> void
 DotGame.Toolkit.Graphics.TextureRegion
 DotGame.Toolkit.Graphics.TextureRegion.Bounds.get -> DotGame.Framework.RectangleInt
 DotGame.Toolkit.Graphics.TextureRegion.Borders.get -> DotGame.Toolkit.ThicknessInt?
+DotGame.Toolkit.Graphics.TextureRegion.Borders.init -> void
 DotGame.Toolkit.Graphics.TextureRegion.Density.get -> float
+DotGame.Toolkit.Graphics.TextureRegion.Density.init -> void
 DotGame.Toolkit.Graphics.TextureRegion.Pivot.get -> System.Numerics.Vector2
+DotGame.Toolkit.Graphics.TextureRegion.Pivot.init -> void
 DotGame.Toolkit.Graphics.TextureRegion.Outset.get -> DotGame.Toolkit.ThicknessInt?
+DotGame.Toolkit.Graphics.TextureRegion.Outset.init -> void
 DotGame.Toolkit.Graphics.TextureRegion.PackedFrame.get -> DotGame.Framework.RectangleInt
 DotGame.Toolkit.Graphics.TextureRegion.Size.get -> System.Numerics.Vector2
 DotGame.Toolkit.Graphics.TextureRegion.PixelSize.get -> DotGame.Framework.Vector2Int
 DotGame.Toolkit.Graphics.TextureRegion.Texture.get -> DotGame.Framework.Graphics.Texture!
-DotGame.Toolkit.Graphics.TextureRegion.TextureRegion(DotGame.Toolkit.Graphics.ITextureSource! source, DotGame.Framework.RectangleInt bounds, DotGame.Framework.RectangleInt? frame = null, DotGame.Toolkit.ThicknessInt? borders = null, DotGame.Toolkit.ThicknessInt? outset = null, float? density = null, System.Numerics.Vector2 pivot = default(System.Numerics.Vector2)) -> void
+DotGame.Toolkit.Graphics.TextureRegion.TextureRegion(DotGame.Toolkit.Graphics.ITextureSource! source, DotGame.Framework.RectangleInt bounds, DotGame.Framework.RectangleInt? frame = null) -> void
 DotGame.Toolkit.Graphics.TextureRegion.WithOutset(DotGame.Toolkit.ThicknessInt outset) -> DotGame.Toolkit.Graphics.TextureRegion!
 DotGame.Toolkit.Graphics.ViewportScaleMode
 DotGame.Toolkit.Graphics.ViewportScaleMode.Expand = 4 -> DotGame.Toolkit.Graphics.ViewportScaleMode
@@ -377,7 +369,7 @@ DotGame.Toolkit.Particles.Particle.Spin -> DotGame.Framework.Angle
 DotGame.Toolkit.Particles.Particle.Variant -> uint
 DotGame.Toolkit.Particles.Particle.Velocity -> System.Numerics.Vector2
 DotGame.Toolkit.Particles.ParticleAnimationTiming
-DotGame.Toolkit.Particles.ParticleAnimationTiming.Loop = 1 -> DotGame.Toolkit.Particles.ParticleAnimationTiming
+DotGame.Toolkit.Particles.ParticleAnimationTiming.FramesPerSecond = 1 -> DotGame.Toolkit.Particles.ParticleAnimationTiming
 DotGame.Toolkit.Particles.ParticleAnimationTiming.OverLife = 0 -> DotGame.Toolkit.Particles.ParticleAnimationTiming
 DotGame.Toolkit.Particles.ParticleBlend
 DotGame.Toolkit.Particles.ParticleBlend.Additive = 1 -> DotGame.Toolkit.Particles.ParticleBlend
@@ -399,12 +391,12 @@ DotGame.Toolkit.Particles.ParticleCurve.Evaluate(float time) -> float
 DotGame.Toolkit.Particles.ParticleCurve.IsConstant.get -> bool
 DotGame.Toolkit.Particles.ParticleCurve.Keys.get -> System.ReadOnlySpan<DotGame.Toolkit.Particles.ParticleCurveKey>
 DotGame.Toolkit.Particles.ParticleCurveKey
-DotGame.Toolkit.Particles.ParticleCurveKey.Deconstruct(out float Time, out float Value, out DotGame.Toolkit.Animation.Easing? Ease) -> void
-DotGame.Toolkit.Particles.ParticleCurveKey.Ease.get -> DotGame.Toolkit.Animation.Easing?
-DotGame.Toolkit.Particles.ParticleCurveKey.Ease.init -> void
+DotGame.Toolkit.Particles.ParticleCurveKey.Deconstruct(out float Time, out float Value, out DotGame.Toolkit.Animation.Easing? Easing) -> void
+DotGame.Toolkit.Particles.ParticleCurveKey.Easing.get -> DotGame.Toolkit.Animation.Easing?
+DotGame.Toolkit.Particles.ParticleCurveKey.Easing.init -> void
 DotGame.Toolkit.Particles.ParticleCurveKey.Equals(DotGame.Toolkit.Particles.ParticleCurveKey other) -> bool
 DotGame.Toolkit.Particles.ParticleCurveKey.ParticleCurveKey() -> void
-DotGame.Toolkit.Particles.ParticleCurveKey.ParticleCurveKey(float Time, float Value, DotGame.Toolkit.Animation.Easing? Ease = null) -> void
+DotGame.Toolkit.Particles.ParticleCurveKey.ParticleCurveKey(float Time, float Value, DotGame.Toolkit.Animation.Easing? Easing = null) -> void
 DotGame.Toolkit.Particles.ParticleCurveKey.Time.get -> float
 DotGame.Toolkit.Particles.ParticleCurveKey.Time.init -> void
 DotGame.Toolkit.Particles.ParticleCurveKey.Value.get -> float
@@ -428,14 +420,14 @@ DotGame.Toolkit.Particles.ParticleEffect.Behavior.get -> DotGame.Toolkit.Particl
 DotGame.Toolkit.Particles.ParticleEffect.Behavior.init -> void
 DotGame.Toolkit.Particles.ParticleEffect.Blend.get -> DotGame.Toolkit.Particles.ParticleBlend
 DotGame.Toolkit.Particles.ParticleEffect.Blend.init -> void
-DotGame.Toolkit.Particles.ParticleEffect.Bursts.get -> DotGame.Toolkit.Particles.ParticleBurst[]!
+DotGame.Toolkit.Particles.ParticleEffect.Bursts.get -> System.Collections.Generic.IReadOnlyList<DotGame.Toolkit.Particles.ParticleBurst>!
 DotGame.Toolkit.Particles.ParticleEffect.Bursts.init -> void
 DotGame.Toolkit.Particles.ParticleEffect.Capacity.get -> int
 DotGame.Toolkit.Particles.ParticleEffect.Capacity.init -> void
 DotGame.Toolkit.Particles.ParticleEffect.Color.get -> DotGame.Toolkit.Particles.ParticleColor
 DotGame.Toolkit.Particles.ParticleEffect.Color.init -> void
-DotGame.Toolkit.Particles.ParticleEffect.ColorEase.get -> DotGame.Toolkit.Animation.Easing?
-DotGame.Toolkit.Particles.ParticleEffect.ColorEase.init -> void
+DotGame.Toolkit.Particles.ParticleEffect.ColorEasing.get -> DotGame.Toolkit.Animation.Easing?
+DotGame.Toolkit.Particles.ParticleEffect.ColorEasing.init -> void
 DotGame.Toolkit.Particles.ParticleEffect.DelaySeconds.get -> float
 DotGame.Toolkit.Particles.ParticleEffect.DelaySeconds.init -> void
 DotGame.Toolkit.Particles.ParticleEffect.DirectionDegrees.get -> DotGame.Toolkit.Particles.FloatRange
@@ -447,8 +439,8 @@ DotGame.Toolkit.Particles.ParticleEffect.DurationSeconds.init -> void
 DotGame.Toolkit.Particles.ParticleEffect.EndColor.get -> DotGame.Toolkit.Particles.ParticleColor?
 DotGame.Toolkit.Particles.ParticleEffect.EndColor.init -> void
 DotGame.Toolkit.Particles.ParticleEffect.Equals(DotGame.Toolkit.Particles.ParticleEffect? other) -> bool
-DotGame.Toolkit.Particles.ParticleEffect.Flip.get -> DotGame.Toolkit.Particles.ParticleFlip?
-DotGame.Toolkit.Particles.ParticleEffect.Flip.init -> void
+DotGame.Toolkit.Particles.ParticleEffect.Flutter.get -> DotGame.Toolkit.Particles.ParticleFlutter?
+DotGame.Toolkit.Particles.ParticleEffect.Flutter.init -> void
 DotGame.Toolkit.Particles.ParticleEffect.Gravity.get -> System.Numerics.Vector2
 DotGame.Toolkit.Particles.ParticleEffect.Gravity.init -> void
 DotGame.Toolkit.Particles.ParticleEffect.LifetimeSeconds.get -> DotGame.Toolkit.Particles.FloatRange
@@ -499,15 +491,15 @@ DotGame.Toolkit.Particles.ParticleEmitter.Scale.set -> void
 DotGame.Toolkit.Particles.ParticleEmitter.Stop() -> void
 DotGame.Toolkit.Particles.ParticleEmitter.Teleport(System.Numerics.Vector2 position) -> void
 DotGame.Toolkit.Particles.ParticleEmitter.TimeSeconds.get -> float
-DotGame.Toolkit.Particles.ParticleFlip
-DotGame.Toolkit.Particles.ParticleFlip.Deconstruct(out DotGame.Toolkit.Particles.FloatRange Frequency, out float MinWidth) -> void
-DotGame.Toolkit.Particles.ParticleFlip.Equals(DotGame.Toolkit.Particles.ParticleFlip other) -> bool
-DotGame.Toolkit.Particles.ParticleFlip.Frequency.get -> DotGame.Toolkit.Particles.FloatRange
-DotGame.Toolkit.Particles.ParticleFlip.Frequency.init -> void
-DotGame.Toolkit.Particles.ParticleFlip.MinWidth.get -> float
-DotGame.Toolkit.Particles.ParticleFlip.MinWidth.init -> void
-DotGame.Toolkit.Particles.ParticleFlip.ParticleFlip() -> void
-DotGame.Toolkit.Particles.ParticleFlip.ParticleFlip(DotGame.Toolkit.Particles.FloatRange Frequency, float MinWidth = 0.15) -> void
+DotGame.Toolkit.Particles.ParticleFlutter
+DotGame.Toolkit.Particles.ParticleFlutter.Deconstruct(out DotGame.Toolkit.Particles.FloatRange Frequency, out float MinWidth) -> void
+DotGame.Toolkit.Particles.ParticleFlutter.Equals(DotGame.Toolkit.Particles.ParticleFlutter other) -> bool
+DotGame.Toolkit.Particles.ParticleFlutter.Frequency.get -> DotGame.Toolkit.Particles.FloatRange
+DotGame.Toolkit.Particles.ParticleFlutter.Frequency.init -> void
+DotGame.Toolkit.Particles.ParticleFlutter.MinWidth.get -> float
+DotGame.Toolkit.Particles.ParticleFlutter.MinWidth.init -> void
+DotGame.Toolkit.Particles.ParticleFlutter.ParticleFlutter() -> void
+DotGame.Toolkit.Particles.ParticleFlutter.ParticleFlutter(DotGame.Toolkit.Particles.FloatRange Frequency, float MinWidth = 0.15) -> void
 DotGame.Toolkit.Particles.ParticleOverflow
 DotGame.Toolkit.Particles.ParticleOverflow.DropNew = 0 -> DotGame.Toolkit.Particles.ParticleOverflow
 DotGame.Toolkit.Particles.ParticleOverflow.ReplaceOldest = 1 -> DotGame.Toolkit.Particles.ParticleOverflow
@@ -563,8 +555,7 @@ DotGame.Toolkit.Particles.ParticleSystem.Burst(System.Numerics.Vector2 position,
 DotGame.Toolkit.Particles.ParticleSystem.Clear() -> void
 DotGame.Toolkit.Particles.ParticleSystem.Count.get -> int
 DotGame.Toolkit.Particles.ParticleSystem.CreateEmitter(System.Numerics.Vector2 position) -> DotGame.Toolkit.Particles.ParticleEmitter
-DotGame.Toolkit.Particles.ParticleSystem.Draw(DotGame.Framework.Graphics.SpriteBatch! spriteBatch) -> void
-DotGame.Toolkit.Particles.ParticleSystem.Draw(DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Framework.Color color) -> void
+DotGame.Toolkit.Particles.ParticleSystem.Draw(DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Framework.Color? tint = null) -> void
 DotGame.Toolkit.Particles.ParticleSystem.Effects.get -> System.Collections.Generic.IReadOnlyList<DotGame.Toolkit.Particles.ParticleEffect!>!
 DotGame.Toolkit.Particles.ParticleSystem.Emit(in DotGame.Toolkit.Particles.ParticleSpawn spawn) -> void
 DotGame.Toolkit.Particles.ParticleSystem.IsActive.get -> bool
@@ -649,7 +640,7 @@ override DotGame.Toolkit.Particles.ParticleEffect.GetHashCode() -> int
 override DotGame.Toolkit.Particles.ParticleEffect.ToString() -> string!
 override DotGame.Toolkit.Particles.ParticleEmitter.Equals(object? obj) -> bool
 override DotGame.Toolkit.Particles.ParticleEmitter.GetHashCode() -> int
-override DotGame.Toolkit.Particles.ParticleFlip.GetHashCode() -> int
+override DotGame.Toolkit.Particles.ParticleFlutter.GetHashCode() -> int
 override DotGame.Toolkit.Particles.ParticleOverrides.GetHashCode() -> int
 override DotGame.Toolkit.Particles.ParticleRenderer.Equals(object? obj) -> bool
 override DotGame.Toolkit.Particles.ParticleRenderer.GetHashCode() -> int
@@ -690,14 +681,14 @@ static DotGame.Toolkit.Animation.Easing.CubicBezier(float x1, float y1, float x2
 static DotGame.Toolkit.Animation.Easing.CubicIn.get -> DotGame.Toolkit.Animation.Easing!
 static DotGame.Toolkit.Animation.Easing.CubicInOut.get -> DotGame.Toolkit.Animation.Easing!
 static DotGame.Toolkit.Animation.Easing.CubicOut.get -> DotGame.Toolkit.Animation.Easing!
-static DotGame.Toolkit.Animation.Easing.Custom(System.Func<float, float>! easeIn, DotGame.Toolkit.Animation.EasingMode mode) -> DotGame.Toolkit.Animation.Easing!
+static DotGame.Toolkit.Animation.Easing.Custom(DotGame.Toolkit.Animation.EasingMode mode, System.Func<float, float>! easeIn) -> DotGame.Toolkit.Animation.Easing!
 static DotGame.Toolkit.Animation.Easing.Elastic(DotGame.Toolkit.Animation.EasingMode mode, float amplitude = 1, float? period = null) -> DotGame.Toolkit.Animation.Easing!
 static DotGame.Toolkit.Animation.Easing.ElasticIn.get -> DotGame.Toolkit.Animation.Easing!
 static DotGame.Toolkit.Animation.Easing.ElasticInOut.get -> DotGame.Toolkit.Animation.Easing!
 static DotGame.Toolkit.Animation.Easing.ElasticOut.get -> DotGame.Toolkit.Animation.Easing!
 static DotGame.Toolkit.Animation.Easing.ExpoIn.get -> DotGame.Toolkit.Animation.Easing!
 static DotGame.Toolkit.Animation.Easing.ExpoInOut.get -> DotGame.Toolkit.Animation.Easing!
-static DotGame.Toolkit.Animation.Easing.Exponential(DotGame.Toolkit.Animation.EasingMode mode, float exponent = 2) -> DotGame.Toolkit.Animation.Easing!
+static DotGame.Toolkit.Animation.Easing.Exponential(DotGame.Toolkit.Animation.EasingMode mode, float exponent) -> DotGame.Toolkit.Animation.Easing!
 static DotGame.Toolkit.Animation.Easing.ExpoOut.get -> DotGame.Toolkit.Animation.Easing!
 static DotGame.Toolkit.Animation.Easing.Linear.get -> DotGame.Toolkit.Animation.Easing!
 static DotGame.Toolkit.Animation.Easing.QuadIn.get -> DotGame.Toolkit.Animation.Easing!
@@ -734,8 +725,8 @@ static DotGame.Toolkit.Fonts.CharacterCursor.operator ==(DotGame.Toolkit.Fonts.C
 static DotGame.Toolkit.Fonts.CharacterCursor.Start.get -> DotGame.Toolkit.Fonts.CharacterCursor
 static DotGame.Toolkit.Fonts.SpriteBatchTextExtensions.DrawString(this DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Toolkit.Fonts.SpriteFont! font, System.ReadOnlySpan<char> text, System.Numerics.Vector2 position, DotGame.Framework.Color color, float opacity = 1, DotGame.Framework.Angle rotation = default(DotGame.Framework.Angle), System.Numerics.Vector2 origin = default(System.Numerics.Vector2), System.Numerics.Vector2? scale = null, float tracking = 0, DotGame.Toolkit.Fonts.TextEffects? effects = null, DotGame.Toolkit.Fonts.TextLayers layers = DotGame.Toolkit.Fonts.TextLayers.All) -> void
 static DotGame.Toolkit.Fonts.SpriteBatchTextExtensions.DrawString(this DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Toolkit.Fonts.SpriteFont! font, System.Text.StringBuilder! text, System.Numerics.Vector2 position, DotGame.Framework.Color color, float opacity = 1, DotGame.Framework.Angle rotation = default(DotGame.Framework.Angle), System.Numerics.Vector2 origin = default(System.Numerics.Vector2), System.Numerics.Vector2? scale = null, float tracking = 0, DotGame.Toolkit.Fonts.TextEffects? effects = null, DotGame.Toolkit.Fonts.TextLayers layers = DotGame.Toolkit.Fonts.TextLayers.All) -> void
-static DotGame.Toolkit.Fonts.SpriteBatchTextExtensions.DrawString<TCharacterAttributes>(this DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Toolkit.Fonts.SpriteFont! font, System.ReadOnlySpan<char> text, TCharacterAttributes characterAttributes, in DotGame.Toolkit.Fonts.CharacterCursor cursorOffset, System.Numerics.Vector2 position, DotGame.Framework.Color color, float opacity = 1, DotGame.Framework.Angle rotation = default(DotGame.Framework.Angle), System.Numerics.Vector2 origin = default(System.Numerics.Vector2), System.Numerics.Vector2? scale = null, float tracking = 0, DotGame.Toolkit.Fonts.TextEffects? effects = null, DotGame.Toolkit.Fonts.TextLayers layers = DotGame.Toolkit.Fonts.TextLayers.All) -> void
-static DotGame.Toolkit.Fonts.SpriteBatchTextExtensions.DrawString<TCharacterAttributes>(this DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Toolkit.Fonts.SpriteFont! font, System.Text.StringBuilder! text, TCharacterAttributes characterAttributes, in DotGame.Toolkit.Fonts.CharacterCursor cursorOffset, System.Numerics.Vector2 position, DotGame.Framework.Color color, float opacity = 1, DotGame.Framework.Angle rotation = default(DotGame.Framework.Angle), System.Numerics.Vector2 origin = default(System.Numerics.Vector2), System.Numerics.Vector2? scale = null, float tracking = 0, DotGame.Toolkit.Fonts.TextEffects? effects = null, DotGame.Toolkit.Fonts.TextLayers layers = DotGame.Toolkit.Fonts.TextLayers.All) -> void
+static DotGame.Toolkit.Fonts.SpriteBatchTextExtensions.DrawString<TCharacterAttributes>(this DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Toolkit.Fonts.SpriteFont! font, System.ReadOnlySpan<char> text, System.Numerics.Vector2 position, DotGame.Framework.Color color, TCharacterAttributes characterAttributes, float opacity = 1, DotGame.Framework.Angle rotation = default(DotGame.Framework.Angle), System.Numerics.Vector2 origin = default(System.Numerics.Vector2), System.Numerics.Vector2? scale = null, float tracking = 0, DotGame.Toolkit.Fonts.TextEffects? effects = null, DotGame.Toolkit.Fonts.TextLayers layers = DotGame.Toolkit.Fonts.TextLayers.All, in DotGame.Toolkit.Fonts.CharacterCursor cursorOffset = default(DotGame.Toolkit.Fonts.CharacterCursor)) -> void
+static DotGame.Toolkit.Fonts.SpriteBatchTextExtensions.DrawString<TCharacterAttributes>(this DotGame.Framework.Graphics.SpriteBatch! spriteBatch, DotGame.Toolkit.Fonts.SpriteFont! font, System.Text.StringBuilder! text, System.Numerics.Vector2 position, DotGame.Framework.Color color, TCharacterAttributes characterAttributes, float opacity = 1, DotGame.Framework.Angle rotation = default(DotGame.Framework.Angle), System.Numerics.Vector2 origin = default(System.Numerics.Vector2), System.Numerics.Vector2? scale = null, float tracking = 0, DotGame.Toolkit.Fonts.TextEffects? effects = null, DotGame.Toolkit.Fonts.TextLayers layers = DotGame.Toolkit.Fonts.TextLayers.All, in DotGame.Toolkit.Fonts.CharacterCursor cursorOffset = default(DotGame.Toolkit.Fonts.CharacterCursor)) -> void
 static DotGame.Toolkit.Fonts.TextEffects.None.get -> DotGame.Toolkit.Fonts.TextEffects!
 static DotGame.Toolkit.Fonts.TextEffects.operator !=(DotGame.Toolkit.Fonts.TextEffects? left, DotGame.Toolkit.Fonts.TextEffects? right) -> bool
 static DotGame.Toolkit.Fonts.TextEffects.operator ==(DotGame.Toolkit.Fonts.TextEffects? left, DotGame.Toolkit.Fonts.TextEffects? right) -> bool
@@ -796,7 +787,7 @@ static DotGame.Toolkit.Particles.ParticleColor.operator !=(DotGame.Toolkit.Parti
 static DotGame.Toolkit.Particles.ParticleColor.operator ==(DotGame.Toolkit.Particles.ParticleColor left, DotGame.Toolkit.Particles.ParticleColor right) -> bool
 static DotGame.Toolkit.Particles.ParticleColor.Palette(params DotGame.Framework.Color[]! colors) -> DotGame.Toolkit.Particles.ParticleColor
 static DotGame.Toolkit.Particles.ParticleColor.White.get -> DotGame.Toolkit.Particles.ParticleColor
-static DotGame.Toolkit.Particles.ParticleCurve.Between(float from, float to, DotGame.Toolkit.Animation.Easing? ease = null) -> DotGame.Toolkit.Particles.ParticleCurve!
+static DotGame.Toolkit.Particles.ParticleCurve.Between(float from, float to, DotGame.Toolkit.Animation.Easing? easing = null) -> DotGame.Toolkit.Particles.ParticleCurve!
 static DotGame.Toolkit.Particles.ParticleCurve.Constant(float value) -> DotGame.Toolkit.Particles.ParticleCurve!
 static DotGame.Toolkit.Particles.ParticleCurve.FromKeys(params DotGame.Toolkit.Particles.ParticleCurveKey[]! keys) -> DotGame.Toolkit.Particles.ParticleCurve!
 static DotGame.Toolkit.Particles.ParticleCurve.One.get -> DotGame.Toolkit.Particles.ParticleCurve!
@@ -806,8 +797,8 @@ static DotGame.Toolkit.Particles.ParticleEffect.operator !=(DotGame.Toolkit.Part
 static DotGame.Toolkit.Particles.ParticleEffect.operator ==(DotGame.Toolkit.Particles.ParticleEffect? left, DotGame.Toolkit.Particles.ParticleEffect? right) -> bool
 static DotGame.Toolkit.Particles.ParticleEmitter.operator !=(DotGame.Toolkit.Particles.ParticleEmitter left, DotGame.Toolkit.Particles.ParticleEmitter right) -> bool
 static DotGame.Toolkit.Particles.ParticleEmitter.operator ==(DotGame.Toolkit.Particles.ParticleEmitter left, DotGame.Toolkit.Particles.ParticleEmitter right) -> bool
-static DotGame.Toolkit.Particles.ParticleFlip.operator !=(DotGame.Toolkit.Particles.ParticleFlip left, DotGame.Toolkit.Particles.ParticleFlip right) -> bool
-static DotGame.Toolkit.Particles.ParticleFlip.operator ==(DotGame.Toolkit.Particles.ParticleFlip left, DotGame.Toolkit.Particles.ParticleFlip right) -> bool
+static DotGame.Toolkit.Particles.ParticleFlutter.operator !=(DotGame.Toolkit.Particles.ParticleFlutter left, DotGame.Toolkit.Particles.ParticleFlutter right) -> bool
+static DotGame.Toolkit.Particles.ParticleFlutter.operator ==(DotGame.Toolkit.Particles.ParticleFlutter left, DotGame.Toolkit.Particles.ParticleFlutter right) -> bool
 static DotGame.Toolkit.Particles.ParticleOverrides.operator !=(DotGame.Toolkit.Particles.ParticleOverrides left, DotGame.Toolkit.Particles.ParticleOverrides right) -> bool
 static DotGame.Toolkit.Particles.ParticleOverrides.operator ==(DotGame.Toolkit.Particles.ParticleOverrides left, DotGame.Toolkit.Particles.ParticleOverrides right) -> bool
 static DotGame.Toolkit.Particles.ParticleRenderer.Animation(DotGame.Toolkit.Animation.SpriteAnimation! animation, DotGame.Toolkit.Particles.ParticleAnimationTiming timing = DotGame.Toolkit.Particles.ParticleAnimationTiming.OverLife) -> DotGame.Toolkit.Particles.AnimatedSpriteParticleRenderer!
@@ -861,8 +852,8 @@ virtual DotGame.Toolkit.Particles.ParticleRenderer.PrintMembers(System.Text.Stri
 ~override DotGame.Toolkit.Particles.ParticleColor.ToString() -> string
 ~override DotGame.Toolkit.Particles.ParticleCurveKey.Equals(object obj) -> bool
 ~override DotGame.Toolkit.Particles.ParticleCurveKey.ToString() -> string
-~override DotGame.Toolkit.Particles.ParticleFlip.Equals(object obj) -> bool
-~override DotGame.Toolkit.Particles.ParticleFlip.ToString() -> string
+~override DotGame.Toolkit.Particles.ParticleFlutter.Equals(object obj) -> bool
+~override DotGame.Toolkit.Particles.ParticleFlutter.ToString() -> string
 ~override DotGame.Toolkit.Particles.ParticleOverrides.Equals(object obj) -> bool
 ~override DotGame.Toolkit.Particles.ParticleOverrides.ToString() -> string
 ~override DotGame.Toolkit.Particles.ParticleSpawn.Equals(object obj) -> bool

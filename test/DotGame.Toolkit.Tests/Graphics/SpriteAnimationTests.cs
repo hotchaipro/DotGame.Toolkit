@@ -116,7 +116,7 @@ public sealed class SpriteAnimationTests
     [Fact]
     public void Size_IsDrawnAtTheFramesDensity()
     {
-        var frame = new DotGame.Toolkit.Graphics.TextureRegion(Region(48, 64), new RectangleInt(0, 0, 48, 64), density: 2);
+        var frame = new DotGame.Toolkit.Graphics.TextureRegion(Region(48, 64), new RectangleInt(0, 0, 48, 64)) { Density = 2 };
         var animation = new SpriteAnimation([frame, frame], 10);
 
         Assert.Equal(new Vector2Int(48, 64), animation.PixelSize);
@@ -126,7 +126,7 @@ public sealed class SpriteAnimationTests
     [Fact]
     public void Frames_OfDifferentDensities_AreRejected()
     {
-        var dense = new DotGame.Toolkit.Graphics.TextureRegion(Region(32, 32), new RectangleInt(0, 0, 32, 32), density: 2);
+        var dense = new DotGame.Toolkit.Graphics.TextureRegion(Region(32, 32), new RectangleInt(0, 0, 32, 32)) { Density = 2 };
 
         var exception = Assert.Throws<ArgumentException>(() => new SpriteAnimation([Region(32, 32), dense], 10));
         Assert.Contains("same logical size and density", exception.Message, StringComparison.Ordinal);

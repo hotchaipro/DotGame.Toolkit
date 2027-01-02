@@ -267,7 +267,7 @@ public sealed class SpriteBatchExtensionsTests
     [Fact]
     public void Draw_AtADensity_DrawsAtItsSize()
     {
-        var region = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 40, 60), density: 2);
+        var region = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 40, 60)) { Density = 2 };
         var batch = new RecordingBatch();
 
         batch.Batch.Draw(region, new Vector2(10, 20), Color.White);
@@ -284,7 +284,7 @@ public sealed class SpriteBatchExtensionsTests
     [Fact]
     public void Draw_AtADensity_MultipliesTheCallersScale()
     {
-        var region = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 40, 60), density: 2);
+        var region = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 40, 60)) { Density = 2 };
 
         Assert.Equal(new Vector2(1.5f, 0.25f), DrawOne(region, scale: new Vector2(3, 0.5f)).Scale);
     }
@@ -293,7 +293,7 @@ public sealed class SpriteBatchExtensionsTests
     public void Draw_WithoutAnOrigin_PivotsOnThePivot()
     {
         // The middle of its foot, at the position
-        var region = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 40, 60), pivot: new Vector2(0.5f, 1f));
+        var region = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 40, 60)) { Pivot = new Vector2(0.5f, 1f) };
         var batch = new RecordingBatch();
 
         batch.Batch.Draw(region, new Vector2(100, 200), Color.White);
@@ -307,7 +307,7 @@ public sealed class SpriteBatchExtensionsTests
     [Fact]
     public void Draw_WithAnOrigin_IgnoresThePivot()
     {
-        var region = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 40, 60), pivot: new Vector2(0.5f, 1f));
+        var region = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 40, 60)) { Pivot = new Vector2(0.5f, 1f) };
 
         Assert.Equal(Vector2.Zero, DrawOne(region, origin: Vector2.Zero).Origin);
     }
@@ -315,7 +315,7 @@ public sealed class SpriteBatchExtensionsTests
     [Fact]
     public void Draw_PivotAndDensity_PivotOnTheDrawnSize()
     {
-        var region = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 40, 60), density: 2, pivot: new Vector2(0.5f, 1f));
+        var region = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 40, 60)) { Density = 2, Pivot = new Vector2(0.5f, 1f) };
         var batch = new RecordingBatch();
 
         batch.Batch.Draw(region, new Vector2(100, 200), Color.White);
@@ -335,8 +335,10 @@ public sealed class SpriteBatchExtensionsTests
         var region = new TextureRegion(
             Page.AsSource(),
             new RectangleInt(100, 100, 50, 50),
-            new RectangleInt(110, 120, 30, 20),
-            pivot: new Vector2(0.5f, 0.5f));
+            new RectangleInt(110, 120, 30, 20))
+        {
+            Pivot = new Vector2(0.5f, 0.5f),
+        };
         var batch = new RecordingBatch();
 
         batch.Batch.Draw(region, new Vector2(1000, 2000), Color.White);
@@ -349,7 +351,7 @@ public sealed class SpriteBatchExtensionsTests
     [Fact]
     public void Draw_ASourceRectangle_PivotsOnIt()
     {
-        var region = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 40, 60), pivot: new Vector2(0.5f, 1f));
+        var region = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 40, 60)) { Pivot = new Vector2(0.5f, 1f) };
         var batch = new RecordingBatch();
 
         batch.Batch.Draw(region, new Vector2(100, 200), Color.White, sourceRectangle: new Rectangle(0, 0, 20, 10));

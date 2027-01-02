@@ -34,6 +34,8 @@ public IReadOnlyCollection<string> SegmentNames { get; }
 
 Gets the names of every segment in the bank, in no particular order.
 
+**Throws `ObjectDisposedException`:** The bank has been unloaded.
+
 ## Methods
 
 ### GetSegment
@@ -52,6 +54,10 @@ Gets a named segment from the sound bank.
 
 **Returns:** The [`SoundSegment`](SoundSegment.md) for the named cue.
 
+**Throws `KeyNotFoundException`:** No segment with the specified name exists.
+
+**Throws `ObjectDisposedException`:** The bank has been unloaded.
+
 ### TryGetSegment
 
 ```csharp
@@ -61,3 +67,5 @@ public bool TryGetSegment(string name, out SoundSegment segment)
 Types: [`SoundSegment`](SoundSegment.md)
 
 Gets a named segment from the sound bank, if it has one.
+
+**Throws `ObjectDisposedException`:** The bank has been unloaded.

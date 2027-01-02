@@ -14,7 +14,7 @@ namespace DotGame.Toolkit.Particles;
 /// <summary>
 /// Runs particle effects: emits, moves, and draws their particles. The caller drives it, as
 /// with a sprite animation player: call <see cref="Update"/> each frame, and
-/// <see cref="Draw(SpriteBatch)"/> inside a sprite batch's <c>Begin</c> and <c>End</c>.
+/// <see cref="Draw"/> inside a sprite batch's <c>Begin</c> and <c>End</c>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -137,11 +137,14 @@ public sealed class ParticleSystem
     /// Emits <paramref name="count"/> particles of each effect at once, around
     /// <paramref name="position"/> (in the system's space).
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The count is negative.</exception>
     public void Burst(
         Vector2 position,
         int count,
         in ParticleOverrides overrides = default)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
+
         foreach (var layer in this._layers)
         {
             for (int i = 0; i < count; i++)
@@ -155,6 +158,7 @@ public sealed class ParticleSystem
     /// Emits <paramref name="count"/> particles of each effect at once, anywhere in
     /// <paramref name="area"/> (unless <paramref name="overrides"/> has a shape).
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The count is negative.</exception>
     public void Burst(
         Rectangle area,
         int count,
@@ -319,16 +323,19 @@ public sealed class ParticleSystem
     /// Advances the particles and emitters by <paramref name="elapsed"/>, such as the frame's
     /// <c>Time.Delta</c>.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The time is negative.</exception>
     public void Update(
         TimeSpan elapsed)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan(elapsed, TimeSpan.Zero);
+
         if (!this.IsActive)
         {
             return;
         }
 
         float elapsedSeconds = (float)elapsed.TotalSeconds;
-        if (elapsedSeconds <= 0)
+        if (elapsedSeconds == 0)
         {
             return;
         }
@@ -365,24 +372,19 @@ public sealed class ParticleSystem
 
     /// <summary>
     /// Draws the particles into <paramref name="spriteBatch"/>, which the caller has begun:
-    /// each effect in order, its particles oldest first.
+    /// each effect in order, its particles oldest first. Their colors come from the effects.
     /// </summary>
-    public void Draw(
-        SpriteBatch spriteBatch)
-    {
-        this.Draw(spriteBatch, Color.White);
-    }
-
-    /// <summary>
-    /// Draws the particles tinted by <paramref name="color"/>: <see cref="Color.White"/> leaves
-    /// them unchanged, and <c>Color.White * 0.5f</c> fades the whole system to half opacity.
-    /// </summary>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    /// <param name="tint">
+    /// What every particle's color is multiplied by, or <c>null</c> to leave them unchanged, as
+    /// <see cref="Color.White"/> does: <c>Color.White * 0.5f</c> fades the whole system to half opacity.
+    /// </param>
     public void Draw(
         SpriteBatch spriteBatch,
-        Color color)
+        Color? tint = null)
     {
         ArgumentNullException.ThrowIfNull(spriteBatch);
-        this.DrawCore(spriteBatch, color);
+        this.DrawCore(spriteBatch, tint ?? Color.White);
     }
 
     /// <summary>
@@ -404,7 +406,7 @@ public sealed class ParticleSystem
     }
 
     /// <summary>
-    /// The draw states of an effect's particles, as <see cref="Draw(SpriteBatch, Color)"/>
+    /// The draw states of an effect's particles, as <see cref="Draw"/>
     /// hands them to its renderer, for tests.
     /// </summary>
     internal ReadOnlySpan<ParticleDrawState> GetDrawStates(
@@ -657,7 +659,13 @@ public sealed class ParticleSystem
             this._behavior = effect.Behavior;
 
             // Bursts in time order, so an emitter fires them by walking forward
-            this._bursts = (effect.Bursts.Length == 0) ? [] : (ParticleBurst[])effect.Bursts.Clone();
+            var bursts = effect.Bursts;
+            this._bursts = (bursts.Count == 0) ? [] : new ParticleBurst[bursts.Count];
+            for (int i = 0; i < this._bursts.Length; i++)
+            {
+                this._bursts[i] = bursts[i];
+            }
+
             if (this._bursts.Length > 1)
             {
                 Array.Sort(this._bursts, static (a, b) => a.TimeSeconds.CompareTo(b.TimeSeconds));
@@ -869,10 +877,10 @@ public sealed class ParticleSystem
 
             var effect = this._effect;
             bool isAdditive = effect.Blend == ParticleBlend.Additive;
-            float flipMinimum = effect.Flip?.MinWidth ?? 0;
+            float flutterMinimum = effect.Flutter?.MinWidth ?? 0;
             var scaleOverLife = effect.ScaleOverLife;
             var opacityOverLife = effect.OpacityOverLife;
-            var colorEase = effect.ColorEase;
+            var colorEasing = effect.ColorEasing;
 
             var particles = this._particles!;
             var drawStates = this._drawStates!;
@@ -897,9 +905,9 @@ public sealed class ParticleSystem
                 }
 
                 var scale = particle.Scale * scaleOverLife.Evaluate(life);
-                if (particle.FlipFrequency != 0)
+                if (particle.FlutterFrequency != 0)
                 {
-                    scale.X *= Math.Max(flipMinimum, MathF.Abs(MathF.Cos(particle.FlipPhase + (particle.FlipFrequency * particle.AgeSeconds))));
+                    scale.X *= Math.Max(flutterMinimum, MathF.Abs(MathF.Cos(particle.FlutterPhase + (particle.FlutterFrequency * particle.AgeSeconds))));
                 }
 
                 float rotation = (particle.Rotation + (particle.Spin * particle.AgeSeconds)).Radians;
@@ -911,7 +919,7 @@ public sealed class ParticleSystem
                 var color = particle.Color;
                 if (particle.EndColor != particle.Color)
                 {
-                    color = Color.Lerp(particle.Color, particle.EndColor, (colorEase is null) ? life : colorEase.Evaluate(life));
+                    color = Color.Lerp(particle.Color, particle.EndColor, (colorEasing is null) ? life : colorEasing.Evaluate(life));
                 }
 
                 color = color * alpha * tint;
@@ -1070,15 +1078,15 @@ public sealed class ParticleSystem
                 particle.SwayPhase = 0;
             }
 
-            if (effect.Flip is ParticleFlip flip)
+            if (effect.Flutter is ParticleFlutter flutter)
             {
-                particle.FlipFrequency = flip.Frequency.Sample(random) * MathF.Tau;
-                particle.FlipPhase = random.NextSingle() * MathF.Tau;
+                particle.FlutterFrequency = flutter.Frequency.Sample(random) * MathF.Tau;
+                particle.FlutterPhase = random.NextSingle() * MathF.Tau;
             }
             else
             {
-                particle.FlipFrequency = 0;
-                particle.FlipPhase = 0;
+                particle.FlutterFrequency = 0;
+                particle.FlutterPhase = 0;
             }
 
             particle.Custom = default;

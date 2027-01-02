@@ -99,7 +99,7 @@ public sealed class AllocationTests
         long allocated = Allocated(() =>
         {
             batch.Calls.Clear();
-            batch.Batch.DrawString(font, Text, new RedOddGlyphs(), new CharacterCursor(3, 3), Vector2.Zero, Color.White);
+            batch.Batch.DrawString(font, Text, Vector2.Zero, Color.White, new RedOddGlyphs(), cursorOffset: new CharacterCursor(3, 3));
         });
 
         Assert.Equal(0, allocated);
@@ -180,7 +180,7 @@ public sealed class AllocationTests
             width = font.MeasureString(Text).X
                 + font.MeasureString(Text.AsSpan(), tracking: 1).X
                 + font.MeasureString(builder).X
-                + font.MeasureString('H').X;
+                + font.MeasureCharacter('H').X;
         });
 
         Assert.Equal(0, allocated);
@@ -222,7 +222,7 @@ public sealed class AllocationTests
         long allocated = Allocated(() =>
         {
             batch.Calls.Clear();
-            patch.Draw(batch.Batch, new RectangleInt(0, 0, 300, 200));
+            patch.Draw(batch.Batch, new RectangleInt(0, 0, 300, 200), Color.White);
             patch.Draw(batch.Batch, new RectangleInt(0, 0, 10, 10), Color.Red);
         });
 
@@ -332,7 +332,7 @@ public sealed class AllocationTests
             Speed = 10,
             SpinDegrees = 90,
             Sway = new ParticleSway(1, 1),
-            Flip = new ParticleFlip(1),
+            Flutter = new ParticleFlutter(1),
             ScaleOverLife = ParticleCurve.Between(1, 0.5f),
             OpacityOverLife = ParticleCurve.Between(1, 0.5f),
             EndColor = ParticleColor.Constant(Color.Red),

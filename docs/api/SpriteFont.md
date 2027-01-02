@@ -78,16 +78,6 @@ public float LineHeight { get; }
 
 Gets the distance between the baselines of consecutive lines.
 
-### Pages
-
-```csharp
-public IReadOnlyList<Texture> Pages { get; }
-```
-
-Types: [`Texture`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Texture.md)
-
-Gets the font's atlas pages.
-
 ### Shader
 
 ```csharp
@@ -99,14 +89,6 @@ Types: [`Shader`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs
 Gets or sets the shader this font's text draws with, whichever the sprite batch is using, which it goes back to after the text. It starts as the toolkit's text shader, one shared by every font, which draws every glyph format and every [`TextEffects`](TextEffects.md).
 
 The text shader has no parameters: each font's and effect's settings travel with each glyph, so text in many fonts and effects draws together, split only where the atlas page changes. A custom shader can read the same settings, as `TEXCOORD1`; the toolkit's `spritefont.slang` describes them. It stays yours to release.
-
-### TextureSize
-
-```csharp
-public Vector2 TextureSize { get; }
-```
-
-Gets the size of each of the font's atlas pages, in texels.
 
 ### UnderlinePosition
 
@@ -126,18 +108,20 @@ Gets the thickness of the underline.
 
 ## Methods
 
-### MeasureString
+### MeasureCharacter
 
 ```csharp
-public Vector2 MeasureString(int codePoint, float tracking = 0)
+public Vector2 MeasureCharacter(int codePoint, float tracking = 0)
 ```
 
-Measures the advance width and line height of a single code point.
+Measures the advance width and line height of a single character.
 
 | Parameter | |
 |---|---|
 | `tracking` | The additional spacing applied after each character, in unscaled font units. Zero uses the spacing defined by the font; positive values loosen it and negative values tighten it. This is uniform spacing, unlike the pair-specific adjustment of kerning. |
-| `codePoint` | The character. |
+| `codePoint` | The character's Unicode code point, which a `char` converts to. |
+
+### MeasureString
 
 ```csharp
 public Vector2 MeasureString(ReadOnlySpan<char> text, float tracking = 0)

@@ -13,7 +13,7 @@ namespace DotGame.Toolkit.Fonts;
 /// Loads <see cref="SpriteFont"/> content (<c>.spritefont</c> files built by the toolkit
 /// SpriteFontContent pipeline) together with all of its atlas pages.
 /// </summary>
-public sealed class SpriteFontLoader : IContentLoader<SpriteFont>
+internal sealed class SpriteFontLoader : IContentLoader<SpriteFont>
 {
     // NOTE: The toolkit content pipeline adds it to every project with SpriteFontContent items
     private const string TextShaderKey = "_toolkit/Shaders/spritefont";

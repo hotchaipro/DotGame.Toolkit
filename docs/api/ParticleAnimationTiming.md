@@ -15,4 +15,4 @@ How an [`AnimatedSpriteParticleRenderer`](AnimatedSpriteParticleRenderer.md) tim
 | Value | Summary |
 |---|---|
 | <a name="overlife"></a>`OverLife` | One pass of the animation over each particle's life, for example smoke that puffs out and dissipates. |
-| <a name="loop"></a>`Loop` | The animation at its own [`SpriteAnimation.FramesPerSecond`](SpriteAnimation.md#framespersecond) from the particle's age, for example a spinning coin. The animation's playback (loop, once, ping-pong) applies as usual. |
+| <a name="framespersecond"></a>`FramesPerSecond` | The animation's own [`SpriteAnimation.FramesPerSecond`](SpriteAnimation.md#framespersecond), from the particle's age, for example a spinning coin. The animation's playback (loop, once, ping-pong) applies as usual. |

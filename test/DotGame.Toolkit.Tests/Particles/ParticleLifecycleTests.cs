@@ -157,10 +157,19 @@ public sealed class ParticleLifecycleTests
         var before = Drawn(system)[0].Position;
 
         system.Update(TimeSpan.Zero);
-        system.Update(TimeSpan.FromSeconds(-1));
 
         Assert.Equal(1, system.Count);
         Assert.Equal(before, Drawn(system)[0].Position);
+    }
+
+    [Fact]
+    public void Update_RejectsANegativeTime_IdleOrNot()
+    {
+        var system = NewSystem(Effect());
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => system.Update(TimeSpan.FromSeconds(-1)));
+        system.Burst(Vector2.Zero, 1);
+        Assert.Throws<ArgumentOutOfRangeException>(() => system.Update(TimeSpan.FromSeconds(-1)));
     }
 
     [Fact]
@@ -295,6 +304,37 @@ public sealed class ParticleLifecycleTests
     }
 
     [Fact]
+    public void Bursts_AreCopied_SoChangingTheirListChangesNoEffect()
+    {
+        var bursts = new[] { new ParticleBurst(0, 1), new ParticleBurst(0.5f, 2) };
+        var effect = Effect() with { Bursts = bursts };
+
+        bursts[0] = new ParticleBurst(0, 100);
+
+        Assert.Equal([new ParticleBurst(0, 1), new ParticleBurst(0.5f, 2)], effect.Bursts);
+        Assert.False(effect.Bursts is ParticleBurst[]);
+        Assert.Equal(new ParticleBurst(0.5f, 2), effect.Bursts[1]);
+        Assert.Empty(Effect().Bursts);
+        Assert.Throws<ArgumentNullException>(() => Effect() with { Bursts = null! });
+    }
+
+    [Fact]
+    public void Effects_WithTheSameBursts_AreEqual()
+    {
+        var effect = Effect() with { Bursts = [new ParticleBurst(0, 1), new ParticleBurst(0.5f, 2)] };
+        var same = effect with { Bursts = [new ParticleBurst(0, 1), new ParticleBurst(0.5f, 2)] };
+
+        Assert.Equal(effect, same);
+        Assert.Equal(effect.GetHashCode(), same.GetHashCode());
+        Assert.Equal(effect, effect with { });
+        Assert.NotEqual(effect, effect with { Bursts = [new ParticleBurst(0, 1), new ParticleBurst(0.5f, 3)] });
+        Assert.NotEqual(effect, effect with { Bursts = [new ParticleBurst(0, 1)] });
+        Assert.NotEqual(effect, effect with { Bursts = [] });
+        Assert.NotEqual(effect, effect with { Rate = 1 });
+        Assert.Equal(effect with { Bursts = [] }, Effect());
+    }
+
+    [Fact]
     public void Bursts_AgeFromTheirOwnTime()
     {
         var system = NewSystem(Effect() with { Bursts = [new ParticleBurst(0.25f, 1)] });
@@ -351,16 +391,23 @@ public sealed class ParticleLifecycleTests
         Assert.InRange(Drawn(system, 1).Length, 30, 31);
     }
 
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-3)]
-    public void Burst_OfNothing_EmitsNothing(
-        int count)
+    [Fact]
+    public void Burst_OfNothing_EmitsNothing()
     {
         var system = NewSystem(Effect());
 
-        system.Burst(Vector2.Zero, count);
+        system.Burst(Vector2.Zero, 0);
 
+        Assert.False(system.IsActive);
+    }
+
+    [Fact]
+    public void Burst_RejectsANegativeCount()
+    {
+        var system = NewSystem(Effect());
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => system.Burst(Vector2.Zero, -3));
+        Assert.Throws<ArgumentOutOfRangeException>(() => system.Burst(new Rectangle(0, 0, 10, 10), -3));
         Assert.False(system.IsActive);
     }
 
@@ -870,6 +917,22 @@ public sealed class ParticleLifecycleTests
         system.Draw(batch.Batch, Color.Transparent);
 
         Assert.Empty(batch.Calls);
+    }
+
+    [Fact]
+    public void Draw_WithNoTint_IsAsWhite_AndATintMultiplies()
+    {
+        var system = NewSystem(new ParticleEffect { Renderer = ParticleRenderer.Sprite(TestTextures.Create(8, 8).AsSource()), LifetimeSeconds = 100, Color = Color.Red });
+        system.Burst(Vector2.Zero, 1);
+        var batch = new RecordingBatch();
+
+        system.Draw(batch.Batch);
+        system.Draw(batch.Batch, Color.White);
+        system.Draw(batch.Batch, tint: Color.White * 0.5f);
+
+        Assert.Equal(Color.Red, batch.Calls[0].Color);
+        Assert.Equal(Color.Red, batch.Calls[1].Color);
+        Assert.Equal(Color.Red * 0.5f, batch.Calls[2].Color);
     }
 
     [Fact]

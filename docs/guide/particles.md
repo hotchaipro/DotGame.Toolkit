@@ -61,7 +61,7 @@ The design and its reasoning are in [particles.md](../architecture/particles.md)
 
 ## Easing functions
 
-An [`Easing`](../api/Easing.md), in `DotGame.Toolkit.Animation`, shapes how something moves over time. `Ease`
+An [`Easing`](../api/Easing.md), in `DotGame.Toolkit.Animation`, shapes how something moves over time. `Evaluate`
 takes how far through the movement you are, from 0 to 1, and returns how far along it should be:
 
 ```csharp

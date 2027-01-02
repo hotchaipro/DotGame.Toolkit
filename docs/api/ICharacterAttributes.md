@@ -16,7 +16,9 @@ An implementation behaves like a cursor: [`MoveTo`](#moveto) positions it on a c
 
 The cursor is absolute (see [`CharacterCursor`](CharacterCursor.md)), so text that is drawn in several pieces shares one instance: no attribute splitting is required, characters that are never drawn simply are never visited, and a drawing pass can be repeated in any order. Implementations that cache their position must therefore tolerate a cursor that moves backwards.
 
-Implementations are consumed through a generic constraint rather than as a boxed interface, so the per-character members are devirtualized and inlined. Additional attributes should be added as default interface implementations that describe the identity (no-op) value, which keeps existing implementations source compatible. NOTE: a `struct` implementation must implement every member explicitly, including the identity ones, because invoking a default interface implementation through a generic constraint boxes the value on every call.
+Implementations are consumed through a generic constraint rather than as a boxed interface, so the per-character members are devirtualized and inlined, and a `struct` isn't boxed. A `struct` must implement every member itself, including the ones that have a default here and it doesn't change, because calling a default implementation boxes the value on every call.
+
+This interface gains no members, as one added with a default implementation would box every `struct` written before it. An attribute added later is a separate, optional interface (`ICharacterScale`, say) that the drawing checks for.
 
 ## Properties
 

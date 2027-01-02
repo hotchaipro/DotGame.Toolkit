@@ -289,8 +289,8 @@ public sealed class EasingTests
     [Fact]
     public void Custom_FollowsItsCurve_InItsMode()
     {
-        var easeIn = Easing.Custom(t => t * t, EasingMode.In);
-        var easeOut = Easing.Custom(t => t * t, EasingMode.Out);
+        var easeIn = Easing.Custom(EasingMode.In, t => t * t);
+        var easeOut = Easing.Custom(EasingMode.Out, t => t * t);
 
         Assert.Equal(0.25f, easeIn.Evaluate(0.5f), Tolerance);
         Assert.Equal(0.75f, easeOut.Evaluate(0.5f), Tolerance);

@@ -8,6 +8,6 @@ namespace DotGame.Toolkit.Particles;
 /// </summary>
 /// <param name="Frequency">How many turns a second.</param>
 /// <param name="MinWidth">The narrowest it gets, as a fraction of its width.</param>
-public readonly record struct ParticleFlip(
+public readonly record struct ParticleFlutter(
     FloatRange Frequency,
     float MinWidth = 0.15f);

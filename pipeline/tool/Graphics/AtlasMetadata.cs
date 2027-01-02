@@ -13,14 +13,18 @@ namespace DotGame.Toolkit.ContentPipeline.BuildTool.Graphics;
 /// <remarks>
 /// <code>
 /// {
-///   "*":            { "density": 2 },
-///   "panel":        { "borders": 48, "outset": { "left": 6, "top": 0, "right": 6, "bottom": 12 } },
-///   "hero_*":       { "pivot": { "x": 0.5, "y": 1 } }
+///   "sprites": {
+///     "*":          { "density": 2 },
+///     "panel":      { "borders": 48, "outset": { "left": 6, "top": 0, "right": 6, "bottom": 12 } },
+///     "hero_*":     { "pivot": { "x": 0.5, "y": 1 } }
+///   }
 /// }
 /// </code>
-/// A key is a sprite's name or a pattern with <c>*</c> (any run of characters) and <c>?</c> (any
-/// one), matched without regard to case. Each property is taken from the most specific entry
-/// that has it: an exact name, then the pattern with the most characters that aren't wildcards,
+/// The sprites are inside <c>sprites</c>, so that settings for the whole atlas can go beside it
+/// later: until then, any other key there but <c>$schema</c>, for editors, is an error. A key in
+/// it is a sprite's name or a pattern with <c>*</c> (any run of characters) and <c>?</c> (any one),
+/// matched without regard to case. Each property is taken from the most specific entry that has it:
+/// an exact name, then the pattern with the most characters that aren't wildcards,
 /// then the longer pattern, then the later one in the file. An exact name that names no sprite
 /// is an error, so a renamed picture doesn't lose its metadata unnoticed.
 /// </remarks>
@@ -55,16 +59,35 @@ internal sealed class AtlasMetadata
         {
             if (!reader.Read() || (reader.TokenType != JsonTokenType.StartObject))
             {
-                throw new ContentBuildException($"Atlas metadata '{path}' must be an object of sprite names or patterns.");
+                throw new ContentBuildException($"Atlas metadata '{path}' must be an object, with the sprites in \"sprites\".");
             }
 
             var entries = new List<Entry>();
-            int order = 0;
+            bool hasSprites = false;
             while (reader.Read() && (reader.TokenType != JsonTokenType.EndObject))
             {
                 string key = reader.GetString()!;
                 reader.Read();
-                entries.Add(ReadEntry(ref reader, path, key, order++));
+                switch (key)
+                {
+                    // (For editors, which complete and check the file by it)
+                    case "$schema":
+                        reader.Skip();
+                        break;
+
+                    case "sprites":
+                        if (hasSprites)
+                        {
+                            throw new ContentBuildException($"Atlas metadata '{path}' has \"sprites\" more than once.");
+                        }
+
+                        hasSprites = true;
+                        ReadSprites(ref reader, path, entries);
+                        break;
+
+                    default:
+                        throw new ContentBuildException($"Atlas metadata '{path}' has '{key}' at its top level, which takes only \"sprites\" and \"$schema\". If it's a sprite's name or a pattern, move it, with the others, into \"sprites\": {{ \"sprites\": {{ \"{key}\": {{ ... }} }} }}.");
+                }
             }
 
             // (nothing may follow the object: the reader throws on anything but the end)
@@ -121,6 +144,25 @@ internal sealed class AtlasMetadata
         if (unmatched.Count > 0)
         {
             throw new ContentBuildException($"Atlas metadata '{this.Path}' names sprites the atlas doesn't have: {string.Join(", ", unmatched)}");
+        }
+    }
+
+    // Reads the sprites' entries, the reader on the first token of their object, leaving it on the last
+    private static void ReadSprites(
+        ref Utf8JsonReader reader,
+        string path,
+        List<Entry> entries)
+    {
+        if (reader.TokenType != JsonTokenType.StartObject)
+        {
+            throw new ContentBuildException($"Atlas metadata '{path}': \"sprites\" must be an object of sprite names or patterns.");
+        }
+
+        while (reader.Read() && (reader.TokenType != JsonTokenType.EndObject))
+        {
+            string key = reader.GetString()!;
+            reader.Read();
+            entries.Add(ReadEntry(ref reader, path, key, entries.Count));
         }
     }
 

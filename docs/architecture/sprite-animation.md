@@ -165,8 +165,9 @@ time (-1 and null with no animation).
 - `Pause()` holds the current frame and keeps the play and its actions. `Resume()` continues, or plays a
   finished animation again as a new play, without the finished play's actions.
 - `Stop()` returns to the first frame and interrupts the play.
-- `Update(elapsed)` advances by the game time passed in, running the frame actions of the frames it
-  enters and the finish action of a play that finishes. Call it once per frame.
+- `Update(elapsed)` advances by the game time passed in (negative time throws), running the
+  frame actions of the frames it enters and the finish action of a play that finishes. Call it once per
+  frame.
 - `Speed` is zero or positive and finite. At 0 the frame holds but `IsPlaying` stays true; `Pause` is the
   way to stop. Reversed playback is an animation built from the frames in reverse order, which keeps
   `Speed` non-negative.

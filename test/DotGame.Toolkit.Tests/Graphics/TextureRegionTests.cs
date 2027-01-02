@@ -126,9 +126,9 @@ public sealed class TextureRegionTests
         var borders = new ThicknessInt(1, 2, 3, 4);
         var outset = new ThicknessInt(5, 6, 7, 8);
 
-        Assert.Equal(borders, new TextureRegion(PageSource, rectangle, rectangle, borders).Borders);
+        Assert.Equal(borders, new TextureRegion(PageSource, rectangle) { Borders = borders }.Borders);
 
-        var region = new TextureRegion(PageSource, rectangle, rectangle, borders, outset);
+        var region = new TextureRegion(PageSource, rectangle) { Borders = borders, Outset = outset };
         Assert.Equal(borders, region.Borders);
         Assert.Equal(outset, region.Outset);
     }
@@ -142,7 +142,7 @@ public sealed class TextureRegionTests
         Assert.Equal(1f, plain.Density);
         Assert.Equal(Vector2.Zero, plain.Pivot);
 
-        var region = new TextureRegion(PageSource, rectangle, density: 2f, pivot: new Vector2(0.5f, 1f));
+        var region = new TextureRegion(PageSource, rectangle) { Density = 2f, Pivot = new Vector2(0.5f, 1f) };
         Assert.Equal(2f, region.Density);
         Assert.Equal(new Vector2(0.5f, 1f), region.Pivot);
     }
@@ -150,13 +150,13 @@ public sealed class TextureRegionTests
     [Fact]
     public void ARegionOfARegion_KeepsItsDensity_UnlessGivenOne()
     {
-        var parent = new TextureRegion(PageSource, new RectangleInt(0, 0, 100, 100), density: 2f, pivot: new Vector2(0.5f, 0.5f));
+        var parent = new TextureRegion(PageSource, new RectangleInt(0, 0, 100, 100)) { Density = 2f, Pivot = new Vector2(0.5f, 0.5f) };
 
         var child = new TextureRegion(parent, new RectangleInt(10, 10, 20, 20));
         Assert.Equal(2f, child.Density);
         Assert.Equal(Vector2.Zero, child.Pivot);
 
-        Assert.Equal(3f, new TextureRegion(parent, new RectangleInt(10, 10, 20, 20), density: 3f).Density);
+        Assert.Equal(3f, new TextureRegion(parent, new RectangleInt(10, 10, 20, 20)) { Density = 3f }.Density);
     }
 
     [Theory]
@@ -167,7 +167,7 @@ public sealed class TextureRegionTests
     public void Density_MustBeAPositiveNumber(
         float density)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new TextureRegion(PageSource, new RectangleInt(0, 0, 10, 10), density: density));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new TextureRegion(PageSource, new RectangleInt(0, 0, 10, 10)) { Density = density });
     }
 
     // Regions of regions
@@ -326,7 +326,13 @@ public sealed class TextureRegionTests
     public void WithOutset_DropsBordersOutsetAndPivot_KeepsDensity()
     {
         var rectangle = new RectangleInt(0, 0, 100, 100);
-        var region = new TextureRegion(PageSource, rectangle, rectangle, new ThicknessInt(1), new ThicknessInt(1), 2f, new Vector2(0.5f));
+        var region = new TextureRegion(PageSource, rectangle)
+        {
+            Borders = new ThicknessInt(1),
+            Outset = new ThicknessInt(1),
+            Density = 2f,
+            Pivot = new Vector2(0.5f),
+        };
 
         var outset = region.WithOutset(new ThicknessInt(1));
 

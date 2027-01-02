@@ -14,9 +14,9 @@ public enum ParticleAnimationTiming
     OverLife,
 
     /// <summary>
-    /// The animation at its own <see cref="SpriteAnimation.FramesPerSecond"/> from the
+    /// The animation's own <see cref="SpriteAnimation.FramesPerSecond"/>, from the
     /// particle's age, for example a spinning coin. The animation's playback (loop, once,
     /// ping-pong) applies as usual.
     /// </summary>
-    Loop,
+    FramesPerSecond,
 }

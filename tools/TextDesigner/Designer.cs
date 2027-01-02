@@ -690,7 +690,7 @@ internal sealed class Designer : Game
                 {
                     arch.Middle = line.Width / 2;
                     arch.Radius = style.ArchRadius / MathF.Max(0.001f, scale.X);
-                    batch.DrawString(font, text, arch, CharacterCursor.Start, position, color, style.Opacity, rotation, origin, scale, style.Tracking, effects, pass);
+                    batch.DrawString(font, text, position, color, arch, style.Opacity, rotation, origin, scale, style.Tracking, effects, pass);
                 }
                 else
                 {

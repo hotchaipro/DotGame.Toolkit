@@ -10,6 +10,10 @@ public enum ParticleBlend
 
 How particles combine with what's behind them.
 
+## Remarks
+
+It isn't the framework's [`Graphics.BlendMode`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/BlendMode.md), as particles draw in whatever batch they're given, in its blend mode. These two differ only in the alpha of the particles' premultiplied colors, so both can be drawn in one `Alpha` batch without ending its run of sprites. The other blend modes need a batch of their own, which an effect can't give them.
+
 ## Values
 
 | Value | Summary |

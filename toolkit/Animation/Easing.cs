@@ -145,13 +145,13 @@ public abstract class Easing
     }
 
     /// <summary>
-    /// An exponential curve with your own steepness. <see cref="ExpoOut"/> and the others use the standard one, of about 7.
+    /// An exponential curve with your own steepness. For the standard one, of about 7, use <see cref="ExpoIn"/>, <see cref="ExpoOut"/> or <see cref="ExpoInOut"/>.
     /// </summary>
     /// <param name="mode">How the curve is applied.</param>
     /// <param name="exponent">How steep it is: 0 is a straight line.</param>
     public static Easing Exponential(
         EasingMode mode,
-        float exponent = 2f)
+        float exponent)
     {
         return new ExponentialEase(mode, exponent);
     }
@@ -204,11 +204,11 @@ public abstract class Easing
     }
 
     /// <summary>A curve of your own.</summary>
-    /// <param name="easeIn">The curve as it eases in, which should be 0 at 0 and 1 at 1.</param>
     /// <param name="mode">How the curve is applied.</param>
+    /// <param name="easeIn">The curve as it eases in, which should be 0 at 0 and 1 at 1.</param>
     public static Easing Custom(
-        Func<float, float> easeIn,
-        EasingMode mode)
+        EasingMode mode,
+        Func<float, float> easeIn)
     {
         ArgumentNullException.ThrowIfNull(easeIn);
 

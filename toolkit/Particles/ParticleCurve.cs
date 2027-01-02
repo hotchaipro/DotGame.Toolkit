@@ -54,14 +54,14 @@ public sealed class ParticleCurve
 
     /// <summary>
     /// A curve from <paramref name="from"/> at time 0 to <paramref name="to"/> at time 1,
-    /// along <paramref name="ease"/> (linearly when null).
+    /// along <paramref name="easing"/> (linearly when null).
     /// </summary>
     public static ParticleCurve Between(
         float from,
         float to,
-        Easing? ease = null)
+        Easing? easing = null)
     {
-        return new ParticleCurve([new ParticleCurveKey(0, from), new ParticleCurveKey(1, to, ease)]);
+        return new ParticleCurve([new ParticleCurveKey(0, from), new ParticleCurveKey(1, to, easing)]);
     }
 
     /// <summary>
@@ -108,9 +108,9 @@ public sealed class ParticleCurve
             {
                 ref readonly var previous = ref keys[i - 1];
                 float amount = (time - previous.Time) / (key.Time - previous.Time);
-                if (key.Ease is not null)
+                if (key.Easing is not null)
                 {
-                    amount = key.Ease.Evaluate(amount);
+                    amount = key.Easing.Evaluate(amount);
                 }
 
                 return previous.Value + ((key.Value - previous.Value) * amount);

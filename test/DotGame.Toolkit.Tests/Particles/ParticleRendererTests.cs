@@ -84,7 +84,7 @@ public sealed class ParticleRendererTests
     public void Animation_Loop_PlaysAtItsOwnFrameRateFromTheAge()
     {
         var frames = Regions(4);
-        var renderer = ParticleRenderer.Animation(new SpriteAnimation(frames, 10), ParticleAnimationTiming.Loop);
+        var renderer = ParticleRenderer.Animation(new SpriteAnimation(frames, 10), ParticleAnimationTiming.FramesPerSecond);
 
         Assert.Same(frames[1], renderer.Resolve(State(age: 0.15f), out _, out _));
         Assert.Same(frames[0], renderer.Resolve(State(age: 0.45f), out _, out _));

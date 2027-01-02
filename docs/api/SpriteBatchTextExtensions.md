@@ -35,17 +35,34 @@ Types: [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main
 Draws text in this font.
 
 ```csharp
-public static void DrawString<TCharacterAttributes>(this SpriteBatch spriteBatch, SpriteFont font, ReadOnlySpan<char> text, TCharacterAttributes characterAttributes, in CharacterCursor cursorOffset, Vector2 position, Color color, float opacity = 1, Angle rotation = default, Vector2 origin = default, Vector2? scale = null, float tracking = 0, TextEffects? effects = null, TextLayers layers = TextLayers.All) where TCharacterAttributes : ICharacterAttributes
+public static void DrawString<TCharacterAttributes>(this SpriteBatch spriteBatch, SpriteFont font, ReadOnlySpan<char> text, Vector2 position, Color color, TCharacterAttributes characterAttributes, float opacity = 1, Angle rotation = default, Vector2 origin = default, Vector2? scale = null, float tracking = 0, TextEffects? effects = null, TextLayers layers = TextLayers.All, in CharacterCursor cursorOffset = default) where TCharacterAttributes : ICharacterAttributes
 ```
 
-Types: [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md), [`SpriteFont`](SpriteFont.md), [`CharacterCursor`](CharacterCursor.md), [`Color`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Color.md), [`Angle`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Angle.md), [`TextEffects`](TextEffects.md), [`TextLayers`](TextLayers.md), [`ICharacterAttributes`](ICharacterAttributes.md)
+Types: [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md), [`SpriteFont`](SpriteFont.md), [`Color`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Color.md), [`Angle`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Angle.md), [`TextEffects`](TextEffects.md), [`TextLayers`](TextLayers.md), [`CharacterCursor`](CharacterCursor.md), [`ICharacterAttributes`](ICharacterAttributes.md)
 
-Draws text in this font.
+Draws text in this font, each character with the attributes given for it: a color, a move or a turn of its own.
+
+| Parameter | |
+|---|---|
+| `spriteBatch` | The batch to draw into. |
+| `font` | The font to draw it in. |
+| `text` | The text. |
+| `position` | The position of `origin` on the screen. |
+| `color` | The color of the text's face, for the characters that have none of their own. |
+| `characterAttributes` | The attributes of the individual characters. Make them a `struct` to draw without allocating. |
+| `opacity` | How much to fade the text and its effects: 1 draws them in their own colors. |
+| `rotation` | The rotation of the text around `origin`. |
+| `origin` | The point of the text, in pixels of the font's native size from the top-left corner of the first line, that's drawn at `position`. |
+| `scale` | The scale of the text, or `null` for none. |
+| `tracking` | The additional spacing after each character, in pixels of the font's native size. |
+| `effects` | The text's effects, or `null` for none. |
+| `layers` | Which layers to draw: all of them by default. |
+| `cursorOffset` | Where `text` starts within the text that `characterAttributes` describes, for a longer text drawn in pieces, such as one wrapped line at a time. Its start, [`CharacterCursor.Start`](CharacterCursor.md#start), by default. |
 
 ```csharp
-public static void DrawString<TCharacterAttributes>(this SpriteBatch spriteBatch, SpriteFont font, StringBuilder text, TCharacterAttributes characterAttributes, in CharacterCursor cursorOffset, Vector2 position, Color color, float opacity = 1, Angle rotation = default, Vector2 origin = default, Vector2? scale = null, float tracking = 0, TextEffects? effects = null, TextLayers layers = TextLayers.All) where TCharacterAttributes : ICharacterAttributes
+public static void DrawString<TCharacterAttributes>(this SpriteBatch spriteBatch, SpriteFont font, StringBuilder text, Vector2 position, Color color, TCharacterAttributes characterAttributes, float opacity = 1, Angle rotation = default, Vector2 origin = default, Vector2? scale = null, float tracking = 0, TextEffects? effects = null, TextLayers layers = TextLayers.All, in CharacterCursor cursorOffset = default) where TCharacterAttributes : ICharacterAttributes
 ```
 
-Types: [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md), [`SpriteFont`](SpriteFont.md), [`CharacterCursor`](CharacterCursor.md), [`Color`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Color.md), [`Angle`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Angle.md), [`TextEffects`](TextEffects.md), [`TextLayers`](TextLayers.md), [`ICharacterAttributes`](ICharacterAttributes.md)
+Types: [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md), [`SpriteFont`](SpriteFont.md), [`Color`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Color.md), [`Angle`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Angle.md), [`TextEffects`](TextEffects.md), [`TextLayers`](TextLayers.md), [`CharacterCursor`](CharacterCursor.md), [`ICharacterAttributes`](ICharacterAttributes.md)
 
 Draws text in this font.

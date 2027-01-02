@@ -47,7 +47,16 @@ public sealed class TextureAtlas : IContent
     /// <summary>
     /// Gets the names of every region in the atlas, in no particular order.
     /// </summary>
-    public IReadOnlyCollection<string> RegionNames => this._regions.Keys;
+    /// <exception cref="ObjectDisposedException">The atlas has been unloaded.</exception>
+    public IReadOnlyCollection<string> RegionNames
+    {
+        get
+        {
+            ObjectDisposedException.ThrowIf(this._isDisposed, this);
+
+            return this._regions.Keys;
+        }
+    }
 
     /// <summary>
     /// Gets a named texture region from the atlas, if it has one.
@@ -55,10 +64,13 @@ public sealed class TextureAtlas : IContent
     /// <param name="name">The name of the original source texture that was packed into the atlas.</param>
     /// <param name="region">The region, if there is one.</param>
     /// <returns>Whether there is a region with that name.</returns>
+    /// <exception cref="ObjectDisposedException">The atlas has been unloaded.</exception>
     public bool TryGetRegion(
         string name,
         [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out TextureRegion? region)
     {
+        ObjectDisposedException.ThrowIf(this._isDisposed, this);
+
         return this._regions.TryGetValue(name, out region);
     }
 
@@ -68,9 +80,12 @@ public sealed class TextureAtlas : IContent
     /// <param name="name">The name of the original source texture that was packed into the atlas.</param>
     /// <returns>The <see cref="TextureRegion"/> for the named region.</returns>
     /// <exception cref="KeyNotFoundException">No region with the specified name exists.</exception>
+    /// <exception cref="ObjectDisposedException">The atlas has been unloaded.</exception>
     public TextureRegion GetRegion(
         string name)
     {
+        ObjectDisposedException.ThrowIf(this._isDisposed, this);
+
         if (!this._regions.TryGetValue(name, out var region))
         {
             throw new KeyNotFoundException(

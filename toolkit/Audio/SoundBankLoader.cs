@@ -10,7 +10,7 @@ using DotGame.Framework.Content;
 namespace DotGame.Toolkit.Audio;
 
 /// <summary>Loads sound banks from content. <c>InitializeToolkit</c> registers it.</summary>
-public sealed class SoundBankLoader : IContentLoader<SoundBank>
+internal sealed class SoundBankLoader : IContentLoader<SoundBank>
 {
     private readonly ContentService _contentService;
 

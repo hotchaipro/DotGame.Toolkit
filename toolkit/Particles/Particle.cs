@@ -13,7 +13,7 @@ namespace DotGame.Toolkit.Particles;
 /// </summary>
 /// <remarks>
 /// Values that change over the particle's life (its scale, opacity, and color curves, its
-/// spin, sway, and flip) are computed from its age when drawn, so these hold their starting
+/// spin, sway, and flutter) are computed from its age when drawn, so these hold their starting
 /// values. Times are in seconds.
 /// </remarks>
 // Fields, not properties: behaviors update thousands of particles a frame, in place
@@ -85,12 +85,12 @@ public struct Particle
     internal float SwayPhase;
 
     /// <summary>
-    /// The flip's angular frequency, in radians per second.
+    /// The flutter's angular frequency, in radians per second.
     /// </summary>
-    internal float FlipFrequency;
+    internal float FlutterFrequency;
 
-    /// <summary>Where in its flip it starts, in radians.</summary>
-    internal float FlipPhase;
+    /// <summary>Where in its flutter it starts, in radians.</summary>
+    internal float FlutterPhase;
 
     /// <summary>
     /// Free for a custom behavior's own state. It reaches the renderer as

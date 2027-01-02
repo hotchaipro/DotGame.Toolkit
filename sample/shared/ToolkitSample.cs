@@ -225,7 +225,7 @@ internal sealed class ToolkitSample : Game
         var safe = this.SafeAreaBounds;
         using var batch = spriteBatch.Begin();
         var header = new RectangleInt(safe.X + 8, safe.Y + 6, safe.Width - 24, HeaderHeight - 18);
-        this.Panel.Draw(spriteBatch, header);
+        this.Panel.Draw(spriteBatch, header, Color.White);
         this.DrawText(spriteBatch, "<", new Vector2(header.X + 18, header.Y + 6), 28, Color.FromRgb(0x2F4F4F));
         this.DrawText(spriteBatch, ">", new Vector2(header.Right - 34, header.Y + 6), 28, Color.FromRgb(0x2F4F4F));
         var title = page.Title;
