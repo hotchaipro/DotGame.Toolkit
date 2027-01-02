@@ -205,7 +205,7 @@ public sealed class SoundBankTests
     }
 
     [Fact]
-    public async Task Bank_Dispose_DisposesTheSound_AndForgetsItsSegments()
+    public async Task Bank_Dispose_DisposesTheSound_AndRefusesItsSegments()
     {
         var content = ContentWithBank("bank", Bank);
         var bank = await content.Service.LoadAsync<SoundBank>("bank");
@@ -216,7 +216,29 @@ public sealed class SoundBankTests
 
         Assert.True(bank.IsDisposed);
         Assert.True(((IContent)sound).IsDisposed);
-        Assert.Throws<KeyNotFoundException>(() => bank.GetSegment("coin"));
+        Assert.Throws<ObjectDisposedException>(() => bank.GetSegment("coin"));
+        Assert.Throws<ObjectDisposedException>(() => bank.TryGetSegment("coin", out _));
+        Assert.Throws<ObjectDisposedException>(() => bank.SegmentNames);
+    }
+
+    // Regression: a bank read its sound's flag, so it said it was still loaded while something else
+    // held the sound
+    [Fact]
+    public async Task Bank_Unloaded_IsDisposed_WhileItsSoundIsHeldByAnother()
+    {
+        var content = ContentWithBank("bank", Bank);
+        var bundle = content.Service.Bundles.Add("sounds");
+        bundle.Add<Sound>("effects");
+        await bundle.LoadAsync();
+        var bank = await content.Service.LoadAsync<SoundBank>("bank");
+
+        var sound = bank.GetSegment("coin").Sound;
+
+        ((IDisposable)bank).Dispose();
+
+        Assert.True(bank.IsDisposed);
+        Assert.False(((IContent)sound).IsDisposed);
+        Assert.Throws<ObjectDisposedException>(() => bank.GetSegment("coin"));
     }
 
     [Fact]

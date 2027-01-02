@@ -21,10 +21,10 @@ A `TextureRegion` is a non-owning view of its source texture. It has no lifetime
 ## Constructors
 
 ```csharp
-public TextureRegion(ITextureSource source, RectangleInt bounds, RectangleInt? frame = null, ThicknessInt? borders = null, ThicknessInt? outset = null, float? density = null, Vector2 pivot = default)
+public TextureRegion(ITextureSource source, RectangleInt bounds, RectangleInt? frame = null)
 ```
 
-Types: [`ITextureSource`](ITextureSource.md), [`RectangleInt`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/RectangleInt.md), [`ThicknessInt`](ThicknessInt.md)
+Types: [`ITextureSource`](ITextureSource.md), [`RectangleInt`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/RectangleInt.md)
 
 Creates a region of the specified source texture.
 
@@ -33,21 +33,17 @@ Creates a region of the specified source texture.
 | `source` | The texture this region is a view of. If `source` is itself a `TextureRegion`, the rectangles are in that region's coordinate space and are composed with it, and the result points directly at the underlying texture. |
 | `bounds` | The logical (untrimmed) rectangle this region covers, in the source's coordinate space. Must have positive width and height and lie within the source's bounds. Matches TexturePacker's `sourceSize`/`spriteSourceSize`. |
 | `frame` | The part of the source holding the sprite's pixels, for a trimmed region, within `bounds`; `null` for all of it. Matches TexturePacker's `frame`. |
-| `borders` | A nine-patch's borders, the parts that don't stretch, in the region's logical pixels, or `null` if it isn't a nine-patch. |
-| `outset` | How far the region's logical rectangle extends outside its layout bounds (a baked-in drop shadow, for example), or `null` if it doesn't. |
-| `density` | How many of its pixels make one unit (every draw of it is at 1 / density), or `null` for the source's (a region of a region keeps its density). |
-| `pivot` | Its pivot, as shares of its logical size from its top-left corner: the origin a draw that gives none uses. Its top-left corner, (0, 0), by default. |
 
 **Throws `ArgumentNullException`:** `source` is `null`.
 
-**Throws `ArgumentOutOfRangeException`:** `bounds` has non-positive size or doesn't fit within the source's bounds, or it doesn't intersect a trimmed source's frame, or `frame` doesn't lie within the rectangles it must, or `density` isn't a positive number.
+**Throws `ArgumentOutOfRangeException`:** `bounds` has non-positive size or doesn't fit within the source's bounds, or it doesn't intersect a trimmed source's frame, or `frame` doesn't lie within the rectangles it must.
 
 ## Properties
 
 ### Borders
 
 ```csharp
-public ThicknessInt? Borders { get; }
+public ThicknessInt? Borders { get; init; }
 ```
 
 Types: [`ThicknessInt`](ThicknessInt.md)
@@ -67,15 +63,17 @@ Gets the logical (untrimmed) rectangle, within the underlying texture, that this
 ### Density
 
 ```csharp
-public float Density { get; }
+public float Density { get; init; }
 ```
 
-Gets how many of the region's pixels make one unit: 1 for a picture drawn at its own size, 2 for one kept at twice the size it's shown (an atlas's `density`). Every toolkit draw of it is at 1 / density, so it comes out at its [`Size`](#size).
+Gets how many of the region's pixels make one unit: 1 for a picture drawn at its own size, 2 for one kept at twice the size it's shown (an atlas's `density`). Every toolkit draw of it is at 1 / density, so it comes out at its [`Size`](#size). Its source's unless given: a region of a region keeps its density.
+
+**Throws `ArgumentOutOfRangeException`:** It isn't a positive number.
 
 ### Outset
 
 ```csharp
-public ThicknessInt? Outset { get; }
+public ThicknessInt? Outset { get; init; }
 ```
 
 Types: [`ThicknessInt`](ThicknessInt.md)
@@ -95,7 +93,7 @@ Gets the rectangle within [`Texture`](https://github.com/hotchaipro/DotGame.Fram
 ### Pivot
 
 ```csharp
-public Vector2 Pivot { get; }
+public Vector2 Pivot { get; init; }
 ```
 
 Gets the region's pivot, as shares of its logical size from its top-left corner (0.5, 1 is the middle of its foot; (0, 0), its top-left corner, unless given): an atlas's `pivot`. A draw that gives no origin uses it.
@@ -150,4 +148,6 @@ Creates a view of this region whose logical [`Bounds`](#bounds) is deflated by `
 
 This is the inverse of trimming: the frame extends outside the logical rectangle instead of lying inside it. The existing trim-aware draw path offsets the frame accordingly, so there is no additional per-draw cost. Layout (via [`Size`](#size)) uses the visual bounds, excluding the outset.
 
-The returned region is intended for plain sprites. It keeps the [`Density`](#density) but carries no [`Borders`](#borders), [`Outset`](#outset) or [`Pivot`](#pivot); use [`NinePatch`](NinePatch.md)'s outset for nine-patches instead.
+The returned region is intended for plain sprites. It keeps the [`Density`](#density) but carries no [`Borders`](#borders) or [`Outset`](#outset); use [`NinePatch`](NinePatch.md)'s outset for nine-patches instead.
+
+Its [`Pivot`](#pivot) stays at the same point of the picture, such as a character's feet, and its share of the smaller size changes to suit. A pivot at the top-left corner, as it is by default, is at the new region's top-left corner instead, so the outset draws outside the position.

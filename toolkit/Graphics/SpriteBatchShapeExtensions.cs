@@ -195,11 +195,12 @@ public static class SpriteBatchShapeExtensions
     }
 
     /// <summary>Fills a circle.</summary>
-    /// <param name="segments">How many sides it has, at most 128, or null to choose from its radius, which suits a circle drawn at that size. One magnified by a camera or a scaler may want more.</param>
+    /// <param name="segments">How many sides it has, from 3 to 128, or null to choose from its radius, which suits a circle drawn at that size. One magnified by a camera or a scaler may want more.</param>
     /// <param name="spriteBatch">The batch to draw into.</param>
     /// <param name="center">The circle's center.</param>
     /// <param name="radius">The circle's radius.</param>
     /// <param name="color">The circle's color.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The radius is negative, or the number of sides isn't from 3 to 128.</exception>
     public static void FillCircle(
         this SpriteBatch spriteBatch,
         Vector2 center,
@@ -225,12 +226,13 @@ public static class SpriteBatchShapeExtensions
     /// <summary>
     /// Draws a circle's outline, inside its radius.
     /// </summary>
-    /// <param name="segments">How many sides it has, at most 128, or null to choose from its radius, which suits a circle drawn at that size. One magnified by a camera or a scaler may want more.</param>
+    /// <param name="segments">How many sides it has, from 3 to 128, or null to choose from its radius, which suits a circle drawn at that size. One magnified by a camera or a scaler may want more.</param>
     /// <param name="spriteBatch">The batch to draw into.</param>
     /// <param name="center">The circle's center.</param>
     /// <param name="radius">The circle's radius.</param>
     /// <param name="color">The circle's color.</param>
     /// <param name="thickness">How thick the circle's line is.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The radius is negative, or the number of sides isn't from 3 to 128.</exception>
     public static void DrawCircle(
         this SpriteBatch spriteBatch,
         Vector2 center,
@@ -269,9 +271,9 @@ public static class SpriteBatchShapeExtensions
     {
         ArgumentOutOfRangeException.ThrowIfNegative(radius);
 
-        if (segments < 3)
+        if (segments is < 3 or > MaxSegments)
         {
-            throw new ArgumentOutOfRangeException(nameof(segments), segments, "A circle needs at least three sides, or null to choose from its radius.");
+            throw new ArgumentOutOfRangeException(nameof(segments), segments, $"A circle has from 3 to {MaxSegments} sides, or null to choose from its radius.");
         }
 
         // NOTE: A side strays furthest from the circle at its middle, by radius * (1 - cos(half its angle))

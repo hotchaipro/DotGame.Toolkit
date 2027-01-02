@@ -94,7 +94,7 @@ this.trail.Position = coinPosition;      // before Update, so emission spreads a
 this.particles.Update(this.Time.Delta);
 using (spriteBatch.Begin())
 {
-    this.particles.Draw(spriteBatch);    // or Draw(spriteBatch, Color.White * opacity)
+    this.particles.Draw(spriteBatch);    // or Draw(spriteBatch, tint: Color.White * opacity)
 }
 
 // Done
@@ -104,10 +104,10 @@ await this.particles.WhenEmptyAsync();
 
 | Type | Role |
 |---|---|
-| `ParticleEffect` | Immutable record. Emission: `Rate`, `RatePerDistance`, `RateOverDuration`, `Bursts`, `DurationSeconds`, `DelaySeconds`, `Capacity`, `Overflow`. Start: `Shape`, `ShapeScalesWithEmitter`, `Speed`, `DirectionDegrees`, `Scale`/`ScaleX`/`ScaleY`, `RotationDegrees`, `SpinDegrees`, `AlignToVelocity`, `Color`, `EndColor`, `ColorEase`, `Opacity`. Motion: `Gravity`, `Drag`, `Sway`, `Flip`. Over life: `ScaleOverLife`, `OpacityOverLife`. Plus `Renderer`, `Blend`, `Behavior`. Share it; make variants with `with`. |
+| `ParticleEffect` | Immutable record. Emission: `Rate`, `RatePerDistance`, `RateOverDuration`, `Bursts`, `DurationSeconds`, `DelaySeconds`, `Capacity`, `Overflow`. Start: `Shape`, `ShapeScalesWithEmitter`, `Speed`, `DirectionDegrees`, `Scale`/`ScaleX`/`ScaleY`, `RotationDegrees`, `SpinDegrees`, `AlignToVelocity`, `Color`, `EndColor`, `ColorEasing`, `Opacity`. Motion: `Gravity`, `Drag`, `Sway`, `Flutter`. Over life: `ScaleOverLife`, `OpacityOverLife`. Plus `Renderer`, `Blend`, `Behavior`. Share it; make variants with `with`. |
 | `ParticleSystem` | Runs one or more effects, drawn in order: `Burst(position or area, count, overrides)`, `Emit(spawn)`, `CreateEmitter(position)`, `Update(elapsed)`, `Draw`, `Clear`, `WhenEmptyAsync`, `Bounds`, `Count`, `IsActive`. |
 | `ParticleEmitter` | A struct handle to a pooled emission point: `Position`, `Scale`, `TimeSeconds`, `IsActive`, `Stop()`. |
-| `ParticleRenderer` | `Sprite(texture)`, `AnyOf(textures)`, `Animation(spriteAnimation, timing)`, `Stretched(texture, lengthPerSpeed)`, `Composite(renderers)`. Derive from it (a record) for your own. |
+| `ParticleRenderer` | `Sprite(texture)`, `AnyOf(textures)`, `Animation(spriteAnimation, timing)` (one pass `OverLife`, or at the animation's own `FramesPerSecond`), `Stretched(texture, lengthPerSpeed)`, `Composite(renderers)`. Derive from it (a record) for your own. |
 | `IParticleBehavior` | Custom per-particle code: `Start(ref Particle)` and `bool Update(ref Particle, elapsedSeconds)` (false removes it). `Particle.Origin` is where it was emitted; `Particle.Custom` reaches the renderer. |
 
 - **Units:** angles in degrees, clockwise from the right (screen Y points down, so 90 is down); times in seconds. `FloatRange` values are written as a number or a tuple, `Speed = (100, 300)`, and sampled per particle.
@@ -129,8 +129,8 @@ this.position = Vector2.Lerp(this.start, this.end, Easing.BackOut.Evaluate(t));
 ```
 
 - Ready-made, each in `In`, `Out`, and `InOut` forms: `Quad`, `Cubic`, `Quart`, `Quint`, `Sine`, `Expo`, `Circ`, `Back`, `Elastic`, `Bounce`; and `Linear`.
-- Your own settings: `Easing.Back(mode, overshoot)`, `Elastic(mode, amplitude, period)`, `Exponential(mode, exponent)`, `CubicBezier(x1, y1, x2, y2)` (as CSS), `Steps(count)`, `Spring(damping)`, `Custom(easeIn, mode)`. `Reversed()` plays one backward.
-- Easings are immutable: share them. Particle curves take them too (`ParticleCurve.Between(from, to, ease)`).
+- Your own settings: `Easing.Back(mode, overshoot)`, `Elastic(mode, amplitude, period)`, `Exponential(mode, exponent)`, `CubicBezier(x1, y1, x2, y2)` (as CSS), `Steps(count)`, `Spring(damping)`, `Custom(mode, easeIn)`. `Reversed()` plays one backward.
+- Easings are immutable: share them. Particle curves take them too (`ParticleCurve.Between(from, to, easing)`).
 
 ## Tweens
 

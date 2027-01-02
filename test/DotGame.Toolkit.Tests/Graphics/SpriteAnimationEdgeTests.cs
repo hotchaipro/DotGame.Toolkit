@@ -257,18 +257,15 @@ public sealed class SpriteAnimationEdgeTests
 
     // Updates that don't move time
 
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-1)]
-    public void Update_WithNoTime_HoldsTheFrame_AndRunsTheFirstFramesAction(
-        double seconds)
+    [Fact]
+    public void Update_WithNoTime_HoldsTheFrame_AndRunsTheFirstFramesAction()
     {
         var player = new SpriteAnimationPlayer();
         int ran = 0;
         player.Play(new SpriteAnimation(Regions(3), 10)).When(0, () => ran++);
 
-        player.Update(TimeSpan.FromSeconds(seconds));
-        player.Update(TimeSpan.FromSeconds(seconds));
+        player.Update(TimeSpan.Zero);
+        player.Update(TimeSpan.Zero);
 
         Assert.Equal(1, ran);
         Assert.Equal(TimeSpan.Zero, player.Time);

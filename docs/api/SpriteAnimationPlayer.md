@@ -154,3 +154,5 @@ Advances the animation by the elapsed game time, running the [`SpriteAnimationHa
 | Parameter | |
 |---|---|
 | `elapsed` | The game time since the last update. |
+
+**Throws `ArgumentOutOfRangeException`:** The time is negative.

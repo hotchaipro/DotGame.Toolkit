@@ -12,7 +12,7 @@ A particle's simulation state, as a custom [`IParticleBehavior`](IParticleBehavi
 
 ## Remarks
 
-Values that change over the particle's life (its scale, opacity, and color curves, its spin, sway, and flip) are computed from its age when drawn, so these hold their starting values. Times are in seconds.
+Values that change over the particle's life (its scale, opacity, and color curves, its spin, sway, and flutter) are computed from its age when drawn, so these hold their starting values. Times are in seconds.
 
 ## Properties
 

@@ -49,14 +49,16 @@ size, so the sprite draws where you expect.
 ### Metadata
 
 What a sprite says about itself can be given with its atlas, in a JSON file: an `atlas.json` beside
-the images, or the file the item's `AtlasMetadata` names (relative to the project). Each key is a
-sprite's name, or a pattern with `*` and `?`:
+the images, or the file the item's `AtlasMetadata` names (relative to the project). Each key in `sprites`
+is a sprite's name, or a pattern with `*` and `?`:
 
 ```json
 {
-  "*":      { "density": 2 },
-  "panel":  { "borders": 16, "outset": { "left": 6, "top": 0, "right": 6, "bottom": 12 } },
-  "hero_*": { "pivot": { "x": 0.5, "y": 1 } }
+  "sprites": {
+    "*":      { "density": 2 },
+    "panel":  { "borders": 16, "outset": { "left": 6, "top": 0, "right": 6, "bottom": 12 } },
+    "hero_*": { "pivot": { "x": 0.5, "y": 1 } }
+  }
 }
 ```
 
@@ -71,7 +73,9 @@ Each property comes from the most specific entry that has it: an exact name, the
 most characters that aren't wildcards. So above, `panel` has its borders and outset and a density of
 2. The file is checked as the atlas builds: an unknown property, a value that doesn't fit its image,
 or an exact name the atlas has no image for (a picture renamed) fails the build. Changing the file
-rebuilds the atlas.
+rebuilds the atlas. Beside `sprites` the file takes only a `$schema`, for editors, and any other key
+fails the build: a file from an earlier preview, with its sprites at the top, needs them moved into
+`sprites`.
 
 The toolkit's draws honor them: `SpriteBatch.Draw` of a region, a nine-patch, a sprite animation and
 the particle renderers draw it at 1 / its density, so it comes out at its `Size` (its `PixelSize` /

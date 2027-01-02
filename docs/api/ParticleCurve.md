@@ -47,12 +47,12 @@ A curve that's 1 throughout: no change.
 ### Between
 
 ```csharp
-public static ParticleCurve Between(float from, float to, Easing? ease = null)
+public static ParticleCurve Between(float from, float to, Easing? easing = null)
 ```
 
 Types: [`Easing`](Easing.md)
 
-A curve from `from` at time 0 to `to` at time 1, along `ease` (linearly when null).
+A curve from `from` at time 0 to `to` at time 1, along `easing` (linearly when null).
 
 ### Constant
 

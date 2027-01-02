@@ -86,6 +86,8 @@ Types: [`ParticleOverrides`](ParticleOverrides.md)
 
 Emits `count` particles of each effect at once, around `position` (in the system's space).
 
+**Throws `ArgumentOutOfRangeException`:** The count is negative.
+
 ```csharp
 public void Burst(Rectangle area, int count, in ParticleOverrides overrides = default)
 ```
@@ -93,6 +95,8 @@ public void Burst(Rectangle area, int count, in ParticleOverrides overrides = de
 Types: [`Rectangle`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Rectangle.md), [`ParticleOverrides`](ParticleOverrides.md)
 
 Emits `count` particles of each effect at once, anywhere in `area` (unless `overrides` has a shape).
+
+**Throws `ArgumentOutOfRangeException`:** The count is negative.
 
 ### Clear
 
@@ -115,20 +119,17 @@ Creates an emitter at `position` (in the system's space), which emits until it's
 ### Draw
 
 ```csharp
-public void Draw(SpriteBatch spriteBatch)
-```
-
-Types: [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md)
-
-Draws the particles into `spriteBatch`, which the caller has begun: each effect in order, its particles oldest first.
-
-```csharp
-public void Draw(SpriteBatch spriteBatch, Color color)
+public void Draw(SpriteBatch spriteBatch, Color? tint = null)
 ```
 
 Types: [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md), [`Color`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Color.md)
 
-Draws the particles tinted by `color`: [`Color.White`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Color.md#white) leaves them unchanged, and `Color.White * 0.5f` fades the whole system to half opacity.
+Draws the particles into `spriteBatch`, which the caller has begun: each effect in order, its particles oldest first. Their colors come from the effects.
+
+| Parameter | |
+|---|---|
+| `spriteBatch` | The batch to draw into. |
+| `tint` | What every particle's color is multiplied by, or `null` to leave them unchanged, as [`Color.White`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Color.md#white) does: `Color.White * 0.5f` fades the whole system to half opacity. |
 
 ### Emit
 
@@ -163,6 +164,8 @@ public void Update(TimeSpan elapsed)
 ```
 
 Advances the particles and emitters by `elapsed`, such as the frame's `Time.Delta`.
+
+**Throws `ArgumentOutOfRangeException`:** The time is negative.
 
 ### WhenEmptyAsync
 

@@ -40,9 +40,9 @@ public sealed class ParticleDrawStateTests
     }
 
     [Fact]
-    public void Flip_NarrowsTheWidth_ToNoLessThanItsMinimum()
+    public void Flutter_NarrowsTheWidth_ToNoLessThanItsMinimum()
     {
-        var system = NewSystem(Effect() with { Flip = new ParticleFlip(Frequency: 3, MinWidth: 0.25f) });
+        var system = NewSystem(Effect() with { Flutter = new ParticleFlutter(Frequency: 3, MinWidth: 0.25f) });
         system.Burst(Vector2.Zero, 20);
 
         for (int frame = 0; frame < 30; frame++)

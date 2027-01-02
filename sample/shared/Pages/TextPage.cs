@@ -265,7 +265,7 @@ internal sealed class TextPage : SamplePage
         var rainbow = new RainbowAttributes(time * 0.5f);
         var wave = "Colors per character";
         var waveScale = new Vector2(30 / font.EmSize);
-        spriteBatch.DrawString(font, wave.AsSpan(), rainbow, CharacterCursor.Start, new Vector2(x, y), Color.White, 1, Angle.Zero, Vector2.Zero, waveScale, effects: Outlined);
+        spriteBatch.DrawString(font, wave.AsSpan(), new Vector2(x, y), Color.White, rainbow, scale: waveScale, effects: Outlined);
 
         y += 50;
 
@@ -280,7 +280,7 @@ internal sealed class TextPage : SamplePage
         // between crossings)
         var band = new TextSheen(Color.White, 0, Width: 46, Angle.FromDegrees(35), Strength: 0.85f, Softness: 0.7f);
         var lit = Sunset with { Sheen = font.SheenAcross(arched, (time % 2.4f) / 0.9f, band) };
-        spriteBatch.DrawString(font, arched.AsSpan(), arch, CharacterCursor.Start, new Vector2(x, y), Color.White, 1, Angle.Zero, Vector2.Zero, archScale, effects: lit);
+        spriteBatch.DrawString(font, arched.AsSpan(), new Vector2(x, y), Color.White, arch, scale: archScale, effects: lit);
 
         y += 66;
 
@@ -305,7 +305,7 @@ internal sealed class TextPage : SamplePage
         var extent = Shadowed.GetExtent();
         var padding = 14 + (int)MathF.Ceiling(extent.Right * (paragraphSize / font.EmSize));
         var box = new RectangleInt((int)x, (int)y, wrapWidth + (2 * padding), (int)(this._lines.Count * lineHeight) + (2 * padding));
-        game.Panel.Draw(spriteBatch, box);
+        game.Panel.Draw(spriteBatch, box, Color.White);
 
         var highlight = Paragraph.IndexOf("colors", StringComparison.Ordinal);
         var attributes = new RainbowAttributes(0, highlight, "colors".Length);
@@ -313,8 +313,8 @@ internal sealed class TextPage : SamplePage
         foreach (var (start, length) in this._lines)
         {
             // The cursor offset tells the attributes where this line starts in the paragraph
-            spriteBatch.DrawString(font, Paragraph.AsSpan(start, length), attributes, new CharacterCursor(start, start),
-                new Vector2(x + padding, lineY), Color.FromRgb(0x3C465A), 1, Angle.Zero, Vector2.Zero, new Vector2(paragraphSize / font.EmSize), effects: null);
+            spriteBatch.DrawString(font, Paragraph.AsSpan(start, length), new Vector2(x + padding, lineY), Color.FromRgb(0x3C465A), attributes,
+                scale: new Vector2(paragraphSize / font.EmSize), cursorOffset: new CharacterCursor(start, start));
             lineY += lineHeight;
         }
 

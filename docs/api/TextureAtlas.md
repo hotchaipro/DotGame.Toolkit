@@ -30,6 +30,8 @@ public IReadOnlyCollection<string> RegionNames { get; }
 
 Gets the names of every region in the atlas, in no particular order.
 
+**Throws `ObjectDisposedException`:** The atlas has been unloaded.
+
 ## Methods
 
 ### GetRegion
@@ -50,6 +52,8 @@ Gets a named texture region from the atlas.
 
 **Throws `KeyNotFoundException`:** No region with the specified name exists.
 
+**Throws `ObjectDisposedException`:** The atlas has been unloaded.
+
 ### TryGetRegion
 
 ```csharp
@@ -66,3 +70,5 @@ Gets a named texture region from the atlas, if it has one.
 | `region` | The region, if there is one. |
 
 **Returns:** Whether there is a region with that name.
+
+**Throws `ObjectDisposedException`:** The atlas has been unloaded.

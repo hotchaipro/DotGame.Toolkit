@@ -40,7 +40,10 @@ public sealed class SpriteBatchShapeExtensionsTests
     public void Sides_YouAskFor_AreUsed_AndThreeIsTheFewest()
     {
         Assert.Equal(12, SpriteBatchShapeExtensions.ChooseSegments(40f, 12));
+        Assert.Equal(3, SpriteBatchShapeExtensions.ChooseSegments(40f, 3));
+        Assert.Equal(128, SpriteBatchShapeExtensions.ChooseSegments(40f, 128));
         Assert.Throws<ArgumentOutOfRangeException>(() => SpriteBatchShapeExtensions.ChooseSegments(40f, 2));
+        Assert.Throws<ArgumentOutOfRangeException>(() => SpriteBatchShapeExtensions.ChooseSegments(40f, 129));
         Assert.Throws<ArgumentOutOfRangeException>(() => SpriteBatchShapeExtensions.ChooseSegments(-1f, null));
     }
 }

@@ -151,7 +151,7 @@ public sealed class AtlasBuildTests
         using var project = Project();
         AddSprite(project, "a");
         AddSprite(project, "b");
-        WriteFile(project, "sprites/ui/atlas.json", """{ "a": { "density": 2 } }""");
+        WriteFile(project, "sprites/ui/atlas.json", """{ "sprites": { "a": { "density": 2 } } }""");
 
         project.Build().ShouldSucceed();
 
@@ -211,7 +211,7 @@ public sealed class AtlasBuildTests
             Images.Rectangle(8, 8, (byte)name[0], 1, 1).SavePng(path);
         }
 
-        WriteFile(project, "Content/Sprites/atlas.json", """{ "a": { "density": 2 } }""");
+        WriteFile(project, "Content/Sprites/atlas.json", """{ "sprites": { "a": { "density": 2 } } }""");
         project.AddItem("TextureAtlasContent", "Content/Sprites/*.*");
 
         project.Build().ShouldSucceed();
@@ -227,7 +227,7 @@ public sealed class AtlasBuildTests
     {
         using var project = Project();
         AddSprite(project, "a").With("AtlasMetadata", "sprites/ui/sprites-info.json");
-        WriteFile(project, "sprites/ui/sprites-info.json", """{ "a": { "density": 3 } }""");
+        WriteFile(project, "sprites/ui/sprites-info.json", """{ "sprites": { "a": { "density": 3 } } }""");
         project.AddItem("TextureAtlasContent", "sprites/ui/sprites-info.json", "Content\\sprites-info.json")
             .With("Name", "ui")
             .With("AtlasMetadata", "sprites/ui/sprites-info.json");
@@ -251,7 +251,7 @@ public sealed class AtlasBuildTests
             Images.Rectangle(8, 8, (byte)name[0], 1, 1).SavePng(path);
         }
 
-        WriteFile(project, "Content/Sprites/atlas.json", """{ "a": { "density": 2 } }""");
+        WriteFile(project, "Content/Sprites/atlas.json", """{ "sprites": { "a": { "density": 2 } } }""");
         project.AddItem("TextureAtlasContent", "Content/Sprites/*.png");
 
         project.Build().ShouldSucceed();
@@ -268,8 +268,8 @@ public sealed class AtlasBuildTests
     {
         using var project = Project();
         AddSprite(project, "a").With("AtlasMetadata", "art/ui.json");
-        WriteFile(project, "sprites/ui/atlas.json", """{ "a": { "density": 2 } }""");
-        WriteFile(project, "art/ui.json", """{ "a": { "density": 3 } }""");
+        WriteFile(project, "sprites/ui/atlas.json", """{ "sprites": { "a": { "density": 2 } } }""");
+        WriteFile(project, "art/ui.json", """{ "sprites": { "a": { "density": 3 } } }""");
 
         project.Build().ShouldSucceed();
 
@@ -281,10 +281,10 @@ public sealed class AtlasBuildTests
     {
         using var project = Project();
         AddSprite(project, "a");
-        WriteFile(project, "sprites/ui/atlas.json", """{ "a": { "density": 2 } }""");
+        WriteFile(project, "sprites/ui/atlas.json", """{ "sprites": { "a": { "density": 2 } } }""");
         project.Build().ShouldSucceed();
 
-        WriteFile(project, "sprites/ui/atlas.json", """{ "a": { "density": 4 } }""");
+        WriteFile(project, "sprites/ui/atlas.json", """{ "sprites": { "a": { "density": 4 } } }""");
         project.Build().ShouldSucceed();
 
         Assert.Equal(4f, Density(Descriptor(project), "a"));
@@ -297,7 +297,7 @@ public sealed class AtlasBuildTests
         AddSprite(project, "a");
         project.Build().ShouldSucceed();
 
-        WriteFile(project, "sprites/ui/atlas.json", """{ "a": { "density": 2 } }""");
+        WriteFile(project, "sprites/ui/atlas.json", """{ "sprites": { "a": { "density": 2 } } }""");
         project.Build().ShouldSucceed();
 
         Assert.Equal(2f, Density(Descriptor(project), "a"));
@@ -308,7 +308,7 @@ public sealed class AtlasBuildTests
     {
         using var project = Project();
         AddSprite(project, "a");
-        WriteFile(project, "sprites/ui/atlas.json", """{ "missing": { "density": 2 } }""");
+        WriteFile(project, "sprites/ui/atlas.json", """{ "sprites": { "missing": { "density": 2 } } }""");
 
         Assert.Contains("missing", project.Build().ShouldFail().Output, StringComparison.Ordinal);
     }

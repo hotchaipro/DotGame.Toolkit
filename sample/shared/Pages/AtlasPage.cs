@@ -133,7 +133,7 @@ internal sealed class AtlasPage : SamplePage
 
         // Nine-patches: one image, any size, tinted
         var panelTop = y + 20;
-        game.Panel.Draw(spriteBatch, new RectangleInt(bounds.X + 20, panelTop, 72, 72));
+        game.Panel.Draw(spriteBatch, new RectangleInt(bounds.X + 20, panelTop, 72, 72), Color.White);
         game.Panel.Draw(spriteBatch, new RectangleInt(bounds.X + 108, panelTop, 160, 72), Color.FromRgb(0xFFE6C8));
         game.Panel.Draw(spriteBatch, new RectangleInt(bounds.X + 284, panelTop, 72, 140), Color.FromRgb(0xD2F0D2));
 
@@ -142,8 +142,8 @@ internal sealed class AtlasPage : SamplePage
         var outline = Color.FromRgb(0x3C8CDC);
         var withOutset = new RectangleInt(bounds.X + 388, panelTop, 112, 72);
         var withoutOutset = new RectangleInt(bounds.X + 532, panelTop, 112, 72);
-        game.Panel.Draw(spriteBatch, withOutset);
-        this._noOutset.Draw(spriteBatch, withoutOutset);
+        game.Panel.Draw(spriteBatch, withOutset, Color.White);
+        this._noOutset.Draw(spriteBatch, withoutOutset, Color.White);
         spriteBatch.DrawRectangle(withOutset, outline, 1);
         spriteBatch.DrawRectangle(withoutOutset, outline, 1);
         game.DrawText(spriteBatch, "With its outset", new Vector2(withOutset.X, withOutset.Bottom + 14), 15, Color.FromRgb(0x5A6478));
@@ -160,7 +160,7 @@ internal sealed class AtlasPage : SamplePage
         this._corner = Vector2.Clamp(this._corner, origin + new Vector2(56), new Vector2(bounds.Right - 20, bounds.Bottom - 20));
         var size = this._corner - origin;
         this._resizable = new RectangleInt((int)origin.X, (int)origin.Y, (int)size.X, (int)size.Y);
-        game.Panel.Draw(spriteBatch, this._resizable);
+        game.Panel.Draw(spriteBatch, this._resizable, Color.White);
         game.DrawText(spriteBatch, $"{this._resizable.Width} x {this._resizable.Height}", new Vector2(origin.X + 20, origin.Y + 16), 20, Color.FromRgb(0x3C465A));
 
         // The handle at its corner

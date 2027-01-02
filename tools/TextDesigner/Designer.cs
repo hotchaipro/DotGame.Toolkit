@@ -399,7 +399,7 @@ internal sealed class Designer : Game
         switch (e.Kind)
         {
             case PointerEventKind.Began when preview.Contains(position):
-                if (this._ui.IsEyedropping && (e.Button == PointerButton.Left))
+                if (this._ui.IsEyedropping && (e.Button == PointerButtons.Left))
                 {
                     if (this.SampleColor(position) is { } color)
                     {
@@ -412,7 +412,7 @@ internal sealed class Designer : Game
                 }
 
                 this._dragFrom = position;
-                if (e.Button == PointerButton.Left)
+                if (e.Button == PointerButtons.Left)
                 {
                     this._isMovingText = true;
                     this._dragStartValue = new Vector2(this._style.TextX, this._style.TextY);
@@ -690,7 +690,7 @@ internal sealed class Designer : Game
                 {
                     arch.Middle = line.Width / 2;
                     arch.Radius = style.ArchRadius / MathF.Max(0.001f, scale.X);
-                    batch.DrawString(font, text, arch, CharacterCursor.Start, position, color, style.Opacity, rotation, origin, scale, style.Tracking, effects, pass);
+                    batch.DrawString(font, text, position, color, arch, style.Opacity, rotation, origin, scale, style.Tracking, effects, pass);
                 }
                 else
                 {

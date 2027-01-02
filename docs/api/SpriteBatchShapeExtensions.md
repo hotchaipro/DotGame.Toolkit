@@ -28,12 +28,14 @@ Draws a circle's outline, inside its radius.
 
 | Parameter | |
 |---|---|
-| `segments` | How many sides it has, at most 128, or null to choose from its radius, which suits a circle drawn at that size. One magnified by a camera or a scaler may want more. |
+| `segments` | How many sides it has, from 3 to 128, or null to choose from its radius, which suits a circle drawn at that size. One magnified by a camera or a scaler may want more. |
 | `spriteBatch` | The batch to draw into. |
 | `center` | The circle's center. |
 | `radius` | The circle's radius. |
 | `color` | The circle's color. |
 | `thickness` | How thick the circle's line is. |
+
+**Throws `ArgumentOutOfRangeException`:** The radius is negative, or the number of sides isn't from 3 to 128.
 
 ### DrawLine
 
@@ -77,11 +79,13 @@ Fills a circle.
 
 | Parameter | |
 |---|---|
-| `segments` | How many sides it has, at most 128, or null to choose from its radius, which suits a circle drawn at that size. One magnified by a camera or a scaler may want more. |
+| `segments` | How many sides it has, from 3 to 128, or null to choose from its radius, which suits a circle drawn at that size. One magnified by a camera or a scaler may want more. |
 | `spriteBatch` | The batch to draw into. |
 | `center` | The circle's center. |
 | `radius` | The circle's radius. |
 | `color` | The circle's color. |
+
+**Throws `ArgumentOutOfRangeException`:** The radius is negative, or the number of sides isn't from 3 to 128.
 
 ### FillPolygon
 

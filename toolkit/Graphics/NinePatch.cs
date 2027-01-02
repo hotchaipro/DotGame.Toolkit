@@ -259,21 +259,6 @@ public sealed class NinePatch
     public ThicknessInt Outset => this._outset;
 
     /// <summary>
-    /// Draws the nine-patch stretched to fill the specified bounds.
-    /// </summary>
-    /// <param name="spriteBatch">
-    /// An active <see cref="SpriteBatch"/> (within the scope from <see cref="SpriteBatch.Begin()"/>).
-    /// </param>
-    /// <param name="bounds">
-    /// The logical destination rectangle, which need not be whole pixels. The texture is drawn
-    /// expanded by <see cref="Outset"/>.
-    /// </param>
-    public void Draw(
-        SpriteBatch spriteBatch,
-        Rectangle bounds)
-        => this.Draw(spriteBatch, bounds, Color.White);
-
-    /// <summary>
     /// Draws the nine-patch stretched to fill the specified bounds, which need not be whole
     /// pixels, as if drawn at a scale.
     /// </summary>

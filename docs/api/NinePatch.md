@@ -78,19 +78,6 @@ Gets the texture source backing this nine-patch.
 ### Draw
 
 ```csharp
-public void Draw(SpriteBatch spriteBatch, Rectangle bounds)
-```
-
-Types: [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md), [`Rectangle`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Rectangle.md)
-
-Draws the nine-patch stretched to fill the specified bounds.
-
-| Parameter | |
-|---|---|
-| `spriteBatch` | An active [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md) (within the scope from [`SpriteBatch.Begin`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md#begin)). |
-| `bounds` | The logical destination rectangle, which need not be whole pixels. The texture is drawn expanded by [`Outset`](#outset). |
-
-```csharp
 public void Draw(SpriteBatch spriteBatch, Rectangle bounds, Color color, float scale = 1f)
 ```
 

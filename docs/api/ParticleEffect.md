@@ -12,7 +12,7 @@ What a particle effect looks like and how it behaves: how particles are drawn, h
 
 ## Remarks
 
-An effect is immutable data, like a theme: define it once (in the game's theme, for example), share it, and make variants with `with`.
+An effect is immutable data, like a theme: define it once (in the game's theme, for example), share it, and make variants with `with`. Effects with the same values are equal, their bursts compared one by one.
 
 Angles are in degrees, clockwise from the right (screen Y points down), so a [`DirectionDegrees`](#directiondegrees) of 90 is straight down. Times are in seconds, distances in pixels. Ranges are sampled per particle when it starts.
 
@@ -51,12 +51,12 @@ How particles blend with what's behind them. Applied to their color before the r
 ### Bursts
 
 ```csharp
-public ParticleBurst[] Bursts { get; init; }
+public IReadOnlyList<ParticleBurst> Bursts { get; init; }
 ```
 
 Types: [`ParticleBurst`](ParticleBurst.md)
 
-Bursts of particles at times in an emitter's run.
+Bursts of particles at times in an emitter's run, in any order. The list is copied, so changing the one it was given later doesn't change the effect.
 
 ### Capacity
 
@@ -76,10 +76,10 @@ Types: [`ParticleColor`](ParticleColor.md)
 
 The particles' starting color.
 
-### ColorEase
+### ColorEasing
 
 ```csharp
-public Easing? ColorEase { get; init; }
+public Easing? ColorEasing { get; init; }
 ```
 
 Types: [`Easing`](Easing.md)
@@ -130,13 +130,13 @@ Types: [`ParticleColor`](ParticleColor.md)
 
 The color particles change to by the end of their lives, sampled separately; null keeps their starting color.
 
-### Flip
+### Flutter
 
 ```csharp
-public ParticleFlip? Flip { get; init; }
+public ParticleFlutter? Flutter { get; init; }
 ```
 
-Types: [`ParticleFlip`](ParticleFlip.md)
+Types: [`ParticleFlutter`](ParticleFlutter.md)
 
 A flutter, as of paper turning over; null for none.
 

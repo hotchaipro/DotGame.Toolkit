@@ -62,11 +62,11 @@ public sealed class SpriteFontTests
     }
 
     [Fact]
-    public void MeasureString_CodePoint_IsOneCharactersAdvance()
+    public void MeasureCharacter_IsOneCharactersAdvance()
     {
         var font = new TestFonts().Glyph('A', advance: 12).Build();
 
-        var size = font.MeasureString('A', tracking: 3);
+        var size = font.MeasureCharacter('A', tracking: 3);
 
         Assert.Equal(15, size.X);
         Assert.Equal(TestFonts.LineHeight, size.Y);

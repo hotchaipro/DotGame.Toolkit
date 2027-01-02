@@ -23,7 +23,7 @@ in its own objects. The types are in `DotGame.Toolkit.Particles`, under
 4. **No global state.** Behaviors and easings are referenced as objects, not looked up by name.
 5. **Open where games differ, shared where they don't.** A game customizes how particles move (an
    `IParticleBehavior`) and how they look (a `ParticleRenderer` subclass). The system does everything in
-   between: emission, motion, curves over life, color changes, sway, flip, and blending.
+   between: emission, motion, curves over life, color changes, sway, flutter, and blending.
 
 ## The types
 
@@ -72,7 +72,7 @@ await particles.WhenEmptyAsync();
 Supporting value types: `FloatRange` (a range sampled per particle; a `float` or a `(min, max)` tuple
 converts to one), `EmitShape` (`Point`, `Circle`, `Ring`, `Rectangle`, `Line`), `ParticleColor`
 (`Constant`, `Between`, `Palette`; a `Color` converts to one), `ParticleCurve` and `ParticleCurveKey`,
-`ParticleBurst`, `ParticleSway`, `ParticleFlip`, `ParticleOverrides` (per-burst changes),
+`ParticleBurst`, `ParticleSway`, `ParticleFlutter`, `ParticleOverrides` (per-burst changes),
 `ParticleSpawn` (one placed particle), `Particle` (simulation state, for behaviors), and
 `ParticleDrawState` (final drawn state, for renderers).
 
@@ -87,9 +87,9 @@ A `ParticleEffect` is a sealed record with `init` properties, in groups:
   `RateOverDuration` (a multiplier curve over `DurationSeconds`), `Bursts` (counts at times in the
   emitter's run), `DurationSeconds` (null runs until stopped), and `DelaySeconds`.
 - **Start:** `Shape`, `ShapeScalesWithEmitter`, `Speed`, `DirectionDegrees`, `Scale`, `ScaleX`, `ScaleY`,
-  `RotationDegrees`, `SpinDegrees`, `AlignToVelocity`, `Color`, `EndColor`, `ColorEase`, and `Opacity`.
-- **Motion:** `Gravity`, `Drag` (per axis, the fraction of speed lost per second), `Sway`, and `Flip` (a
-  flutter, as of paper turning over).
+  `RotationDegrees`, `SpinDegrees`, `AlignToVelocity`, `Color`, `EndColor`, `ColorEasing`, and `Opacity`.
+- **Motion:** `Gravity`, `Drag` (per axis, the fraction of speed lost per second), `Sway`, and `Flutter`
+  (as of paper turning over).
 - **Over life:** `ScaleOverLife` and `OpacityOverLife`, multiplier curves from 0 to 1 of a particle's
   life.
 - **Custom code:** `Behavior`.
@@ -99,7 +99,7 @@ pixels. Times are float seconds rather than `TimeSpan`s, because effects are aut
 `LifetimeSeconds = (0.5f, 1)` reads better than two `TimeSpan`s. `Update` itself takes a `TimeSpan`, so
 `this.Time.Delta` passes straight in.
 
-Curves and eases are objects. `ParticleCurveKey.Ease` and `ColorEase` take the toolkit's `Easing`
+Curves and easings are objects. `ParticleCurveKey.Easing` and `ColorEasing` take the toolkit's `Easing`
 (`Easing.CubicOut` and the rest, in `DotGame.Toolkit.Animation`), which keeps an effect pure data that can
 be compared and shared, and games use the same easings for their own tweens.
 
@@ -127,8 +127,7 @@ public void Reserve();
 public void ReleaseReserved();
 
 public void Update(TimeSpan elapsed);
-public void Draw(SpriteBatch spriteBatch);
-public void Draw(SpriteBatch spriteBatch, Color color);
+public void Draw(SpriteBatch spriteBatch, Color? tint = null);
 ```
 
 - `Burst(area, ...)` emits anywhere in a rectangle, unless the overrides give a shape.
@@ -141,7 +140,7 @@ public void Draw(SpriteBatch spriteBatch, Color color);
   through `Update` or `Clear`, so a system that's no longer updated never completes it; the token covers
   that case, as when a scene that stops updating the system leaves. Its continuation runs after the
   update that emptied the system, not in the middle of it.
-- `Draw(spriteBatch, color)` tints every particle: `Color.White` leaves them unchanged, and
+- `Draw`'s `tint` multiplies every particle's color: none leaves them unchanged, and
   `Color.White * 0.5f` fades the whole system to half opacity. There are no `Opacity` or `IsVisible`
   properties, because both would be state the caller already owns: pass a tint, or don't call `Draw`.
 
@@ -167,7 +166,7 @@ approach a top speed of gravity divided by drag (a falling leaf's).
 
 **Values over life are computed from age at draw time.** A particle's simulation state
 ([`Particle`](../../toolkit/Particles/Particle.cs)) holds its starting scale, rotation, spin, colors,
-opacity, sway, and flip. The curves, spin, sway, flip, and color change are evaluated from its age when
+opacity, sway, and flutter. The curves, spin, sway, flutter, and color change are evaluated from its age when
 it's drawn, so they're exact at any frame rate too and cost nothing for particles that aren't drawn.
 
 ### Emission
@@ -258,7 +257,7 @@ for a particle:
 | Member | Meaning |
 |---|---|
 | `Position` | In the system's space, after sway |
-| `Scale` | After `ScaleOverLife` and flip |
+| `Scale` | After `ScaleOverLife` and flutter |
 | `Rotation` | After spin, and from the velocity's direction with `AlignToVelocity` |
 | `Color` | Premultiplied, after the color change, opacity, the `Draw` tint, and blend |
 | `Velocity` | Pixels per second |
@@ -275,7 +274,9 @@ The contract:
   transparent.
 - **Blending is applied before the renderer sees the color.** For `ParticleBlend.Additive`, the color's
   alpha is 0 (premultiplied additive), so every renderer blends correctly without knowing about blend
-  modes, and an effect's blend works with any renderer.
+  modes, and an effect's blend works with any renderer. `ParticleBlend` has only the two modes that alpha
+  alone can tell apart: the framework's other `BlendMode`s need a batch of their own, and the caller owns
+  the batch.
 - **`Variant`, not a texture index.** A stored frame index would mean something only to texture
   renderers. A random number fixed for each particle's life lets any renderer make a stable choice:
   `AnyOf` draws `textures[Variant % count]`, and a text renderer could pick a word.
@@ -479,7 +480,7 @@ are internal `Resolve` helpers tested the same way, with regions that have a siz
 tests cover frame-rate independence (the same positions under gravity and drag, and the same emitted
 counts, at several frame rates), moving emitters and `RatePerDistance`, emission budgets, bursts, delay and duration, capacity
 and overflow with draw order after wraparound, `Bounds`, `Clear` and `WhenEmptyAsync`, the draw states
-(sway, scale, flip, rotation, color, additive alpha, a stable `Variant`, `Custom`), the built-in
+(sway, scale, flutter, rotation, color, additive alpha, a stable `Variant`, `Custom`), the built-in
 renderers including trim parity for pivots, curve and argument validation, and
 `ParticleSystemTests.SteadyState_AllocatesNothing`, which checks that after a warm-up, cycles of
 emitters, bursts with per-burst colors, placed spawns, and the system emptying allocate 0 bytes.

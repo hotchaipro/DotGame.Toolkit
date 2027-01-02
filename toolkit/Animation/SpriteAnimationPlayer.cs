@@ -240,19 +240,20 @@ public sealed class SpriteAnimationPlayer
     /// finishes. Call once per frame.
     /// </summary>
     /// <param name="elapsed">The game time since the last update.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The time is negative.</exception>
     public void Update(
         TimeSpan elapsed)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan(elapsed, TimeSpan.Zero);
+
         if ((!this.IsPlaying) || (this._animation is null))
         {
             return;
         }
 
-        long delta = (elapsed <= TimeSpan.Zero)
-            ? 0
-            : (this._speed == 1)
-                ? elapsed.Ticks
-                : (long)(elapsed.Ticks * (double)this._speed);
+        long delta = (this._speed == 1)
+            ? elapsed.Ticks
+            : (long)(elapsed.Ticks * (double)this._speed);
 
         for (int plays = 0; plays < MaxChainedPlaysPerUpdate; plays++)
         {

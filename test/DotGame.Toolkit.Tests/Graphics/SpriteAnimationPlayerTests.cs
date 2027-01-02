@@ -660,6 +660,16 @@ public sealed class SpriteAnimationPlayerTests
     }
 
     [Fact]
+    public void Update_RejectsANegativeTime_PlayingOrNot()
+    {
+        var player = new SpriteAnimationPlayer(this._run);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => player.Update(Ms(-1)));
+        player.Stop();
+        Assert.Throws<ArgumentOutOfRangeException>(() => player.Update(Ms(-1)));
+    }
+
+    [Fact]
     public void Time_RejectsNegativeValues()
     {
         var player = new SpriteAnimationPlayer(this._run);

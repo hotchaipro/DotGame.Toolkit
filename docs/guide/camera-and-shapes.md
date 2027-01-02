@@ -77,7 +77,7 @@ private void DrawShapes(SpriteBatch spriteBatch)
 ```
 
 `DrawPolygon` and `FillPolygon` take a list of points, and `FillPolygon` handles a convex shape. Circles
-choose how many segments to use from their radius unless you say.
+choose how many segments to use from their radius unless you say, from 3 to 128.
 
 A rectangle or a line costs what a sprite does, and a circle about one sprite for each side: 20 at a radius
 of 40, and twice that for an outline. They're fine by the dozen, but for hundreds of circles, draw a circle

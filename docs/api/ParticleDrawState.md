@@ -70,7 +70,7 @@ Its rotation, after its spin, and from the direction of its velocity with [`Part
 public Vector2 Scale { get; }
 ```
 
-Its scale, after [`ParticleEffect.ScaleOverLife`](ParticleEffect.md#scaleoverlife) and its flip.
+Its scale, after [`ParticleEffect.ScaleOverLife`](ParticleEffect.md#scaleoverlife) and its flutter.
 
 ### Variant
 

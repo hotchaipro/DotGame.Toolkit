@@ -1,5 +1,8 @@
 // Copyright (c) 2026 Hot Chai Games LLC. Licensed under the MIT License.
 
+using System;
+using System.Collections;
+using System.Collections.Generic;
 using Vector2 = System.Numerics.Vector2;
 
 namespace DotGame.Toolkit.Particles;
@@ -12,7 +15,8 @@ namespace DotGame.Toolkit.Particles;
 /// <remarks>
 /// <para>
 /// An effect is immutable data, like a theme: define it once (in the game's theme, for
-/// example), share it, and make variants with <c>with</c>.
+/// example), share it, and make variants with <c>with</c>. Effects with the same values are equal,
+/// their bursts compared one by one.
 /// </para>
 /// <para>
 /// Angles are in degrees, clockwise from the right (screen Y points down), so a
@@ -26,6 +30,8 @@ namespace DotGame.Toolkit.Particles;
 /// </remarks>
 public sealed record ParticleEffect
 {
+    private readonly BurstList _bursts = BurstList.Empty;
+
     // Appearance
 
     /// <summary>
@@ -72,9 +78,19 @@ public sealed record ParticleEffect
     public ParticleCurve RateOverDuration { get; init; } = ParticleCurve.One;
 
     /// <summary>
-    /// Bursts of particles at times in an emitter's run.
+    /// Bursts of particles at times in an emitter's run, in any order. The list is copied, so changing
+    /// the one it was given later doesn't change the effect.
     /// </summary>
-    public ParticleBurst[] Bursts { get; init; } = [];
+    public IReadOnlyList<ParticleBurst> Bursts
+    {
+        get => this._bursts;
+        init
+        {
+            ArgumentNullException.ThrowIfNull(value);
+
+            this._bursts = BurstList.CopyOf(value);
+        }
+    }
 
     /// <summary>
     /// How long an emitter runs, in seconds, after which it stops; null runs until it's stopped.
@@ -156,7 +172,7 @@ public sealed record ParticleEffect
     /// <summary>
     /// How particles change from <see cref="Color"/> to <see cref="EndColor"/>; linearly when null.
     /// </summary>
-    public Easing? ColorEase { get; init; }
+    public Easing? ColorEasing { get; init; }
 
     /// <summary>
     /// The particles' starting opacity.
@@ -185,7 +201,7 @@ public sealed record ParticleEffect
     /// <summary>
     /// A flutter, as of paper turning over; null for none.
     /// </summary>
-    public ParticleFlip? Flip { get; init; }
+    public ParticleFlutter? Flutter { get; init; }
 
     // Over life
 
@@ -206,4 +222,73 @@ public sealed record ParticleEffect
     /// none.
     /// </summary>
     public IParticleBehavior? Behavior { get; init; }
+
+    // NOTE: Its own equality is what makes the record's compare bursts by their contents, with no
+    // list of every property to keep up
+    private sealed class BurstList : IReadOnlyList<ParticleBurst>, IEquatable<BurstList>
+    {
+        private readonly ParticleBurst[] _items;
+
+        private BurstList(
+            ParticleBurst[] items)
+        {
+            this._items = items;
+        }
+
+        public static BurstList Empty { get; } = new BurstList([]);
+
+        public int Count => this._items.Length;
+
+        public ParticleBurst this[int index] => this._items[index];
+
+        public static BurstList CopyOf(
+            IReadOnlyList<ParticleBurst> bursts)
+        {
+            if (bursts is BurstList copied)
+            {
+                return copied;
+            }
+
+            var items = new ParticleBurst[bursts.Count];
+            for (int i = 0; i < items.Length; i++)
+            {
+                items[i] = bursts[i];
+            }
+
+            return new BurstList(items);
+        }
+
+        public bool Equals(
+            BurstList? other)
+        {
+            return (other is not null) && this._items.AsSpan().SequenceEqual(other._items);
+        }
+
+        public override bool Equals(
+            object? obj)
+        {
+            return this.Equals(obj as BurstList);
+        }
+
+        public override int GetHashCode()
+        {
+            var hash = new HashCode();
+            foreach (var burst in this._items)
+            {
+                hash.Add(burst);
+            }
+
+            return hash.ToHashCode();
+        }
+
+        public IEnumerator<ParticleBurst> GetEnumerator()
+        {
+            return ((IEnumerable<ParticleBurst>)this._items).GetEnumerator();
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return this.GetEnumerator();
+        }
+    }
 }

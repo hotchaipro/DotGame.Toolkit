@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using DotGame.Framework;
 using DotGame.Framework.Content;
+using DotGame.Toolkit.Animation;
 using DotGame.Toolkit.Graphics;
 using Xunit;
 
@@ -321,7 +322,7 @@ public sealed class TextureAtlasTests
         var atlas = await content.Service.LoadAsync<TextureAtlas>("ui");
         var batch = new RecordingBatch();
 
-        NinePatch.FromRegion(atlas.GetRegion("panel")).Draw(batch.Batch, new RectangleInt(0, 0, 90, 90));
+        NinePatch.FromRegion(atlas.GetRegion("panel")).Draw(batch.Batch, new RectangleInt(0, 0, 90, 90), Color.White);
 
         // Drawn at its density of 2: out by half its outset of 5, with half its trim of 10, 8, 10
         // and 12 back in from there
@@ -397,7 +398,7 @@ public sealed class TextureAtlasTests
     }
 
     [Fact]
-    public async Task Atlas_Dispose_DisposesEveryPage_AndForgetsItsRegions()
+    public async Task Atlas_Dispose_DisposesEveryPage_AndRefusesItsRegions()
     {
         var content = ContentWithAtlas("ui", TwoPages);
         var atlas = await content.Service.LoadAsync<TextureAtlas>("ui");
@@ -408,7 +409,12 @@ public sealed class TextureAtlasTests
         Assert.True(((IContent)atlas).IsDisposed);
         Assert.True(content.Textures["ui_0"].IsDisposed);
         Assert.True(content.Textures["ui_1"].IsDisposed);
-        Assert.Empty(atlas.RegionNames);
+        Assert.Throws<ObjectDisposedException>(() => atlas.GetRegion("button"));
+        Assert.Throws<ObjectDisposedException>(() => atlas.TryGetRegion("button", out _));
+        Assert.Throws<ObjectDisposedException>(() => atlas.RegionNames);
+
+        // Not that the animation's pictures are missing
+        Assert.Throws<ObjectDisposedException>(() => atlas.GetAnimationFrames("button"));
     }
 
     [Fact]

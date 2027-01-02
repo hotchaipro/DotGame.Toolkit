@@ -10,7 +10,7 @@ using DotGame.Framework.Graphics;
 namespace DotGame.Toolkit.Graphics;
 
 /// <summary>Loads texture atlases from content. <c>InitializeToolkit</c> registers it.</summary>
-public sealed class TextureAtlasLoader : IContentLoader<TextureAtlas>
+internal sealed class TextureAtlasLoader : IContentLoader<TextureAtlas>
 {
     private readonly ContentService _contentService;
 
@@ -83,11 +83,13 @@ public sealed class TextureAtlasLoader : IContentLoader<TextureAtlas>
                     new TextureRegion(
                         pageSource,
                         region.Source,
-                        region.Frame,
-                        region.Borders,
-                        region.Outset,
-                        region.Density,
-                        region.Pivot ?? System.Numerics.Vector2.Zero));
+                        region.Frame)
+                    {
+                        Borders = region.Borders,
+                        Outset = region.Outset,
+                        Density = region.Density,
+                        Pivot = region.Pivot ?? System.Numerics.Vector2.Zero,
+                    });
             }
         }
 

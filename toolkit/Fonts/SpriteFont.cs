@@ -226,7 +226,7 @@ public sealed class SpriteFont : IContent
     /// <summary>
     /// Gets the size of each of the font's atlas pages, in texels.
     /// </summary>
-    public Vector2 TextureSize
+    internal Vector2 TextureSize
     {
         get;
     }
@@ -234,7 +234,7 @@ public sealed class SpriteFont : IContent
     /// <summary>
     /// Gets the font's atlas pages.
     /// </summary>
-    public IReadOnlyList<Texture> Pages => this._textures;
+    internal IReadOnlyList<Texture> Pages => this._textures;
 
     /// <summary>
     /// Gets the width of the range of distances encoded in the distance field, in atlas texels, or
@@ -315,15 +315,15 @@ public sealed class SpriteFont : IContent
     }
 
     /// <summary>
-    /// Measures the advance width and line height of a single code point.
+    /// Measures the advance width and line height of a single character.
     /// </summary>
     /// <param name="tracking">
     /// The additional spacing applied after each character, in unscaled font units. Zero
     /// uses the spacing defined by the font; positive values loosen it and negative values
     /// tighten it. This is uniform spacing, unlike the pair-specific adjustment of kerning.
     /// </param>
-    /// <param name="codePoint">The character.</param>
-    public Vector2 MeasureString(
+    /// <param name="codePoint">The character's Unicode code point, which a <c>char</c> converts to.</param>
+    public Vector2 MeasureCharacter(
         int codePoint,
         float tracking = 0)
     {

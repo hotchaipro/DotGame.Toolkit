@@ -329,7 +329,7 @@ public sealed class SpriteFontDrawTests
     {
         var font = new TestFonts().Glyph(codePoint, advance: 9).Build();
 
-        Assert.Equal(9, font.MeasureString(codePoint).X);
+        Assert.Equal(9, font.MeasureCharacter(codePoint).X);
         Assert.Equal(9, font.MeasureString(char.ConvertFromUtf32(codePoint)).X);
         Assert.Single(Draw(font, char.ConvertFromUtf32(codePoint)));
     }
@@ -453,7 +453,7 @@ public sealed class SpriteFontDrawTests
         var font = new TestFonts().Glyphs("AB", advance: 10).Build();
         var attributes = new RecordingAttributes();
 
-        new RecordingBatch().Batch.DrawString(font, "AB", attributes, CharacterCursor.Start, Vector2.Zero, Color.White);
+        new RecordingBatch().Batch.DrawString(font, "AB", Vector2.Zero, Color.White, attributes);
 
         Assert.Equal([5f, 15f], attributes.Cursors.Select(c => c.X));
     }
@@ -467,7 +467,7 @@ public sealed class SpriteFontDrawTests
         var effects = new TextEffects { Underlays = [TextUnderlay.Outline(Color.Blue, 1)] };
 
         plain.Batch.DrawString(font, "A", new Vector2(100, 200), Color.Red, effects: effects);
-        moved.Batch.DrawString(font, "A", new MovedAttributes(new Vector2(3, -4), default), CharacterCursor.Start, new Vector2(100, 200), Color.Red, effects: effects);
+        moved.Batch.DrawString(font, "A", new Vector2(100, 200), Color.Red, new MovedAttributes(new Vector2(3, -4), default), effects: effects);
 
         Assert.Equal(2, moved.Calls.Count);
         for (int i = 0; i < 2; i++)
@@ -486,9 +486,9 @@ public sealed class SpriteFontDrawTests
         var moved = new RecordingBatch();
 
         // Twice the size and a quarter turn: 3 along the text is 6 down the screen
-        still.Batch.DrawString(font, "A", new MovedAttributes(new Vector2(0.001f, 0), default), CharacterCursor.Start, Vector2.Zero, Color.White,
+        still.Batch.DrawString(font, "A", Vector2.Zero, Color.White, new MovedAttributes(new Vector2(0.001f, 0), default),
             rotation: Angle.FromDegrees(90), scale: new Vector2(2));
-        moved.Batch.DrawString(font, "A", new MovedAttributes(new Vector2(3.001f, 0), default), CharacterCursor.Start, Vector2.Zero, Color.White,
+        moved.Batch.DrawString(font, "A", Vector2.Zero, Color.White, new MovedAttributes(new Vector2(3.001f, 0), default),
             rotation: Angle.FromDegrees(90), scale: new Vector2(2));
 
         var from = Assert.Single(still.Calls);
@@ -503,7 +503,7 @@ public sealed class SpriteFontDrawTests
         var font = new TestFonts().Glyphs("A", advance: 10).Build();
         var batch = new RecordingBatch();
 
-        batch.Batch.DrawString(font, "A", new MovedAttributes(Vector2.Zero, Angle.FromDegrees(30)), CharacterCursor.Start, new Vector2(100, 200), Color.White);
+        batch.Batch.DrawString(font, "A", new Vector2(100, 200), Color.White, new MovedAttributes(Vector2.Zero, Angle.FromDegrees(30)));
 
         var call = Assert.Single(batch.Calls);
         Assert.Equal(30, call.Rotation.Degrees, 3);
@@ -595,7 +595,7 @@ public sealed class SpriteFontDrawTests
         var batch = new RecordingBatch();
         var attributes = new RecordingAttributes(c => (c.GlyphIndex == 1) ? Color.Green : null);
 
-        batch.Batch.DrawString(font, "AB", attributes, CharacterCursor.Start, Vector2.Zero, Color.White, effects: TwoColors);
+        batch.Batch.DrawString(font, "AB", Vector2.Zero, Color.White, attributes, effects: TwoColors);
 
         Assert.Equal(Color.Green, Assert.Single(batch.Calls).Color);
         Assert.NotEmpty(batch.Triangles);
@@ -609,7 +609,7 @@ public sealed class SpriteFontDrawTests
         var moved = new RecordingBatch();
 
         plain.Batch.DrawString(font, "A", Vector2.Zero, Color.White, effects: TwoColors);
-        moved.Batch.DrawString(font, "A", new MovedAttributes(new Vector2(7, 9), default), CharacterCursor.Start, Vector2.Zero, Color.White, effects: TwoColors);
+        moved.Batch.DrawString(font, "A", Vector2.Zero, Color.White, new MovedAttributes(new Vector2(7, 9), default), effects: TwoColors);
 
         Assert.Equal(plain.Triangles.Count, moved.Triangles.Count);
         for (int i = 0; i < plain.Triangles.Count; i++)
@@ -869,8 +869,8 @@ public sealed class SpriteFontDrawTests
         var moved = new RecordingBatch();
         var effects = new TextEffects { Sheen = new TextSheen(Color.White, 5, 4) };
 
-        still.Batch.DrawString(font, "A", new RecordingAttributes(_ => Color.Green), CharacterCursor.Start, Vector2.Zero, Color.Red, effects: effects);
-        moved.Batch.DrawString(font, "A", new MovedAttributes(new Vector2(7, 9), default), CharacterCursor.Start, Vector2.Zero, Color.Red, effects: effects);
+        still.Batch.DrawString(font, "A", Vector2.Zero, Color.Red, new RecordingAttributes(_ => Color.Green), effects: effects);
+        moved.Batch.DrawString(font, "A", Vector2.Zero, Color.Red, new MovedAttributes(new Vector2(7, 9), default), effects: effects);
 
         Assert.Contains(Corners(still), c => c.Color == Color.Green);
         Assert.DoesNotContain(Corners(still), c => c.Color == Color.Red);
@@ -904,10 +904,38 @@ public sealed class SpriteFontDrawTests
         var font = new TestFonts().Glyphs("AB").Glyph(0x1F600).Build();
         var attributes = new RecordingAttributes();
 
-        new RecordingBatch().Batch.DrawString(font, "A\U0001F600B", attributes, CharacterCursor.Start, Vector2.Zero, Color.White);
+        new RecordingBatch().Batch.DrawString(font, "A\U0001F600B", Vector2.Zero, Color.White, attributes);
 
         Assert.Equal([0, 1, 3], attributes.Cursors.Select(c => c.CharIndex));
         Assert.Equal([0, 1, 2], attributes.Cursors.Select(c => c.GlyphIndex));
+    }
+
+    [Fact]
+    public void Attributes_WithNoCursorOffset_StartAtTheTextsStart()
+    {
+        var font = new TestFonts().Glyphs("AB").Build();
+        var fromText = new RecordingAttributes();
+        var fromBuilder = new RecordingAttributes();
+
+        new RecordingBatch().Batch.DrawString(font, "AB", Vector2.Zero, Color.White, fromText);
+        new RecordingBatch().Batch.DrawString(font, new StringBuilder("AB"), Vector2.Zero, Color.White, fromBuilder);
+
+        Assert.Equal([0, 1], fromText.Cursors.Select(c => c.CharIndex));
+        Assert.Equal([0, 1], fromBuilder.Cursors.Select(c => c.CharIndex));
+    }
+
+    // The attributes are where the other overload takes the opacity, so a number there must stay one
+    [Fact]
+    public void OpacityAfterTheColor_IsntTakenForAttributes()
+    {
+        var font = new TestFonts().Glyphs("A").Build();
+        var batch = new RecordingBatch();
+
+        batch.Batch.DrawString(font, "A", Vector2.Zero, Color.White, 0.5f);
+        batch.Batch.DrawString(font, "A", Vector2.Zero, Color.White, 1);
+
+        Assert.Equal(Color.White * 0.5f, batch.Calls[0].Color);
+        Assert.Equal(Color.White, batch.Calls[1].Color);
     }
 
     [Fact]
@@ -916,7 +944,7 @@ public sealed class SpriteFontDrawTests
         var font = new TestFonts().Glyphs("AB").Build();
         var attributes = new RecordingAttributes();
 
-        new RecordingBatch().Batch.DrawString(font, "AB", attributes, new CharacterCursor(10, 7), Vector2.Zero, Color.White);
+        new RecordingBatch().Batch.DrawString(font, "AB", Vector2.Zero, Color.White, attributes, cursorOffset: new CharacterCursor(10, 7));
 
         Assert.Equal([10, 11], attributes.Cursors.Select(c => c.CharIndex));
         Assert.Equal([7, 8], attributes.Cursors.Select(c => c.GlyphIndex));
@@ -930,7 +958,7 @@ public sealed class SpriteFontDrawTests
         var attributes = new RecordingAttributes();
 
         // A blank, a line feed and a missing character
-        new RecordingBatch().Batch.DrawString(font, "A \néB", attributes, CharacterCursor.Start, Vector2.Zero, Color.White);
+        new RecordingBatch().Batch.DrawString(font, "A \néB", Vector2.Zero, Color.White, attributes);
 
         Assert.Equal([0, 4], attributes.Cursors.Select(c => c.CharIndex));
     }
@@ -943,7 +971,7 @@ public sealed class SpriteFontDrawTests
         var attributes = new RecordingAttributes(cursor => cursor.CharIndex == 1 ? Color.Green : null);
         var effects = new TextEffects { Underlays = [TextUnderlay.Outline(Color.Blue, 1)] };
 
-        batch.Batch.DrawString(font, "AB", attributes, CharacterCursor.Start, Vector2.Zero, Color.Red, opacity: 0.5f, effects: effects);
+        batch.Batch.DrawString(font, "AB", Vector2.Zero, Color.Red, attributes, opacity: 0.5f, effects: effects);
 
         Assert.Equal(
             new[] { Color.Blue * 0.5f, Color.Blue * 0.5f, Color.Red * 0.5f, Color.Green * 0.5f },
@@ -957,7 +985,7 @@ public sealed class SpriteFontDrawTests
         var attributes = new RecordingAttributes();
         var effects = new TextEffects { Underlays = [TextUnderlay.Outline(Color.Blue, 1)] };
 
-        new RecordingBatch().Batch.DrawString(font, "AB", attributes, new CharacterCursor(5, 5), Vector2.Zero, Color.White, effects: effects);
+        new RecordingBatch().Batch.DrawString(font, "AB", Vector2.Zero, Color.White, attributes, effects: effects, cursorOffset: new CharacterCursor(5, 5));
 
         Assert.Equal([5, 6, 5, 6], attributes.Cursors.Select(c => c.CharIndex));
     }
@@ -968,7 +996,7 @@ public sealed class SpriteFontDrawTests
         var font = new TestFonts().Glyphs("A").Build();
         var batch = new RecordingBatch();
 
-        batch.Batch.DrawString(font, "A", default(DefaultCharacterAttributes), CharacterCursor.Start, Vector2.Zero, Color.Red);
+        batch.Batch.DrawString(font, "A", Vector2.Zero, Color.Red, default(DefaultCharacterAttributes));
 
         Assert.Equal(Color.Red, Assert.Single(batch.Calls).Color);
     }
@@ -1008,7 +1036,7 @@ public sealed class SpriteFontDrawTests
         var builder = Builder("A", "B", "A");
         var attributes = new RecordingAttributes();
 
-        new RecordingBatch().Batch.DrawString(font, builder, attributes, new CharacterCursor(2, 2), Vector2.Zero, Color.White);
+        new RecordingBatch().Batch.DrawString(font, builder, Vector2.Zero, Color.White, attributes, cursorOffset: new CharacterCursor(2, 2));
 
         Assert.Equal([2, 3, 4], attributes.Cursors.Select(c => c.CharIndex));
     }
@@ -1082,7 +1110,7 @@ public sealed class SpriteFontDrawTests
         var font = new TestFonts().Glyphs("A?").Glyph(0x1F600).Build();
         var attributes = new RecordingAttributes();
 
-        new RecordingBatch().Batch.DrawString(font, BuilderSplittingAPair(), attributes, CharacterCursor.Start, Vector2.Zero, Color.White);
+        new RecordingBatch().Batch.DrawString(font, BuilderSplittingAPair(), Vector2.Zero, Color.White, attributes);
 
         Assert.Equal([0, 1, 3], attributes.Cursors.Select(c => c.CharIndex));
         Assert.Equal([0, 1, 2], attributes.Cursors.Select(c => c.GlyphIndex));
@@ -1113,7 +1141,7 @@ public sealed class SpriteFontDrawTests
         var font = new TestFonts().Glyphs("A?").Build();
         var attributes = new RecordingAttributes();
 
-        new RecordingBatch().Batch.DrawString(font, "\uD83DA", attributes, CharacterCursor.Start, Vector2.Zero, Color.White);
+        new RecordingBatch().Batch.DrawString(font, "\uD83DA", Vector2.Zero, Color.White, attributes);
 
         Assert.Equal([0, 1], attributes.Cursors.Select(c => c.CharIndex));
     }
@@ -1138,13 +1166,13 @@ public sealed class SpriteFontDrawTests
     }
 
     [Fact]
-    public void MeasureString_CodePoint_OfAMissingCharacter()
+    public void MeasureCharacter_OfAMissingCharacter()
     {
         var withDefault = new TestFonts().Glyph('?', advance: 7).Build();
         var without = new TestFonts().Glyphs("A").Build();
 
-        Assert.Equal(new Vector2(7, TestFonts.LineHeight), withDefault.MeasureString(0x00E9));
-        Assert.Equal(new Vector2(0, TestFonts.LineHeight), without.MeasureString(0x00E9));
+        Assert.Equal(new Vector2(7, TestFonts.LineHeight), withDefault.MeasureCharacter(0x00E9));
+        Assert.Equal(new Vector2(0, TestFonts.LineHeight), without.MeasureCharacter(0x00E9));
     }
 
     [Fact]
@@ -1342,7 +1370,7 @@ public sealed class SpriteFontDrawTests
         var attributes = new RecordingAttributes(_ => Color.Green);
         var effects = new TextEffects { Underlays = [TextUnderlay.Outline(Color.Black, 1) with { Gradient = new TextGradient(Color.Red, Color.Blue) }] };
 
-        batch.Batch.DrawString(font, "A", attributes, CharacterCursor.Start, Vector2.Zero, Color.White, opacity: 0.5f, effects: effects);
+        batch.Batch.DrawString(font, "A", Vector2.Zero, Color.White, attributes, opacity: 0.5f, effects: effects);
 
         // The face takes the character's color; the underlay keeps its gradient, faded
         Assert.Equal(Color.Green * 0.5f, Assert.Single(batch.Calls).Color);

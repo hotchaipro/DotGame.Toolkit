@@ -48,7 +48,7 @@ public sealed class NinePatchTests
         int height)
     {
         var batch = new RecordingBatch();
-        patch.Draw(batch.Batch, new RectangleInt(x, y, width, height));
+        patch.Draw(batch.Batch, new RectangleInt(x, y, width, height), Color.White);
         return batch.Calls;
     }
 
@@ -265,7 +265,7 @@ public sealed class NinePatchTests
     {
         var patch = new NinePatch(Untrimmed(), new ThicknessInt(10));
 
-        Assert.Throws<ArgumentNullException>(() => patch.Draw(null!, default));
+        Assert.Throws<ArgumentNullException>(() => patch.Draw(null!, default, Color.White));
     }
 
     [Fact]
@@ -342,7 +342,7 @@ public sealed class NinePatchTests
         float capScale)
     {
         // Kept at twice its size: its 40-pixel borders are drawn 20, times the scale
-        var source = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 200, 200), density: 2);
+        var source = new TextureRegion(Page.AsSource(), new RectangleInt(0, 0, 200, 200)) { Density = 2 };
         var patch = new NinePatch(source, new ThicknessInt(40), new ThicknessInt(8));
         var batch = new RecordingBatch();
 
@@ -659,9 +659,10 @@ public sealed class NinePatchTests
         var region = new TextureRegion(
             Page.AsSource(),
             new RectangleInt(0, 0, 100, 100),
-            new RectangleInt(0, 0, 100, 100),
-            borders: null,
-            outset: new ThicknessInt(5));
+            new RectangleInt(0, 0, 100, 100))
+        {
+            Outset = new ThicknessInt(5),
+        };
 
         Assert.Equal(new ThicknessInt(5), new NinePatch(region, new ThicknessInt(10)).Outset);
         Assert.Equal(new ThicknessInt(2), new NinePatch(region, new ThicknessInt(10), new ThicknessInt(2)).Outset);
@@ -673,7 +674,7 @@ public sealed class NinePatchTests
     public void FromRegion_UsesTheRegionsBordersAndOutset()
     {
         var rectangle = new RectangleInt(0, 0, 100, 100);
-        var region = new TextureRegion(Page.AsSource(), rectangle, rectangle, new ThicknessInt(10), new ThicknessInt(3));
+        var region = new TextureRegion(Page.AsSource(), rectangle) { Borders = new ThicknessInt(10), Outset = new ThicknessInt(3) };
 
         var patch = NinePatch.FromRegion(region);
 

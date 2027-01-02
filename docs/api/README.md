@@ -35,7 +35,6 @@ Fonts, atlases, sprite animation, particles, sound banks, cameras, shapes and te
 |---|---|---|
 | [AudioServiceExtensions](AudioServiceExtensions.md) | class | Toolkit extensions for [`AudioService`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/AudioService.md) that accept [`SoundSegment`](SoundSegment.md)s. |
 | [SoundBank](SoundBank.md) | class | A loaded sound bank: one decoded buffer (held by the base [`Sound`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Sound.md)) plus a set of named [`SoundSegment`](SoundSegment.md) cues that each describe a sub-range of that buffer. |
-| [SoundBankLoader](SoundBankLoader.md) | class | Loads sound banks from content. |
 | [SoundExtensions](SoundExtensions.md) | class | Toolkit extensions that bridge between framework [`Sound`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Sound.md)s and toolkit [`SoundSegment`](SoundSegment.md)s. |
 | [SoundPool](SoundPool.md) | class | A pool that plays a single [`SoundSegment`](SoundSegment.md) cue with a fixed cap on the number of concurrent active instances. |
 | [SoundSegment](SoundSegment.md) | record struct | Describes a named sub-range of a [`Audio.Sound`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Sound.md) as a `(offset, duration)` pair. |
@@ -48,7 +47,6 @@ Fonts, atlases, sprite animation, particles, sound banks, cameras, shapes and te
 | [ICharacterAttributes](ICharacterAttributes.md) | interface | Supplies the drawing attributes for each character of a string. |
 | [SpriteBatchTextExtensions](SpriteBatchTextExtensions.md) | class | Draws text in a sprite batch, the way [`SpriteBatch.Draw`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md#draw) draws a sprite. |
 | [SpriteFont](SpriteFont.md) | class | A font drawn with [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md) from glyphs packed into one or more atlas pages, built from a TTF/OTF font (and optional fallback fonts) by the toolkit SpriteFontContent pipeline. |
-| [SpriteFontLoader](SpriteFontLoader.md) | class | Loads [`SpriteFont`](SpriteFont.md) content (`.spritefont` files built by the toolkit SpriteFontContent pipeline) together with all of its atlas pages. |
 | [TextAlignment](TextAlignment.md) | enum | How lines sit in a [`TextLayout`](TextLayout.md)'s width. |
 | [TextCorners](TextCorners.md) | enum | How the corners of an underlay ([`TextUnderlay`](TextUnderlay.md)) are drawn. |
 | [TextEffects](TextEffects.md) | record | The visual effects of a piece of text: underlays under its face (outlines, shadows, glows, depths), and the face's own gradient, sheen, emboldening and softness. |
@@ -71,7 +69,6 @@ Fonts, atlases, sprite animation, particles, sound banks, cameras, shapes and te
 | [SpriteBatchExtensions](SpriteBatchExtensions.md) | class | Toolkit extension methods that let [`SpriteBatch`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/SpriteBatch.md) draw [`ITextureSource`](ITextureSource.md) values (texture regions, trimmed atlas sprites, etc.) by translating them into the framework's [`Texture`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Texture.md)-plus-rectangle primitive. |
 | [SpriteBatchShapeExtensions](SpriteBatchShapeExtensions.md) | class | Plain shapes in a sprite batch, in order with its sprites, for debug drawing and simple games. |
 | [TextureAtlas](TextureAtlas.md) | class | Represents a texture atlas: a single packed texture (or small set of packed textures) composed of many named rectangular regions, each of which was originally a separate source texture. |
-| [TextureAtlasLoader](TextureAtlasLoader.md) | class | Loads texture atlases from content. |
 | [TextureRegion](TextureRegion.md) | class | Represents a rectangular sub-region of a [`Texture`](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Framework/Texture.md), such as a sprite packed into a texture atlas. |
 | [ViewportScaleMode](ViewportScaleMode.md) | enum | How a [`ViewportScaler`](ViewportScaler.md) fits a design onto a screen of another shape. |
 | [ViewportScaler](ViewportScaler.md) | class | Draws a game designed for one size on a screen of any size: tell it the size you designed for and draw in those coordinates, whatever the window or device. |
@@ -91,11 +88,11 @@ Fonts, atlases, sprite animation, particles, sound banks, cameras, shapes and te
 | [ParticleBurst](ParticleBurst.md) | record struct | A burst of particles at a time in an emitter's run. |
 | [ParticleColor](ParticleColor.md) | record struct | The colors particles are given when they start (or end), sampled per particle. |
 | [ParticleCurve](ParticleCurve.md) | class | A value that changes over a particle's life (or an emitter's duration), from time 0 to 1, as keys joined by easing curves. |
-| [ParticleCurveKey](ParticleCurveKey.md) | record struct | A point on a [`ParticleCurve`](ParticleCurve.md): its value at a time from 0 to 1, reached from the previous key along `Ease` (linearly when null). |
+| [ParticleCurveKey](ParticleCurveKey.md) | record struct | A point on a [`ParticleCurve`](ParticleCurve.md): its value at a time from 0 to 1, reached from the previous key along `Easing` (linearly when null). |
 | [ParticleDrawState](ParticleDrawState.md) | struct | A particle as it's drawn: everything the system works out for it (where it is, how big, which way, what color, how old), for a [`ParticleRenderer`](ParticleRenderer.md) to turn into pixels. |
 | [ParticleEffect](ParticleEffect.md) | record | What a particle effect looks like and how it behaves: how particles are drawn, how they're emitted, how they start, how they move, and how they change over their lives. |
 | [ParticleEmitter](ParticleEmitter.md) | struct | A running emission point in a [`ParticleSystem`](ParticleSystem.md), from [`ParticleSystem.CreateEmitter`](ParticleSystem.md#createemitter): it emits its system's effects continuously until it's stopped or their durations end. |
-| [ParticleFlip](ParticleFlip.md) | record struct | A flutter, as of a flat piece of paper turning over: each particle's width narrows and widens. |
+| [ParticleFlutter](ParticleFlutter.md) | record struct | A flutter, as of a flat piece of paper turning over: each particle's width narrows and widens. |
 | [ParticleOverflow](ParticleOverflow.md) | enum | What happens to a new particle when an effect already has its [`ParticleEffect.Capacity`](ParticleEffect.md#capacity) of particles. |
 | [ParticleOverrides](ParticleOverrides.md) | record struct | Changes to an effect's values for one burst, such as a direction or color that depends on where it's used. |
 | [ParticleRenderer](ParticleRenderer.md) | record | Draws an effect's particles from their final state. |

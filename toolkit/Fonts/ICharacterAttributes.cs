@@ -24,12 +24,15 @@ namespace DotGame.Toolkit.Fonts;
 /// </para>
 /// <para>
 /// Implementations are consumed through a generic constraint rather than as a boxed
-/// interface, so the per-character members are devirtualized and inlined. Additional
-/// attributes should be added as default interface implementations that describe the
-/// identity (no-op) value, which keeps existing implementations source compatible.
-/// NOTE: a <c>struct</c> implementation must implement every member explicitly, including
-/// the identity ones, because invoking a default interface implementation through a
-/// generic constraint boxes the value on every call.
+/// interface, so the per-character members are devirtualized and inlined, and a <c>struct</c>
+/// isn't boxed. A <c>struct</c> must implement every member itself, including the ones that
+/// have a default here and it doesn't change, because calling a default implementation boxes
+/// the value on every call.
+/// </para>
+/// <para>
+/// This interface gains no members, as one added with a default implementation would box every
+/// <c>struct</c> written before it. An attribute added later is a separate, optional interface
+/// (<c>ICharacterScale</c>, say) that the drawing checks for.
 /// </para>
 /// </remarks>
 public interface ICharacterAttributes

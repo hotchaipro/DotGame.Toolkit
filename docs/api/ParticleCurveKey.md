@@ -5,19 +5,19 @@
 [Toolkit](README.md) · `DotGame.Toolkit.Particles` · record struct
 
 ```csharp
-public readonly record struct ParticleCurveKey(float Time, float Value, Easing? Ease = null)
+public readonly record struct ParticleCurveKey(float Time, float Value, Easing? Easing = null)
 ```
 
 Types: [`Easing`](Easing.md)
 
-A point on a [`ParticleCurve`](ParticleCurve.md): its value at a time from 0 to 1, reached from the previous key along `Ease` (linearly when null).
+A point on a [`ParticleCurve`](ParticleCurve.md): its value at a time from 0 to 1, reached from the previous key along `Easing` (linearly when null).
 
 ## Properties
 
-### Ease
+### Easing
 
 ```csharp
-public Easing? Ease { get; init; }
+public Easing? Easing { get; init; }
 ```
 
 Types: [`Easing`](Easing.md)
