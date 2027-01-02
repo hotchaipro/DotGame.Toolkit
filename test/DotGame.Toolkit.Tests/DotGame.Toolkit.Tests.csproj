@@ -32,6 +32,6 @@
         <Compile Include="..\..\pipeline\tool\Serialization\PbonWriter.cs" Link="Fonts\PbonWriter.cs" />
     </ItemGroup>
 
-    <!-- The framework's Debug behaviour in a Debug build, as a game's build sets it -->
+    <!-- The framework's Debug behavior in a Debug build, as a game's build sets it -->
     <Import Project="$(DotGameFrameworkDir)packaging\build\DotGame.Framework.Switches.targets" Condition="'$(DotGameFrameworkDir)' != '' and '$(_DotGameSwitchesImported)' != 'true'" />
 </Project>

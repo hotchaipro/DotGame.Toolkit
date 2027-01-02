@@ -14,7 +14,7 @@ namespace DotGame.Toolkit.Particles;
 /// <summary>
 /// Runs particle effects: emits, moves, and draws their particles. The caller drives it, as
 /// with a sprite animation player: call <see cref="Update"/> each frame, and
-/// <see cref="Draw"/> inside a sprite batch's <c>Begin</c> and <c>End</c>.
+/// <see cref="Draw"/> while a sprite batch is open.
 /// </summary>
 /// <remarks>
 /// <para>

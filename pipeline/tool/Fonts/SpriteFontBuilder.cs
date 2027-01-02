@@ -16,7 +16,7 @@ namespace DotGame.Toolkit.ContentPipeline.BuildTool.Fonts;
 internal static class SpriteFontBuilder
 {
     // Pixels left empty between glyphs so bilinear sampling at a glyph quad's
-    // edge never reads a neighbouring glyph.
+    // edge never reads a neighboring glyph.
     private const int GlyphGutter = 1;
 
     public static List<int> ResolveCharset(string literal, string[] files)

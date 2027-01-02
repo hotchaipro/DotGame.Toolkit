@@ -660,7 +660,7 @@
                   encode settings invalidates the bank. -->
         <!--
             In-process content-cache fast path.  On a hit this hashes the input
-            set and copies the cached descriptor + audio artefacts inside the
+            set and copies the cached descriptor + audio artifacts inside the
             running MSBuild process, avoiding the build tool start and the whole
             decode/concatenate/re-encode pass below.  Only genuine misses fall
             through to the Exec, which then populates the cache.
@@ -756,7 +756,7 @@
                   encode settings invalidates the atlas. -->
         <!--
             In-process content-cache fast path.  On a hit this hashes the input
-            set and copies the cached descriptor + page artefacts inside the
+            set and copies the cached descriptor + page artifacts inside the
             running MSBuild process, avoiding the build tool start and the whole
             trim/pack/extrude/encode pass below.  Only genuine misses fall
             through to the Exec, which then populates the cache.  The packing

@@ -8,7 +8,7 @@
 public sealed class ParticleSystem
 ```
 
-Runs particle effects: emits, moves, and draws their particles. The caller drives it, as with a sprite animation player: call [`Update`](#update) each frame, and [`Draw`](#draw) inside a sprite batch's `Begin` and `End`.
+Runs particle effects: emits, moves, and draws their particles. The caller drives it, as with a sprite animation player: call [`Update`](#update) each frame, and [`Draw`](#draw) while a sprite batch is open.
 
 ## Remarks
 
