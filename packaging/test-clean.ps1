@@ -1,7 +1,7 @@
 # test-clean.ps1 <feed> <version> [platform...]: the toolkit's guide, on a machine with only the .NET SDK:
 # the framework's template from nuget.org, the toolkit's package from a folder of packages beside it.
 #
-#   pwsh packaging/test-clean.ps1 artifacts/packages 0.1.0-preview.1 webgl android
+#   pwsh packaging/test-clean.ps1 artifacts/packages 0.1.0-preview.1 web android
 #
 # The publish workflow runs it in Microsoft's .NET SDK container images, which have nothing else: no JDK,
 # no Android SDK, no Python, no compilers. A game from `dotnet new dotgame`, with the toolkit's package
@@ -138,13 +138,13 @@ try {
 
     foreach ($platform in $Platforms) {
         switch ($platform) {
-            'webgl' {
+            'web' {
                 Step 'workload-wasm-tools' { dotnet workload install wasm-tools }
-                Step 'webgl' { dotnet build FontGame.WebGL }
+                Step 'web' { dotnet build FontGame.Web }
                 $web = Join-Path $Work 'web'
-                Step 'webgl-publish' { dotnet publish FontGame.WebGL -o $web }
+                Step 'web-publish' { dotnet publish FontGame.Web -o $web }
                 $fonts = @(Get-ChildItem (Join-Path $web 'wwwroot/Content') -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match 'Fonts|_toolkit' })
-                Check 'webgl-publish-content: the font and its shader are published' ($fonts.Count -ge 2) "($($fonts.Count) files)"
+                Check 'web-publish-content: the font and its shader are published' ($fonts.Count -ge 2) "($($fonts.Count) files)"
             }
             'android' {
                 Step 'workload-android' { dotnet workload install android }

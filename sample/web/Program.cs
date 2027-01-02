@@ -2,7 +2,7 @@
 
 using System.Runtime.Versioning;
 using System.Threading.Tasks;
-using DotGame.Framework.WebGL;
+using DotGame.Framework.Web;
 
 namespace Sample;
 
@@ -11,7 +11,7 @@ internal static partial class Program
 {
     public static async Task Main()
     {
-        var engine = new WebGLGameEngine();
+        var engine = new WebGameEngine();
         await engine.RunAsync(new ToolkitSample());
     }
 }

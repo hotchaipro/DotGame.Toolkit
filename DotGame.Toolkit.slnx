@@ -8,7 +8,7 @@
         <Project Path="../DotGame.Framework/platform/desktop/DotGame.Framework.Desktop.csproj" />
         <Project Path="../DotGame.Framework/platform/ios/DotGame.Framework.iOS.csproj" />
         <Project Path="../DotGame.Framework/platform/shared/DotGame.Framework.Platform.Common.shproj" />
-        <Project Path="../DotGame.Framework/platform/webgl/DotGame.Framework.WebGL.csproj" />
+        <Project Path="../DotGame.Framework/platform/web/DotGame.Framework.Web.csproj" />
         <Project Path="../DotGame.Framework/test/DotGame.ContentPipeline.FakeTool/DotGame.ContentPipeline.FakeTool.csproj" />
         <Project Path="../DotGame.Framework/test/DotGame.Framework.Testing/DotGame.Framework.Testing.csproj" />
     </Folder>
@@ -24,7 +24,7 @@
         <Project Path="sample/desktop/DotGame.Toolkit.Sample.Desktop.csproj" />
         <Project Path="sample/ios/DotGame.Toolkit.Sample.iOS.csproj" />
         <Project Path="sample/shared/DotGame.Toolkit.Sample.shproj" />
-        <Project Path="sample/webgl/DotGame.Toolkit.Sample.WebGL.csproj" />
+        <Project Path="sample/web/DotGame.Toolkit.Sample.Web.csproj" />
     </Folder>
     <Folder Name="/test/">
         <Project Path="test/DotGame.Toolkit.ContentPipeline.Tests/DotGame.Toolkit.ContentPipeline.Tests.csproj" />

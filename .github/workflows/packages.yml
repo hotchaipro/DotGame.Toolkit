@@ -57,7 +57,7 @@ jobs:
           OUT: ${{ runner.temp }}/packages
         run: |
           status=0
-          PLATFORMS="desktop webgl" "${DotGameFrameworkDir}packaging/pack.sh" > pack.log 2>&1 || status=$?
+          PLATFORMS="desktop web" "${DotGameFrameworkDir}packaging/pack.sh" > pack.log 2>&1 || status=$?
           [ $status -ne 0 ] || packaging/pack.sh >> pack.log 2>&1 || status=$?
           grep -E ": error |^== |packages checked|\.nupkg: " pack.log | sort -u | head -40
           exit $status
@@ -129,4 +129,4 @@ jobs:
           # Without the Platform the MSVC setup sets for the native tools, which MSBuild would take
           # for the samples' platform target, which the web's can't have
           unset Platform
-          FEEDS="$feed ${DotGameFrameworkDir}artifacts/packages" packaging/test-packages.sh desktop webgl
+          FEEDS="$feed ${DotGameFrameworkDir}artifacts/packages" packaging/test-packages.sh desktop web

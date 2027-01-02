@@ -30,7 +30,7 @@
       "description": "Runs a game in a browser.",
       "clone": "DotGameFrameworkDir",
       "repository": "DotGame.Framework",
-      "roots": ["platform/webgl"],
+      "roots": ["platform/web"],
       "home": "https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Web/README.md",
       "pages": "https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/api/Web/"
     },
