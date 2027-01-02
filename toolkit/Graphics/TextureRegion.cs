@@ -176,9 +176,16 @@ public sealed class TextureRegion : ITextureSource
     /// </para>
     /// <para>
     /// The returned region is intended for plain sprites. It keeps the
-    /// <see cref="Density"/> but carries no <see cref="Borders"/>,
-    /// <see cref="Outset"/> or <see cref="Pivot"/>; use
-    /// <see cref="NinePatch"/>'s outset for nine-patches instead.
+    /// <see cref="Density"/> but carries no <see cref="Borders"/> or
+    /// <see cref="Outset"/>; use <see cref="NinePatch"/>'s outset for
+    /// nine-patches instead.
+    /// </para>
+    /// <para>
+    /// Its <see cref="Pivot"/> stays at the same point of the picture, such as a
+    /// character's feet, and its share of the smaller size changes to suit. A
+    /// pivot at the top-left corner, as it is by default, is at the new
+    /// region's top-left corner instead, so the outset draws outside the
+    /// position.
     /// </para>
     /// </remarks>
     /// <param name="outset">
@@ -219,7 +226,15 @@ public sealed class TextureRegion : ITextureSource
                 "Outset must leave a positive logical width and height.");
         }
 
-        return new TextureRegion((this.Texture, layout, this.PackedFrame), this.Density);
+        // (the corner means no pivot: kept at its point of the picture, it would move the region in by
+        // its outset)
+        var pivot = (this.Pivot == Vector2.Zero)
+            ? Vector2.Zero
+            : new Vector2(
+                ((this.Pivot.X * source.Width) - outset.Left) / layout.Width,
+                ((this.Pivot.Y * source.Height) - outset.Top) / layout.Height);
+
+        return new TextureRegion((this.Texture, layout, this.PackedFrame), this.Density) { Pivot = pivot };
     }
 
     private static (Texture Texture, RectangleInt SourceRectangle, RectangleInt Frame) Resolve(

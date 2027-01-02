@@ -148,4 +148,6 @@ Creates a view of this region whose logical [`Bounds`](#bounds) is deflated by `
 
 This is the inverse of trimming: the frame extends outside the logical rectangle instead of lying inside it. The existing trim-aware draw path offsets the frame accordingly, so there is no additional per-draw cost. Layout (via [`Size`](#size)) uses the visual bounds, excluding the outset.
 
-The returned region is intended for plain sprites. It keeps the [`Density`](#density) but carries no [`Borders`](#borders), [`Outset`](#outset) or [`Pivot`](#pivot); use [`NinePatch`](NinePatch.md)'s outset for nine-patches instead.
+The returned region is intended for plain sprites. It keeps the [`Density`](#density) but carries no [`Borders`](#borders) or [`Outset`](#outset); use [`NinePatch`](NinePatch.md)'s outset for nine-patches instead.
+
+Its [`Pivot`](#pivot) stays at the same point of the picture, such as a character's feet, and its share of the smaller size changes to suit. A pivot at the top-left corner, as it is by default, is at the new region's top-left corner instead, so the outset draws outside the position.

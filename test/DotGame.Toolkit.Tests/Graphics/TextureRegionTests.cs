@@ -323,7 +323,7 @@ public sealed class TextureRegionTests
     }
 
     [Fact]
-    public void WithOutset_DropsBordersOutsetAndPivot_KeepsDensity()
+    public void WithOutset_DropsBordersAndOutset_KeepsDensity()
     {
         var rectangle = new RectangleInt(0, 0, 100, 100);
         var region = new TextureRegion(PageSource, rectangle)
@@ -331,15 +331,46 @@ public sealed class TextureRegionTests
             Borders = new ThicknessInt(1),
             Outset = new ThicknessInt(1),
             Density = 2f,
-            Pivot = new Vector2(0.5f),
         };
 
         var outset = region.WithOutset(new ThicknessInt(1));
 
         Assert.Null(outset.Borders);
         Assert.Null(outset.Outset);
-        Assert.Equal(Vector2.Zero, outset.Pivot);
         Assert.Equal(2f, outset.Density);
+    }
+
+    [Fact]
+    public void WithOutset_KeepsAPivotAtTheTopLeftCorner()
+    {
+        var region = new TextureRegion(PageSource, new RectangleInt(0, 0, 100, 100));
+
+        Assert.Equal(Vector2.Zero, region.WithOutset(new ThicknessInt(10, 20, 30, 40)).Pivot);
+    }
+
+    [Theory]
+    [InlineData(0.5f, 1f)]
+    [InlineData(0f, 0.5f)]
+    [InlineData(1f, 0f)]
+    public void WithOutset_KeepsAnyOtherPivotAtItsPointOfThePicture(
+        float x,
+        float y)
+    {
+        var region = new TextureRegion(PageSource, new RectangleInt(0, 0, 100, 200)) { Density = 2f, Pivot = new Vector2(x, y) };
+        var outset = region.WithOutset(new ThicknessInt(10, 20, 30, 40));
+
+        // Uneven sides, so a pivot that kept its share would move the picture
+        var before = new RecordingBatch();
+        before.Batch.Draw(region, new Vector2(50, 60), Color.White);
+        var after = new RecordingBatch();
+        after.Batch.Draw(outset, new Vector2(50, 60), Color.White);
+
+        var expected = Assert.Single(before.Calls);
+        var actual = Assert.Single(after.Calls);
+        Assert.Equal(expected.Source, actual.Source);
+        Assert.Equal(expected.Left, actual.Left, 0.001f);
+        Assert.Equal(expected.Top, actual.Top, 0.001f);
+        Assert.Equal(expected.Right, actual.Right, 0.001f);
     }
 
     [Theory]
