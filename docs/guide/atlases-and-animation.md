@@ -93,7 +93,7 @@ Atlases are lossless unless you set `Compression="Lossy"`, which suits painted a
 icons. Atlas colors are premultiplied, and lossy WebP can push a color above its alpha along an edge,
 which shows as speckle around light shapes on a light background. On a real icon atlas, quality 8 cut the
 file to less than half with slight speckle, and quality 5 made it clearly visible. If you go lossy, check
-the sprites on the backgrounds they'll be drawn over, and raise the `TextureAtlasPadding` property if
+the sprites on the backgrounds they'll be drawn over, and raise the `DotGameTextureAtlasPadding` property if
 neighboring sprites bleed into each other.
 
 A lower `LosslessQuality` is the safe middle: the atlas stays lossless, but its colors may move a

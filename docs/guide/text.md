@@ -303,7 +303,7 @@ Set a font's `Shader` to draw its text with your own. It reads each glyph's sett
 
 The toolkit's `spritefont.slang` is the reference. It measures the screen-space derivatives at the top of
 the pixel shader and returns once, at the end, for
-[the reason in the shaders guide](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/guide/shaders.md#a-trap-derivatives-on-the-web). Set `GlyphGenExe` to use a
+[the reason in the shaders guide](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/guide/shaders.md#a-trap-derivatives-on-the-web). Set `DotGameGlyphGenExe` to use a
 different glyphgen binary.
 
 ## See also

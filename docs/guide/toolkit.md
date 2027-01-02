@@ -62,6 +62,26 @@ processors, so the output suits the platform automatically.
 | [`TextureAtlasContent`](atlases-and-animation.md#texture-atlases) | `.png` files | Packed atlas pages and a descriptor |
 | [`SoundBankContent`](sound-banks.md#sound-banks) | `.wav` files | One sound file and a descriptor |
 
+### Properties
+
+These are the toolkit's MSBuild properties a game can set, beside
+[the framework's](https://github.com/hotchaipro/DotGame.Framework/blob/main/docs/guide/content-pipeline.md#properties):
+
+| Property | Default | What it does |
+|---|---|---|
+| `DotGameTextureAtlasPadding` | 0, or 4 with GPU compression | Transparent pixels between an atlas's sprites |
+| `DotGameTextureAtlasExtrude` | 1 | Pixels each sprite's edges are repeated outward |
+| `DotGameTextureAtlasMaxWidth`, `DotGameTextureAtlasMaxHeight` | 4096 | The largest atlas page |
+| `DotGameTextureAtlasPowerOfTwo` | `false` | Whether an atlas page's width and height are powers of two |
+| `DotGameTextureAtlasSquare` | `false` | Whether atlas pages are square |
+| `DotGameSpriteFontAtlasMaxWidth`, `DotGameSpriteFontAtlasMaxHeight` | 2048 | The largest font page |
+| `DotGameSpriteFontAtlasPowerOfTwo` | `false` | Whether a font page's width and height are powers of two |
+| `DotGameGlyphGenExe` | The package's | The [glyph renderer](text.md) to use instead |
+
+Any other property in the package's build files is internal, and can change in any release. These got
+their `DotGame` prefix before 1.0: setting one by its old name has no effect, and the build warns with
+`DGBUILD0003`.
+
 ## In Visual Studio
 
 The DotGame Toolkit extension for Visual Studio is optional: a game builds and runs the same without

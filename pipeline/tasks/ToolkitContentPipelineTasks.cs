@@ -64,7 +64,7 @@ public sealed class _ResolveSpriteFontContent : Task
         if (!int.TryParse(this.MaxWidth, NumberStyles.Integer, inv, out maxWidth) || maxWidth < 64 ||
             !int.TryParse(this.MaxHeight, NumberStyles.Integer, inv, out maxHeight) || maxHeight < 64)
         {
-            this.Log.LogError("SpriteFontAtlasMaxWidth / SpriteFontAtlasMaxHeight must be integers >= 64 (got '{0}' x '{1}').", this.MaxWidth, this.MaxHeight);
+            this.Log.LogError("DotGameSpriteFontAtlasMaxWidth / DotGameSpriteFontAtlasMaxHeight must be integers >= 64 (got '{0}' x '{1}').", this.MaxWidth, this.MaxHeight);
             return false;
         }
         bool pot = string.Equals(this.PowerOfTwo, "true", StringComparison.OrdinalIgnoreCase);

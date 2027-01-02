@@ -277,12 +277,12 @@ public sealed class BankAndFontBuildTests
         AddFont(project);
         string shipped = ToolkitPaths.GlyphGen;
         string first = CopyTool(shipped, Path.Combine(project.Root, "first"), daysOld: 20);
-        project.Properties["GlyphGenExe"] = first;
-        project.Properties["ContentCacheEnabled"] = "false";
+        project.Properties["DotGameGlyphGenExe"] = first;
+        project.Properties["DotGameContentCacheEnabled"] = "false";
         project.Build().ShouldSucceed();
         Assert.Empty(project.Build().ShouldSucceed().Calls);
 
-        project.Properties["GlyphGenExe"] = CopyTool(shipped, samePath ? Path.GetDirectoryName(first)! : Path.Combine(project.Root, "second"), daysOld: 10);
+        project.Properties["DotGameGlyphGenExe"] = CopyTool(shipped, samePath ? Path.GetDirectoryName(first)! : Path.Combine(project.Root, "second"), daysOld: 10);
 
         Assert.Single(project.Build().ShouldSucceed().CallsOf("texture"));
         Assert.Empty(project.Build().ShouldSucceed().Calls);
@@ -297,7 +297,7 @@ public sealed class BankAndFontBuildTests
         string sprite = project.WriteSource("sprites/a.png", "");
         Images.Rectangle(4, 4, 200, 1, 1).SavePng(sprite);
         project.AddItem("TextureAtlasContent", "sprites/a.png", "Content\\a.png").With("Name", "ui");
-        project.Properties["ContentCacheEnabled"] = "false";
+        project.Properties["DotGameContentCacheEnabled"] = "false";
         string shipped = Path.Combine(AppContext.BaseDirectory, "DotGame.Toolkit.ContentPipeline.BuildTool.dll");
         project.Properties["ToolkitContentPipelineBuildTool"] = CopyTool(shipped, Path.Combine(project.Root, "first"), daysOld: 20);
         project.Build().ShouldSucceed();

@@ -16,8 +16,8 @@ public sealed class AtlasBuildTests
     private static ContentProject Project()
     {
         var project = new ContentProject { ImportLibrary = true };
-        project.Properties["TextureAtlasMaxWidth"] = "256";
-        project.Properties["TextureAtlasMaxHeight"] = "256";
+        project.Properties["DotGameTextureAtlasMaxWidth"] = "256";
+        project.Properties["DotGameTextureAtlasMaxHeight"] = "256";
         return project;
     }
 
@@ -340,12 +340,12 @@ public sealed class AtlasBuildTests
     }
 
     [Theory]
-    [InlineData("TextureAtlasPadding", "4")]
-    [InlineData("TextureAtlasExtrude", "3")]
-    [InlineData("TextureAtlasMaxWidth", "128")]
-    [InlineData("TextureAtlasMaxHeight", "128")]
-    [InlineData("TextureAtlasPowerOfTwo", "true")]
-    [InlineData("TextureAtlasSquare", "true")]
+    [InlineData("DotGameTextureAtlasPadding", "4")]
+    [InlineData("DotGameTextureAtlasExtrude", "3")]
+    [InlineData("DotGameTextureAtlasMaxWidth", "128")]
+    [InlineData("DotGameTextureAtlasMaxHeight", "128")]
+    [InlineData("DotGameTextureAtlasPowerOfTwo", "true")]
+    [InlineData("DotGameTextureAtlasSquare", "true")]
     public void ChangedPackingOption_RebuildsTheAtlas(string property, string value)
     {
         using var project = Project();
@@ -355,6 +355,21 @@ public sealed class AtlasBuildTests
         project.Properties[property] = value;
 
         Assert.Single(project.Build().ShouldSucceed().CallsOf("texture"));
+    }
+
+    [Fact]
+    public void APropertySetByItsOldName_IsIgnoredWithAWarning()
+    {
+        using var project = Project();
+        AddSprite(project, "a");
+        project.Build().ShouldSucceed();
+
+        project.Properties["TextureAtlasPadding"] = "4";
+        BuildResult build = project.Build().ShouldSucceed();
+
+        Assert.Empty(build.CallsOf("texture"));
+        Assert.Contains("DGBUILD0003", build.Output, StringComparison.Ordinal);
+        Assert.Contains("set DotGameTextureAtlasPadding instead", build.Output, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -378,9 +393,9 @@ public sealed class AtlasBuildTests
     public void ShrinkingToFewerPages_RemovesTheOldPages()
     {
         using var project = Project();
-        project.Properties["TextureAtlasMaxWidth"] = "32";
-        project.Properties["TextureAtlasMaxHeight"] = "32";
-        project.Properties["TextureAtlasExtrude"] = "0";
+        project.Properties["DotGameTextureAtlasMaxWidth"] = "32";
+        project.Properties["DotGameTextureAtlasMaxHeight"] = "32";
+        project.Properties["DotGameTextureAtlasExtrude"] = "0";
         AddSprite(project, "a", Images.Rectangle(30, 30, 1, 0, 0));
         ContentItem b = AddSprite(project, "b", Images.Rectangle(30, 30, 2, 0, 0));
         project.Build().ShouldSucceed();
@@ -501,8 +516,8 @@ public sealed class AtlasBuildTests
     public void AwkwardProjectFolder_Builds()
     {
         using var project = new ContentProject("My Jeu été 日本語") { ImportLibrary = true };
-        project.Properties["TextureAtlasMaxWidth"] = "256";
-        project.Properties["TextureAtlasMaxHeight"] = "256";
+        project.Properties["DotGameTextureAtlasMaxWidth"] = "256";
+        project.Properties["DotGameTextureAtlasMaxHeight"] = "256";
         AddSprite(project, "a");
 
         project.Build().ShouldSucceed();

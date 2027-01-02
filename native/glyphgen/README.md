@@ -19,7 +19,7 @@ extra install:
 | linux-x64, linux-arm64 | `<rid>/glyphgen` (glibc 2.17+, static libc++) |
 | osx-x64, osx-arm64 | `<rid>/glyphgen` (macOS 11+, ad-hoc signed on arm64) |
 
-`pipeline/ContentPipeline.Toolkit.targets` picks the host binary (`GlyphGenExe`;
+`pipeline/ContentPipeline.Toolkit.targets` picks the host binary (`DotGameGlyphGenExe`;
 override it to use your own build).
 
 ## Usage
