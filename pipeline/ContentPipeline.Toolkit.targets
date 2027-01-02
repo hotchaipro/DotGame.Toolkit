@@ -391,7 +391,7 @@
     <!-- Targets -->
 
     <Target Name="_PrepareToolkitContentItems" DependsOnTargets="_BuildContentPipelineTasks;_ValidateContentPipeline;_ResolveToolkitContentPipelineBuildTool">
-        <_AddIndexMetadata InputItems="@(SoundBankContent)" Condition="'@(SoundBankContent)' != ''">
+        <_AddIndexMetadata WebRoot="$(_ContentWebRoot)" InputItems="@(SoundBankContent)" Condition="'@(SoundBankContent)' != ''">
             <Output TaskParameter="OutputItems" ItemName="_IndexedSoundBankContent" />
         </_AddIndexMetadata>
         <ItemGroup Condition="'@(SoundBankContent)' != ''">
@@ -469,7 +469,7 @@
             </SoundBankContent>
         </ItemGroup>
 
-        <_AddIndexMetadata InputItems="@(TextureAtlasContent)" Condition="'@(TextureAtlasContent)' != ''">
+        <_AddIndexMetadata WebRoot="$(_ContentWebRoot)" InputItems="@(TextureAtlasContent)" Condition="'@(TextureAtlasContent)' != ''">
             <Output TaskParameter="OutputItems" ItemName="_IndexedTextureAtlasContent" />
         </_AddIndexMetadata>
         <ItemGroup Condition="'@(TextureAtlasContent)' != ''">
@@ -881,7 +881,7 @@
     <Target Name="_PrepareSpriteFontContentItems"
                     DependsOnTargets="_BuildContentPipelineTasks;_PrepareToolkitContentItems"
                     Condition="'@(SpriteFontContent)' != ''">
-        <_AddIndexMetadata InputItems="@(SpriteFontContent)">
+        <_AddIndexMetadata WebRoot="$(_ContentWebRoot)" InputItems="@(SpriteFontContent)">
             <Output TaskParameter="OutputItems" ItemName="_IndexedSpriteFontContent" />
         </_AddIndexMetadata>
         <_ResolveSpriteFontContent Fonts="@(_IndexedSpriteFontContent)"

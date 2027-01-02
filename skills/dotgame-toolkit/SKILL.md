@@ -56,7 +56,7 @@ Without it, loads fail with "No content loader is registered for ...".
 
 - The key is the output folder plus `Name`: `<TextureAtlasContent Include="Content\Sprites\*.png" Name="sprites" />` loads as `"Sprites/sprites"`.
 - Textures and sounds are encoded by the framework's processors, so they suit each platform. Atlases and banks take `Compression` and `LossyQuality` (default 8); banks take `LosslessFormat` (`FLAC`, the default, or `WAV`) and `LossyFormat` (`Opus`). On the web, `Preload="true"` works on all three (a preloaded font preloads the text shader too).
-- In a web head, `Link`s start with `wwwroot\`, as for framework items.
+- `LinkBase` and `Link` start with `Content\` in every head, the web's too, as for framework items.
 - Atlas packing properties: `DotGameTextureAtlasPadding` (default 0; raise it if neighbors bleed, which lossy atlases make likelier), `DotGameTextureAtlasExtrude`, `DotGameTextureAtlasMaxWidth`/`MaxHeight` (default 4096), `DotGameTextureAtlasPowerOfTwo`, `DotGameTextureAtlasSquare`. Font atlases: `DotGameSpriteFontAtlasMaxWidth`/`MaxHeight` (default 2048).
 - The packing, concatenation, and font rendering run in the toolkit's build tool (from the package, prebuilt; from source, built on demand). `DotGameGlyphGenExe` points at another glyph renderer. Any property not named here or in the toolkit guide's "Properties" is internal.
 - Errors: `SND0002` (bad `LosslessFormat`) and `SND0003` (bad `LossyFormat`) as for framework sounds; `SND0004`, a lossy setting on a lossless bank or the other way around; an invalid `Compression` names the item.
