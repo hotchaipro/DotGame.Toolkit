@@ -83,8 +83,8 @@ density), and a draw that gives no origin pivots on its pivot. A scale you pass 
 density's. Source rectangles, origins and borders stay in the image's pixels.
 
 ```csharp
-var hero = atlas.GetRegion("hero_idle");      // 256 x 256 pixels, density 2, pivot (0.5, 1)
-spriteBatch.Draw(hero, feet, Color.White);    // 128 x 128, standing on feet
+var hero = atlas.GetRegion("hero_idle");          // 256 x 256 pixels, density 2, pivot (0.5, 1)
+spriteBatch.Draw(hero, position, Color.White);    // 128 x 128, its feet at position
 ```
 
 ### Compression

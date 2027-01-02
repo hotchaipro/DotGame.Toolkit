@@ -5,7 +5,7 @@ using System;
 namespace DotGame.Toolkit.Animation;
 
 /// <summary>
-/// A damped spring released from 0 towards 1, whose stiffness is chosen so that it has settled by the
+/// A damped spring released from 0 toward 1, whose stiffness is chosen so that it has settled by the
 /// end, and which is then corrected to end at exactly 1.
 /// </summary>
 internal sealed class SpringEase : Easing

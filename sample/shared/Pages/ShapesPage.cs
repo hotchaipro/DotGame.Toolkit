@@ -9,7 +9,7 @@ using DotGame.Toolkit.Graphics;
 namespace Sample.Pages;
 
 /// <summary>
-/// Plain shapes from <see cref="SpriteBatchShapeExtensions"/>, and <see cref="SpriteBatch.DrawTriangles(Texture, ReadOnlySpan{Vertex})"/>
+/// Plain shapes from <see cref="SpriteBatchShapeExtensions"/>, and <see cref="SpriteBatch.DrawTriangles(Texture, ReadOnlySpan{Vertex}, in ShaderCustomData)"/>
 /// for what shapes don't cover: here, colors blended across a triangle.
 /// </summary>
 internal sealed class ShapesPage : SamplePage

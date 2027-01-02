@@ -23,4 +23,9 @@
   <ContentType Name="SoundBankContent"    DisplayName="Sound Bank Content"    ItemType="SoundBankContent" />
   <ContentType Name="SpriteFontContent"         DisplayName="Font Content"          ItemType="SpriteFontContent" />
 
+  <!-- File extension associations (images and sounds are the framework's TextureContent and SoundContent) -->
+  <FileExtension Name=".ttf" ContentType="SpriteFontContent" />
+  <FileExtension Name=".otf" ContentType="SpriteFontContent" />
+  <FileExtension Name=".ttc" ContentType="SpriteFontContent" />
+
 </ProjectSchemaDefinitions>

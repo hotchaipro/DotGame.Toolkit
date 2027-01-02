@@ -23,8 +23,6 @@ public sealed record AnimatedSpriteParticleRenderer : ParticleRenderer
     /// <summary>
     /// The animation each particle plays.
     /// </summary>
-    /// <remarks>
-    /// </remarks>
     public SpriteAnimation SpriteAnimation { get; }
 
     /// <summary>
