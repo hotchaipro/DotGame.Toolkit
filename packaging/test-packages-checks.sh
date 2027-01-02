@@ -12,7 +12,7 @@ library_checks() {
   fresh noshader; export NUGET_PACKAGES=$T/nuget-noshader
   local project
   project=$(ls "$T/noshader/toolkit/desktop"/*.csproj)
-  PATH=$CLEAN_PATH dotnet build "$project" -nologo -v n -p:ContentCacheEnabled=false -p:SlangCExe=/nonexistent/slangc -p:SpirvCrossExe=/nonexistent/spirv-cross -p:Spirv2DxilExe=/nonexistent/spirv2dxil > "$T/noshader.log" 2>&1
+  PATH=$CLEAN_PATH dotnet build "$project" -nologo -v n -p:DotGameContentCacheEnabled=false -p:DotGameSlangCExe=/nonexistent/slangc -p:DotGameSpirvCrossExe=/nonexistent/spirv-cross -p:DotGameSpirv2DxilExe=/nonexistent/spirv2dxil > "$T/noshader.log" 2>&1
   check "toolkit sample, desktop: builds with no shader tools" '[ $? -eq 0 ] && ls "$T/noshader/toolkit/desktop"/bin/Debug/*/Content/_toolkit/Shaders/spritefont.frag.dxil >/dev/null 2>&1'
   grep -E "error [A-Z]+[0-9]*:" "$T/noshader.log" | sed "s|$T/||g" | sort -u | head -3 | cut -c1-600
 }

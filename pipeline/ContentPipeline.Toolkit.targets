@@ -60,7 +60,7 @@
 
             <Import Project="<DotGame folder>\toolkit\pipeline\build\DotGame.Toolkit.ContentPipeline.targets" />
 
-        This file appends its targets to $(BuildContentDependsOn) so they
+        This file appends its targets to $(DotGameBuildContentDependsOn) so they
         run as part of the standard BuildContent orchestration target
         defined by the framework pipeline.
     -->
@@ -231,7 +231,7 @@
         </PropertyGroup>
         <ItemGroup>
             <_ToolkitContentPipelineStampedTool Include="$(_ToolkitContentPipelineBuildTool)" />
-            <_GlyphGenStampedTool Include="$(GlyphGenExe)" />
+            <_GlyphGenStampedTool Include="$(DotGameGlyphGenExe)" />
         </ItemGroup>
         <MakeDir Directories="$(ContentIntermediateDir)" />
         <WriteLinesToFile File="$(_ToolkitContentPipelineBuildToolStampFile)"
@@ -257,24 +257,40 @@
                       Text="The DotGame.Toolkit content pipeline requires a framework platform targets file (e.g. ContentPipeline.desktop.targets) to be imported first so the TextureContent(Lossless|NearLossless|Lossy)ProcessorCommand and SoundContent(Flac|Wav|Lossy)ProcessorCommand properties are published." />
     </Target>
 
+    <!-- The toolkit's properties set by the names they had before 1.0, which the framework's target warns about -->
+    <Target Name="_AddToolkitOldContentProperties" BeforeTargets="_WarnOldContentProperties">
+        <ItemGroup>
+            <_OldContentProperty Include="TextureAtlasPadding" Condition="'$(TextureAtlasPadding)' != ''" />
+            <_OldContentProperty Include="TextureAtlasExtrude" Condition="'$(TextureAtlasExtrude)' != ''" />
+            <_OldContentProperty Include="TextureAtlasMaxWidth" Condition="'$(TextureAtlasMaxWidth)' != ''" />
+            <_OldContentProperty Include="TextureAtlasMaxHeight" Condition="'$(TextureAtlasMaxHeight)' != ''" />
+            <_OldContentProperty Include="TextureAtlasPowerOfTwo" Condition="'$(TextureAtlasPowerOfTwo)' != ''" />
+            <_OldContentProperty Include="TextureAtlasSquare" Condition="'$(TextureAtlasSquare)' != ''" />
+            <_OldContentProperty Include="SpriteFontAtlasMaxWidth" Condition="'$(SpriteFontAtlasMaxWidth)' != ''" />
+            <_OldContentProperty Include="SpriteFontAtlasMaxHeight" Condition="'$(SpriteFontAtlasMaxHeight)' != ''" />
+            <_OldContentProperty Include="SpriteFontAtlasPowerOfTwo" Condition="'$(SpriteFontAtlasPowerOfTwo)' != ''" />
+            <_OldContentProperty Include="GlyphGenExe" Condition="'$(GlyphGenExe)' != ''" />
+        </ItemGroup>
+    </Target>
+
     <!-- Append to BuildContent -->
     <!--
         Skipped during Visual Studio design-time / IntelliSense builds
         ('$(DesignTimeBuild)' == 'true') for the same reason the framework
-        pipeline empties its own BuildContentDependsOn: BuildTextureAtlas /
+        pipeline empties its own DotGameBuildContentDependsOn: BuildTextureAtlas /
         BuildSoundBank / BuildSpriteFont build and run the content pipeline
         build tool, which shells out to external tools (astcenc /
         glyphgen), and running them under a design-time build can stall the VS build
         system and make unrelated operations such as Clean appear to hang.
     -->
     <PropertyGroup Condition="'$(DesignTimeBuild)' != 'true'">
-        <BuildContentDependsOn>
-            $(BuildContentDependsOn);
+        <DotGameBuildContentDependsOn>
+            $(DotGameBuildContentDependsOn);
             _PrepareToolkitContentItems;
             BuildSoundBank;
             BuildTextureAtlas;
             BuildSpriteFont
-        </BuildContentDependsOn>
+        </DotGameBuildContentDependsOn>
     </PropertyGroup>
 
     <!--
@@ -341,7 +357,7 @@
                                                                             Items="@(SpriteFontContent)"
                                                                             NameMetadata="FontName"
                                                                             DescriptorExtension=".spritefont"
-                                                                            ContentOutputDir="$(ContentOutputDir)">
+                                                                            ContentOutputDir="$(DotGameContentOutputDir)">
             <Output TaskParameter="Entries" ItemName="ContentManifestEntry" />
         </_FindPagedContentManifestEntries>
         <!--
@@ -352,7 +368,7 @@
                                                                             Items="@(TextureAtlasContent)"
                                                                             NameMetadata="Name"
                                                                             DescriptorExtension=".json"
-                                                                            ContentOutputDir="$(ContentOutputDir)">
+                                                                            ContentOutputDir="$(DotGameContentOutputDir)">
             <Output TaskParameter="Entries" ItemName="ContentManifestEntry" />
         </_FindPagedContentManifestEntries>
         <ItemGroup>
@@ -391,6 +407,11 @@
         <ItemGroup Condition="'@(SoundBankContent)' != ''">
             <SoundBankContent>
                 <Compression Condition="'%(SoundBankContent.Compression)' == ''">Lossless</Compression>
+            </SoundBankContent>
+            <!-- Each compression's own settings, before the defaults fill them in -->
+            <_SoundBankContentLossySetting Include="@(SoundBankContent)" Condition="'%(SoundBankContent.Compression)' == 'Lossless' and ('%(SoundBankContent.LossyQuality)' != '' or ('%(SoundBankContent.LossyFormat)' != '' and '%(SoundBankContent.LossyFormat)' != 'Default'))" />
+            <_SoundBankContentLosslessSetting Include="@(SoundBankContent)" Condition="'%(SoundBankContent.Compression)' == 'Lossy' and '%(SoundBankContent.LosslessFormat)' != '' and '%(SoundBankContent.LosslessFormat)' != 'Default'" />
+            <SoundBankContent>
                 <LossyQuality Condition="'%(SoundBankContent.LossyQuality)' == ''">8</LossyQuality>
                 <!-- Default or none: FLAC, as the framework's SoundContent (ContentPipeline.targets) -->
                 <LosslessFormat Condition="'%(SoundBankContent.LosslessFormat)' == '' or '%(SoundBankContent.LosslessFormat)' == 'Default'">FLAC</LosslessFormat>
@@ -406,6 +427,12 @@
                 <_Opus Condition="'%(SoundBankContent.Compression)' == 'Lossy' and '%(SoundBankContent.LossyFormat)' == 'Opus' and '$(SoundContentOpusProcessorCommand)' != ''">true</_Opus>
             </SoundBankContent>
         </ItemGroup>
+        <Error Condition="'@(_SoundBankContentLossySetting)' != ''"
+                      Code="SND0004"
+                      Text="SoundBankContent item '%(_SoundBankContentLossySetting.Identity)' is Compression='Lossless' and sets LossyQuality or LossyFormat, which have no effect.  Remove them, or set Compression to Lossy." />
+        <Error Condition="'@(_SoundBankContentLosslessSetting)' != ''"
+                      Code="SND0004"
+                      Text="SoundBankContent item '%(_SoundBankContentLosslessSetting.Identity)' is Compression='Lossy' and sets LosslessFormat, which has no effect.  Remove it, or set Compression to Lossless." />
         <Error Condition="'@(_SoundBankContentBadLossyFormat)' != ''"
                       Code="SND0003"
                       Text="SoundBankContent item '%(_SoundBankContentBadLossyFormat.Identity)' has LossyFormat='%(_SoundBankContentBadLossyFormat.LossyFormat)': it can be Opus, or Default (or left out) for the platform's own." />
@@ -481,8 +508,8 @@
         <Error Condition="'@(_TextureAtlasContentLosslessGpu)' != ''"
                       Text="TextureAtlasContent item '%(_TextureAtlasContentLosslessGpu.Identity)' has GpuCompression='true' and Compression='%(_TextureAtlasContentLosslessGpu.Compression)'.  GPU formats are lossy: remove Compression, or set it to Lossy." />
         <!-- A block spanning two sprites would bleed between them: ASTC's are 4 x 4 at their smallest -->
-        <PropertyGroup Condition="'@(_TextureAtlasContentGpu)' != '' and '$(TextureAtlasPadding)' == '0'">
-            <TextureAtlasPadding>4</TextureAtlasPadding>
+        <PropertyGroup Condition="'@(_TextureAtlasContentGpu)' != '' and '$(DotGameTextureAtlasPadding)' == '0'">
+            <DotGameTextureAtlasPadding>4</DotGameTextureAtlasPadding>
         </PropertyGroup>
         <Error Condition="'@(_TextureAtlasContentInvalid)' != ''"
                       Text="TextureAtlasContent item '%(_TextureAtlasContentInvalid.Identity)' has invalid Compression='%(_TextureAtlasContentInvalid.Compression)'.  Expected 'Lossless' or 'Lossy'." />
@@ -601,7 +628,7 @@
                   this target has decided to run -->
         <WriteLinesToFile Condition="'@(TextureAtlasContent)' != ''"
                                             File="%(TextureAtlasContent._PackingOptionsFile)"
-                                            Lines="padding=$(TextureAtlasPadding);extrude=$(TextureAtlasExtrude);width=$(TextureAtlasMaxWidth);height=$(TextureAtlasMaxHeight);pot=$(TextureAtlasPowerOfTwo);square=$(TextureAtlasSquare)"
+                                            Lines="padding=$(DotGameTextureAtlasPadding);extrude=$(DotGameTextureAtlasExtrude);width=$(DotGameTextureAtlasMaxWidth);height=$(DotGameTextureAtlasMaxHeight);pot=$(DotGameTextureAtlasPowerOfTwo);square=$(DotGameTextureAtlasSquare)"
                                             Overwrite="true"
                                             WriteOnlyWhenDifferent="true" />
     </Target>
@@ -616,9 +643,9 @@
     <Target Name="BuildSoundBank"
                     DependsOnTargets="_BuildContentPipelineTasks;_ValidateSoundBankName"
                     Inputs="@(SoundBankContent);@(SoundBankContent->'%(_InputListFile)');@(SoundBankContent->'%(_EncodeTemplateFile)');$(_ToolkitContentPipelineBuildToolInputs);$(SoundBankContentProcessorDeps);$(SoundContentLosslessProcessorDeps);$(SoundContentLossyProcessorDeps)"
-                    Outputs="$(ContentOutputDir)%(SoundBankContent.OutputRelativeDir)%(SoundBankContent.Name).json"
+                    Outputs="$(DotGameContentOutputDir)%(SoundBankContent.OutputRelativeDir)%(SoundBankContent.Name).json"
                     Condition="'@(SoundBankContent)' != ''">
-        <MakeDir Directories="$(ContentOutputDir)%(SoundBankContent.OutputRelativeDir);$(ContentIntermediateDir)%(SoundBankContent.OutputRelativeDir)" />
+        <MakeDir Directories="$(DotGameContentOutputDir)%(SoundBankContent.OutputRelativeDir);$(ContentIntermediateDir)%(SoundBankContent.OutputRelativeDir)" />
         <PropertyGroup>
             <_SoundBankInputListFile>$(ContentIntermediateDir)%(SoundBankContent.OutputRelativeDir)%(SoundBankContent.Name).inputs.txt</_SoundBankInputListFile>
             <_SoundBankEncodeTemplateFile>$(ContentIntermediateDir)%(SoundBankContent.OutputRelativeDir)%(SoundBankContent.Name).encode.cmd</_SoundBankEncodeTemplateFile>
@@ -640,8 +667,8 @@
         -->
         <_TryRestoreFromContentGroupCache
             SourceFiles="@(SoundBankContent->'%(FullPath)')"
-            OutputBaseFile="$(ContentOutputDir)%(SoundBankContent.OutputRelativeDir)%(SoundBankContent.Name)"
-            CacheDir="$(ContentCacheDir)"
+            OutputBaseFile="$(DotGameContentOutputDir)%(SoundBankContent.OutputRelativeDir)%(SoundBankContent.Name)"
+            CacheDir="$(DotGameContentCacheDir)"
             CommandTemplate="%(SoundBankContent._EncodeCommandResolved)"
             ToolPaths="$(_ContentPipelineBuildToolPaths)"
             ProcessorDeps="%(SoundBankContent._ProcessorDeps)"
@@ -655,17 +682,17 @@
                           Importance="high" />
         <Exec Condition="'$(_SoundBankCacheRestored)' != 'true'"
                     WorkingDirectory="$(MSBuildProjectDirectory)"
-                    Command="$(_ToolkitContentPipelineBuildCommand) soundbank --input-list &quot;$(_SoundBankInputListFile)&quot; --output &quot;$(ContentOutputDir)%(SoundBankContent.OutputRelativeDir)%(SoundBankContent.Name).json&quot; --audio-output &quot;$(ContentOutputDir)%(SoundBankContent.OutputRelativeDir)%(SoundBankContent.Name)_0%(SoundBankContent._OutputExtension)&quot; --encode-command-file &quot;$(_SoundBankEncodeTemplateFile)&quot; --intermediate-dir &quot;$(_SoundBankIntermediateDir)&quot; --sample-rate %(SoundBankContent._SampleRate) --channels 2 --input-display-dir &quot;$(_SoundBankDisplayDir)&quot; --output-display-file &quot;%(SoundBankContent.OutputRelativeDir)%(SoundBankContent.Name).json&quot; --audio-display-file &quot;%(SoundBankContent.OutputRelativeDir)%(SoundBankContent.Name)_0%(SoundBankContent._OutputExtension)&quot; --bank-display-name &quot;%(SoundBankContent.Name)&quot;" />
+                    Command="$(_ToolkitContentPipelineBuildCommand) soundbank --input-list &quot;$(_SoundBankInputListFile)&quot; --output &quot;$(DotGameContentOutputDir)%(SoundBankContent.OutputRelativeDir)%(SoundBankContent.Name).json&quot; --audio-output &quot;$(DotGameContentOutputDir)%(SoundBankContent.OutputRelativeDir)%(SoundBankContent.Name)_0%(SoundBankContent._OutputExtension)&quot; --encode-command-file &quot;$(_SoundBankEncodeTemplateFile)&quot; --intermediate-dir &quot;$(_SoundBankIntermediateDir)&quot; --sample-rate %(SoundBankContent._SampleRate) --channels 2 --input-display-dir &quot;$(_SoundBankDisplayDir)&quot; --output-display-file &quot;%(SoundBankContent.OutputRelativeDir)%(SoundBankContent.Name).json&quot; --audio-display-file &quot;%(SoundBankContent.OutputRelativeDir)%(SoundBankContent.Name)_0%(SoundBankContent._OutputExtension)&quot; --bank-display-name &quot;%(SoundBankContent.Name)&quot;" />
         <!--
             Publish the freshly built bank (descriptor + the single _0 audio part)
             so the next clean build, branch switch, or peer machine can restore it.
         -->
         <_SaveToContentGroupCache IgnoreFolder="$(_ContentCacheIgnoreFolder)" Condition="'$(_SoundBankCacheRestored)' != 'true'"
-            OutputBaseFile="$(ContentOutputDir)%(SoundBankContent.OutputRelativeDir)%(SoundBankContent.Name)"
+            OutputBaseFile="$(DotGameContentOutputDir)%(SoundBankContent.OutputRelativeDir)%(SoundBankContent.Name)"
             Suffixes=".json"
             PageExtension="%(SoundBankContent._OutputExtension)"
             CachePath="$(_SoundBankCachePath)"
-            CacheDir="$(ContentCacheDir)" />
+            CacheDir="$(DotGameContentCacheDir)" />
     </Target>
 
     <Target Name="_ValidateTextureAtlasName"
@@ -676,27 +703,27 @@
     </Target>
 
     <PropertyGroup Label="Texture atlas packing options">
-        <!-- TexturePacker semantics: TextureAtlasPadding is the transparent
+        <!-- TexturePacker semantics: DotGameTextureAtlasPadding is the transparent
                   buffer between sprites' extruded footprints (shapePadding); the
                   per-sprite extrude band is configured separately via
-                  TextureAtlasExtrude.  Total separation between two adjacent sprite
-                  frames is TextureAtlasPadding + 2 * TextureAtlasExtrude. -->
-        <TextureAtlasPadding Condition="'$(TextureAtlasPadding)' == ''">0</TextureAtlasPadding>
-        <TextureAtlasExtrude Condition="'$(TextureAtlasExtrude)' == ''">1</TextureAtlasExtrude>
-        <TextureAtlasMaxWidth Condition="'$(TextureAtlasMaxWidth)' == ''">4096</TextureAtlasMaxWidth>
-        <TextureAtlasMaxHeight Condition="'$(TextureAtlasMaxHeight)' == ''">4096</TextureAtlasMaxHeight>
-        <TextureAtlasPowerOfTwo Condition="'$(TextureAtlasPowerOfTwo)' == ''">false</TextureAtlasPowerOfTwo>
-        <TextureAtlasSquare Condition="'$(TextureAtlasSquare)' == ''">false</TextureAtlasSquare>
-        <_TextureAtlasPowerOfTwoSwitch Condition="'$(TextureAtlasPowerOfTwo)' == 'true'">--power-of-two</_TextureAtlasPowerOfTwoSwitch>
-        <_TextureAtlasSquareSwitch Condition="'$(TextureAtlasSquare)' == 'true'">--square</_TextureAtlasSquareSwitch>
+                  DotGameTextureAtlasExtrude.  Total separation between two adjacent sprite
+                  frames is DotGameTextureAtlasPadding + 2 * DotGameTextureAtlasExtrude. -->
+        <DotGameTextureAtlasPadding Condition="'$(DotGameTextureAtlasPadding)' == ''">0</DotGameTextureAtlasPadding>
+        <DotGameTextureAtlasExtrude Condition="'$(DotGameTextureAtlasExtrude)' == ''">1</DotGameTextureAtlasExtrude>
+        <DotGameTextureAtlasMaxWidth Condition="'$(DotGameTextureAtlasMaxWidth)' == ''">4096</DotGameTextureAtlasMaxWidth>
+        <DotGameTextureAtlasMaxHeight Condition="'$(DotGameTextureAtlasMaxHeight)' == ''">4096</DotGameTextureAtlasMaxHeight>
+        <DotGameTextureAtlasPowerOfTwo Condition="'$(DotGameTextureAtlasPowerOfTwo)' == ''">false</DotGameTextureAtlasPowerOfTwo>
+        <DotGameTextureAtlasSquare Condition="'$(DotGameTextureAtlasSquare)' == ''">false</DotGameTextureAtlasSquare>
+        <_TextureAtlasPowerOfTwoSwitch Condition="'$(DotGameTextureAtlasPowerOfTwo)' == 'true'">--power-of-two</_TextureAtlasPowerOfTwoSwitch>
+        <_TextureAtlasSquareSwitch Condition="'$(DotGameTextureAtlasSquare)' == 'true'">--square</_TextureAtlasSquareSwitch>
     </PropertyGroup>
 
     <Target Name="BuildTextureAtlas"
                     DependsOnTargets="_BuildContentPipelineTasks;_ValidateTextureAtlasName"
                     Inputs="@(TextureAtlasContent);@(TextureAtlasContent->'%(_InputListFile)');@(TextureAtlasContent->'%(_EncodeTemplateFile)');@(TextureAtlasContent->'%(_PackingOptionsFile)');@(TextureAtlasContent->'%(_MetadataListFile)');@(TextureAtlasContent->'%(_MetadataFile)');$(_ToolkitContentPipelineBuildToolInputs);$(TextureAtlasContentProcessorDeps);$(TextureContentLosslessProcessorDeps);$(TextureContentNearLosslessProcessorDeps);$(TextureContentLossyProcessorDeps)"
-                    Outputs="$(ContentOutputDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name).json"
+                    Outputs="$(DotGameContentOutputDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name).json"
                     Condition="'@(TextureAtlasContent)' != ''">
-        <MakeDir Directories="$(ContentOutputDir)%(TextureAtlasContent.OutputRelativeDir);$(ContentIntermediateDir)%(TextureAtlasContent.OutputRelativeDir)" />
+        <MakeDir Directories="$(DotGameContentOutputDir)%(TextureAtlasContent.OutputRelativeDir);$(ContentIntermediateDir)%(TextureAtlasContent.OutputRelativeDir)" />
         <!--
             Remove the pages of the previous build first, as BuildSpriteFont does: a
             cache restore or rebuild may produce fewer pages, and a leftover would be
@@ -707,7 +734,7 @@
             <_TextureAtlasPagePattern>^$([System.Text.RegularExpressions.Regex]::Escape('%(TextureAtlasContent.Name)'))_[0-9]+$</_TextureAtlasPagePattern>
         </PropertyGroup>
         <ItemGroup>
-            <_TextureAtlasStalePage Include="$(ContentOutputDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name)_*%(TextureAtlasContent._OutputExtension)" />
+            <_TextureAtlasStalePage Include="$(DotGameContentOutputDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name)_*%(TextureAtlasContent._OutputExtension)" />
             <_TextureAtlasStalePage Remove="@(_TextureAtlasStalePage)"
                                                             Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('%(_TextureAtlasStalePage.Filename)', '$(_TextureAtlasPagePattern)'))" />
         </ItemGroup>
@@ -738,12 +765,12 @@
         -->
         <_TryRestoreFromContentGroupCache
             SourceFiles="@(TextureAtlasContent->'%(FullPath)');@(TextureAtlasContent->'%(_MetadataFile)'->Distinct())"
-            OutputBaseFile="$(ContentOutputDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name)"
-            CacheDir="$(ContentCacheDir)"
+            OutputBaseFile="$(DotGameContentOutputDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name)"
+            CacheDir="$(DotGameContentCacheDir)"
             CommandTemplate="%(TextureAtlasContent._EncodeCommandResolved)"
             ToolPaths="$(_ContentPipelineBuildToolPaths)"
             ProcessorDeps="%(TextureAtlasContent._ProcessorDeps)"
-            ExtraKey="version=$(ToolkitContentPipelineTextureAtlasVersion)/$(ContentPipelineTextureVersion);atlas=%(TextureAtlasContent.Name);ext=%(TextureAtlasContent._OutputExtension);pad=$(TextureAtlasPadding);extrude=$(TextureAtlasExtrude);maxw=$(TextureAtlasMaxWidth);maxh=$(TextureAtlasMaxHeight);pot=$(TextureAtlasPowerOfTwo);square=$(TextureAtlasSquare)"
+            ExtraKey="version=$(ToolkitContentPipelineTextureAtlasVersion)/$(ContentPipelineTextureVersion);atlas=%(TextureAtlasContent.Name);ext=%(TextureAtlasContent._OutputExtension);pad=$(DotGameTextureAtlasPadding);extrude=$(DotGameTextureAtlasExtrude);maxw=$(DotGameTextureAtlasMaxWidth);maxh=$(DotGameTextureAtlasMaxHeight);pot=$(DotGameTextureAtlasPowerOfTwo);square=$(DotGameTextureAtlasSquare)"
             LockTimeoutMilliseconds="$(ContentCacheLockTimeoutMilliseconds)">
             <Output TaskParameter="Restored" PropertyName="_TextureAtlasCacheRestored" />
             <Output TaskParameter="CachePath" PropertyName="_TextureAtlasCachePath" />
@@ -753,17 +780,17 @@
                           Importance="high" />
         <Exec Condition="'$(_TextureAtlasCacheRestored)' != 'true'"
                     WorkingDirectory="$(MSBuildProjectDirectory)"
-                    Command="$(_ToolkitContentPipelineBuildCommand) atlas --input-list &quot;$(_TextureAtlasInputListFile)&quot; --output &quot;$(ContentOutputDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name).json&quot; --texture-output-base &quot;$(ContentOutputDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name)&quot; --texture-output-extension &quot;%(TextureAtlasContent._OutputExtension)&quot; --encode-command-file &quot;$(_TextureAtlasEncodeTemplateFile)&quot; --intermediate-dir &quot;$(_TextureAtlasIntermediateDir)&quot; --input-display-dir &quot;$(_TextureAtlasDisplayDir)&quot; --output-display-file &quot;%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name).json&quot; --atlas-display-name &quot;%(TextureAtlasContent.Name)&quot; --padding $(TextureAtlasPadding) --extrude $(TextureAtlasExtrude) --max-width $(TextureAtlasMaxWidth) --max-height $(TextureAtlasMaxHeight) $(_TextureAtlasPowerOfTwoSwitch) $(_TextureAtlasSquareSwitch) --metadata-list &quot;%(TextureAtlasContent._MetadataListFile)&quot;" />
+                    Command="$(_ToolkitContentPipelineBuildCommand) atlas --input-list &quot;$(_TextureAtlasInputListFile)&quot; --output &quot;$(DotGameContentOutputDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name).json&quot; --texture-output-base &quot;$(DotGameContentOutputDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name)&quot; --texture-output-extension &quot;%(TextureAtlasContent._OutputExtension)&quot; --encode-command-file &quot;$(_TextureAtlasEncodeTemplateFile)&quot; --intermediate-dir &quot;$(_TextureAtlasIntermediateDir)&quot; --input-display-dir &quot;$(_TextureAtlasDisplayDir)&quot; --output-display-file &quot;%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name).json&quot; --atlas-display-name &quot;%(TextureAtlasContent.Name)&quot; --padding $(DotGameTextureAtlasPadding) --extrude $(DotGameTextureAtlasExtrude) --max-width $(DotGameTextureAtlasMaxWidth) --max-height $(DotGameTextureAtlasMaxHeight) $(_TextureAtlasPowerOfTwoSwitch) $(_TextureAtlasSquareSwitch) --metadata-list &quot;%(TextureAtlasContent._MetadataListFile)&quot;" />
         <!--
             Publish the freshly packed atlas (descriptor + every _N page) so the
             next clean build, branch switch, or peer machine can restore it.
         -->
         <_SaveToContentGroupCache IgnoreFolder="$(_ContentCacheIgnoreFolder)" Condition="'$(_TextureAtlasCacheRestored)' != 'true'"
-            OutputBaseFile="$(ContentOutputDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name)"
+            OutputBaseFile="$(DotGameContentOutputDir)%(TextureAtlasContent.OutputRelativeDir)%(TextureAtlasContent.Name)"
             Suffixes=".json"
             PageExtension="%(TextureAtlasContent._OutputExtension)"
             CachePath="$(_TextureAtlasCachePath)"
-            CacheDir="$(ContentCacheDir)" />
+            CacheDir="$(DotGameContentCacheDir)" />
     </Target>
 
     <!-- ═══════════════════════════ Fonts ═══════════════════════════ -->
@@ -786,7 +813,7 @@
         The glyphs are rendered by glyphgen (toolkit\native\glyphgen\, msdfgen + FreeType), a
         prebuilt per-RID binary checked in under toolkit\native\glyphgen\<rid>\, so building
         fonts needs no extra install beyond the tools textures already use.
-        Set GlyphGenExe to use a different binary.
+        Set DotGameGlyphGenExe to use a different binary.
     -->
 
     <PropertyGroup Label="glyphgen">
@@ -795,14 +822,14 @@
         <_GlyphGenOS Condition="'$(_GlyphGenOS)' == ''">linux</_GlyphGenOS>
         <_GlyphGenArch>x64</_GlyphGenArch>
         <_GlyphGenArch Condition="'$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">arm64</_GlyphGenArch>
-        <GlyphGenExe Condition="'$(GlyphGenExe)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../native/glyphgen/$(_GlyphGenOS)-$(_GlyphGenArch)/glyphgen$(_ExeExt)'))</GlyphGenExe>
-        <GlyphGenPath>&quot;$(GlyphGenExe)&quot;</GlyphGenPath>
+        <DotGameGlyphGenExe Condition="'$(DotGameGlyphGenExe)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../native/glyphgen/$(_GlyphGenOS)-$(_GlyphGenArch)/glyphgen$(_ExeExt)'))</DotGameGlyphGenExe>
+        <GlyphGenPath>&quot;$(DotGameGlyphGenExe)&quot;</GlyphGenPath>
     </PropertyGroup>
 
     <PropertyGroup Label="Font content options">
-        <SpriteFontAtlasMaxWidth Condition="'$(SpriteFontAtlasMaxWidth)' == ''">2048</SpriteFontAtlasMaxWidth>
-        <SpriteFontAtlasMaxHeight Condition="'$(SpriteFontAtlasMaxHeight)' == ''">2048</SpriteFontAtlasMaxHeight>
-        <SpriteFontAtlasPowerOfTwo Condition="'$(SpriteFontAtlasPowerOfTwo)' == ''">false</SpriteFontAtlasPowerOfTwo>
+        <DotGameSpriteFontAtlasMaxWidth Condition="'$(DotGameSpriteFontAtlasMaxWidth)' == ''">2048</DotGameSpriteFontAtlasMaxWidth>
+        <DotGameSpriteFontAtlasMaxHeight Condition="'$(DotGameSpriteFontAtlasMaxHeight)' == ''">2048</DotGameSpriteFontAtlasMaxHeight>
+        <DotGameSpriteFontAtlasPowerOfTwo Condition="'$(DotGameSpriteFontAtlasPowerOfTwo)' == ''">false</DotGameSpriteFontAtlasPowerOfTwo>
     </PropertyGroup>
 
     <!--
@@ -862,9 +889,9 @@
                                                   IntermediateDir="$(ContentIntermediateDir)"
                                                   EncodeCommand="$(TextureContentLosslessProcessorCommand)"
                                                   OutputExtension="$(TextureContentLosslessProcessorOutputExtension)"
-                                                  MaxWidth="$(SpriteFontAtlasMaxWidth)"
-                                                  MaxHeight="$(SpriteFontAtlasMaxHeight)"
-                                                  PowerOfTwo="$(SpriteFontAtlasPowerOfTwo)">
+                                                  MaxWidth="$(DotGameSpriteFontAtlasMaxWidth)"
+                                                  MaxHeight="$(DotGameSpriteFontAtlasMaxHeight)"
+                                                  PowerOfTwo="$(DotGameSpriteFontAtlasPowerOfTwo)">
             <Output TaskParameter="ResolvedFonts" ItemName="_ResolvedSpriteFontContent" />
         </_ResolveSpriteFontContent>
         <ItemGroup>
@@ -877,13 +904,13 @@
 
     <Target Name="BuildSpriteFont"
                     DependsOnTargets="_BuildContentPipelineTasks;_PrepareSpriteFontContentItems"
-                    Inputs="%(SpriteFontContent._SourceFiles);%(SpriteFontContent._SettingsFile);$(_ToolkitContentPipelineBuildToolInputs);$(SpriteFontContentProcessorDeps);$(TextureContentLosslessProcessorDeps);$(GlyphGenExe);$(_GlyphGenStampFile)"
-                    Outputs="$(ContentOutputDir)%(SpriteFontContent.OutputRelativeDir)%(SpriteFontContent.FontName).spritefont"
+                    Inputs="%(SpriteFontContent._SourceFiles);%(SpriteFontContent._SettingsFile);$(_ToolkitContentPipelineBuildToolInputs);$(SpriteFontContentProcessorDeps);$(TextureContentLosslessProcessorDeps);$(DotGameGlyphGenExe);$(_GlyphGenStampFile)"
+                    Outputs="$(DotGameContentOutputDir)%(SpriteFontContent.OutputRelativeDir)%(SpriteFontContent.FontName).spritefont"
                     Condition="'@(SpriteFontContent)' != ''">
-        <MakeDir Directories="$(ContentOutputDir)%(SpriteFontContent.OutputRelativeDir);$(ContentIntermediateDir)%(SpriteFontContent.OutputRelativeDir)" />
+        <MakeDir Directories="$(DotGameContentOutputDir)%(SpriteFontContent.OutputRelativeDir);$(ContentIntermediateDir)%(SpriteFontContent.OutputRelativeDir)" />
         <PropertyGroup>
             <_SpriteFontIntermediateDir>$(ContentIntermediateDir)%(SpriteFontContent.OutputRelativeDir)%(SpriteFontContent.FontName).font</_SpriteFontIntermediateDir>
-            <_SpriteFontOutputBase>$(ContentOutputDir)%(SpriteFontContent.OutputRelativeDir)%(SpriteFontContent.FontName)</_SpriteFontOutputBase>
+            <_SpriteFontOutputBase>$(DotGameContentOutputDir)%(SpriteFontContent.OutputRelativeDir)%(SpriteFontContent.FontName)</_SpriteFontOutputBase>
             <_SpriteFontPagePattern>^$([System.Text.RegularExpressions.Regex]::Escape('%(SpriteFontContent.FontName)'))_[0-9]+$</_SpriteFontPagePattern>
         </PropertyGroup>
         <!--
@@ -908,10 +935,10 @@
         <_TryRestoreFromContentGroupCache
             SourceFiles="%(SpriteFontContent._SourceFiles)"
             OutputBaseFile="$(_SpriteFontOutputBase)"
-            CacheDir="$(ContentCacheDir)"
+            CacheDir="$(DotGameContentCacheDir)"
             CommandTemplate="%(SpriteFontContent._EncodeCommandResolved)"
             ToolPaths="$(GlyphGenPath);$(_ContentPipelineBuildToolPaths)"
-            ProcessorDeps="$(SpriteFontContentProcessorDeps);$(TextureContentLosslessProcessorDeps);$(GlyphGenExe)"
+            ProcessorDeps="$(SpriteFontContentProcessorDeps);$(TextureContentLosslessProcessorDeps);$(DotGameGlyphGenExe)"
             ExtraKey="version=$(ToolkitContentPipelineSpriteFontVersion)/$(ContentPipelineTextureVersion);%(SpriteFontContent._ExtraKey)"
             LockTimeoutMilliseconds="$(ContentCacheLockTimeoutMilliseconds)">
             <Output TaskParameter="Restored" PropertyName="_SpriteFontCacheRestored" />
@@ -928,7 +955,7 @@
             Suffixes=".spritefont"
             PageExtension="%(SpriteFontContent._OutputExtension)"
             CachePath="$(_SpriteFontCachePath)"
-            CacheDir="$(ContentCacheDir)" />
+            CacheDir="$(DotGameContentCacheDir)" />
     </Target>
 
 </Project>

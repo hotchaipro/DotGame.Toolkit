@@ -90,6 +90,37 @@ public sealed class BankAndFontBuildTests
         Assert.Equal("sfx_0.wav", Assert.Single(project.Manifest(), entry => entry.Key == "sfx_0").Path);
     }
 
+    [Theory]
+    [InlineData(null, "LossyQuality", "6", "sets LossyQuality or LossyFormat")]
+    [InlineData("Lossless", "LossyFormat", "Opus", "sets LossyQuality or LossyFormat")]
+    [InlineData("Lossy", "LosslessFormat", "WAV", "sets LosslessFormat")]
+    public void Bank_WithTheOtherCompressionsSetting_FailsTheBuild(string? compression, string name, string value, string message)
+    {
+        using var project = Project();
+        ContentItem hit = AddSound(project, "hit").With(name, value);
+        if (compression != null)
+        {
+            hit.With("Compression", compression);
+        }
+
+        BuildResult build = project.Build().ShouldFail();
+
+        Assert.Contains("SND0004", build.Output, StringComparison.Ordinal);
+        Assert.Contains(message, build.Output, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Lossless", "LossyFormat", "Default")]
+    [InlineData("Lossy", "LosslessFormat", "Default")]
+    [InlineData("Lossy", "LossyQuality", "6")]
+    public void Bank_WithItsOwnCompressionsSetting_OrADefaultFormat_Builds(string compression, string name, string value)
+    {
+        using var project = Project();
+        AddSound(project, "hit").With("Compression", compression).With(name, value);
+
+        project.Build().ShouldSucceed();
+    }
+
     [Fact]
     public void Bank_WithNoName_IsCalledSoundbank()
     {
@@ -246,12 +277,12 @@ public sealed class BankAndFontBuildTests
         AddFont(project);
         string shipped = ToolkitPaths.GlyphGen;
         string first = CopyTool(shipped, Path.Combine(project.Root, "first"), daysOld: 20);
-        project.Properties["GlyphGenExe"] = first;
-        project.Properties["ContentCacheEnabled"] = "false";
+        project.Properties["DotGameGlyphGenExe"] = first;
+        project.Properties["DotGameContentCacheEnabled"] = "false";
         project.Build().ShouldSucceed();
         Assert.Empty(project.Build().ShouldSucceed().Calls);
 
-        project.Properties["GlyphGenExe"] = CopyTool(shipped, samePath ? Path.GetDirectoryName(first)! : Path.Combine(project.Root, "second"), daysOld: 10);
+        project.Properties["DotGameGlyphGenExe"] = CopyTool(shipped, samePath ? Path.GetDirectoryName(first)! : Path.Combine(project.Root, "second"), daysOld: 10);
 
         Assert.Single(project.Build().ShouldSucceed().CallsOf("texture"));
         Assert.Empty(project.Build().ShouldSucceed().Calls);
@@ -266,7 +297,7 @@ public sealed class BankAndFontBuildTests
         string sprite = project.WriteSource("sprites/a.png", "");
         Images.Rectangle(4, 4, 200, 1, 1).SavePng(sprite);
         project.AddItem("TextureAtlasContent", "sprites/a.png", "Content\\a.png").With("Name", "ui");
-        project.Properties["ContentCacheEnabled"] = "false";
+        project.Properties["DotGameContentCacheEnabled"] = "false";
         string shipped = Path.Combine(AppContext.BaseDirectory, "DotGame.Toolkit.ContentPipeline.BuildTool.dll");
         project.Properties["ToolkitContentPipelineBuildTool"] = CopyTool(shipped, Path.Combine(project.Root, "first"), daysOld: 20);
         project.Build().ShouldSucceed();

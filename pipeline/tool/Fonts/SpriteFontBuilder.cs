@@ -325,7 +325,7 @@ internal static class SpriteFontBuilder
             if (glyph.Width + (2 * GlyphGutter) > options.MaxPageWidth || glyph.Height + (2 * GlyphGutter) > options.MaxPageHeight)
             {
                 throw new InvalidOperationException(string.Format(CultureInfo.InvariantCulture,
-                    "Glyph U+{0:X4} ({1}x{2}) does not fit in a {3}x{4} atlas page; reduce Size or raise SpriteFontAtlasMaxWidth/SpriteFontAtlasMaxHeight.",
+                    "Glyph U+{0:X4} ({1}x{2}) does not fit in a {3}x{4} atlas page; reduce Size or raise DotGameSpriteFontAtlasMaxWidth/DotGameSpriteFontAtlasMaxHeight.",
                     glyph.CodePoint, glyph.Width, glyph.Height, options.MaxPageWidth, options.MaxPageHeight));
             }
         }

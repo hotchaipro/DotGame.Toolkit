@@ -35,8 +35,8 @@ public sealed class RealToolkitToolTests
     public void Atlas_OnDesktop_NeedsNoExternalTool_AndMatchesTheGolden()
     {
         using var project = RealProject();
-        project.Properties["TextureAtlasMaxWidth"] = "256";
-        project.Properties["TextureAtlasMaxHeight"] = "256";
+        project.Properties["DotGameTextureAtlasMaxWidth"] = "256";
+        project.Properties["DotGameTextureAtlasMaxHeight"] = "256";
         foreach ((string name, RgbaImage image) in new[] { ("a", Images.Sample(9, 7)), ("b", Images.Sample(4, 11)), ("c", Images.Rectangle(6, 6, 200, 100, 50, left: 1, top: 1, right: 5, bottom: 4)) })
         {
             string path = Path.Combine(project.ProjectDir, "sprites", name + ".png");
@@ -138,9 +138,9 @@ public sealed class RealToolkitToolTests
         string spirv2dxil = RealTools.Spirv2Dxil();
         using var project = RealProject();
         project.Properties["FFmpegExe"] = ffmpeg;
-        project.Properties["SlangCExe"] = slangc;
-        project.Properties["SpirvCrossExe"] = spirvCross;
-        project.Properties["Spirv2DxilExe"] = spirv2dxil;
+        project.Properties["DotGameSlangCExe"] = slangc;
+        project.Properties["DotGameSpirvCrossExe"] = spirvCross;
+        project.Properties["DotGameSpirv2DxilExe"] = spirv2dxil;
         string font = Path.Combine(ToolkitPaths.Root, "sample", "Content", "Fonts", "Inter-Medium.ttf");
         project.AddItem("SpriteFontContent", font, "Content\\Fonts\\Inter-Medium.ttf")
             .With("Name", "Body")

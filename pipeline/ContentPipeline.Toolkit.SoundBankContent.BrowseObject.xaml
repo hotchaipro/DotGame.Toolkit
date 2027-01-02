@@ -42,14 +42,14 @@
 
   <IntProperty Name="LossyQuality"
                DisplayName="Lossy Quality"
-               Description="Quality scale 1..10 (default 8) used by Lossy compression. Ignored when Compression=Lossless."
+               Description="Quality scale 1..10 (default 8) for Lossy compression only: an error when Compression=Lossless."
                Category="ContentPipeline"
                MinValue="1"
                MaxValue="10" />
 
   <EnumProperty Name="LosslessFormat"
                 DisplayName="Lossless Format"
-                Description="FLAC (Default): about half the download, decoded as it loads, or WAV, read as it is. Ignored when Compression=Lossy."
+                Description="FLAC (Default): about half the download, decoded as it loads, or WAV, read as it is. For Lossless compression only: an error when Compression=Lossy."
                 Category="ContentPipeline">
     <EnumValue Name="Default" DisplayName="Default" IsDefault="true" />
     <EnumValue Name="WAV" DisplayName="WAV" />
@@ -58,7 +58,7 @@
 
   <EnumProperty Name="LossyFormat"
                 DisplayName="Lossy Format"
-                Description="The platform's own lossy format (default: Opus on the web, desktop and Android, AAC on iOS), or Opus on every platform: smaller than AAC, but iOS decodes it with more CPU. Ignored when Compression=Lossless."
+                Description="The platform's own lossy format (default: Opus on the web, desktop and Android, AAC on iOS), or Opus on every platform: smaller than AAC, but iOS decodes it with more CPU. For Lossy compression only: an error when Compression=Lossless."
                 Category="ContentPipeline">
     <EnumValue Name="Default" DisplayName="Default" IsDefault="true" />
     <EnumValue Name="Opus" DisplayName="Opus" />
