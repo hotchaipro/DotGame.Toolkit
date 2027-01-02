@@ -23,6 +23,10 @@ protected override async Task OnStart()
 }
 ```
 
+A bank is lossless FLAC by default. `LosslessFormat="WAV"` makes it WAV, and `Compression="Lossy"` makes it
+smaller, with a `LossyQuality` from 1 to 10 (8 by default) and, for Opus on iOS too, `LossyFormat="Opus"`.
+Setting one compression's quality or format on a bank of the other is an error.
+
 In Visual Studio, the [DotGame Toolkit extension](../../vs/README.md) shows a bank's settings in its
 folder's Properties window, and writes them to the item that includes the folder's sounds.
 

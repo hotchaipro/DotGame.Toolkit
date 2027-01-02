@@ -178,7 +178,7 @@ public sealed class SoundBankFolderExtender : ContentFolderExtender
 
     [Category(Category)]
     [DisplayName("Lossy Quality")]
-    [Description("Quality scale 1..10 (default 8) used by Lossy compression. Ignored when Compression is Lossless.")]
+    [Description("Quality scale 1..10 (default 8) for Lossy compression only.")]
     [TypeConverter(typeof(QualityConverter))]
     public string LossyQuality
     {
@@ -188,7 +188,7 @@ public sealed class SoundBankFolderExtender : ContentFolderExtender
 
     [Category(Category)]
     [DisplayName("Lossless Format")]
-    [Description("WAV (default), read as it is, or FLAC: about half the size, but decoded as it loads. Ignored when Compression is Lossy.")]
+    [Description("FLAC (Default): about half the download, decoded as it loads, or WAV, read as it is. For Lossless compression only.")]
     [TypeConverter(typeof(LosslessFormatConverter))]
     public string LosslessFormat
     {
@@ -198,7 +198,7 @@ public sealed class SoundBankFolderExtender : ContentFolderExtender
 
     [Category(Category)]
     [DisplayName("Lossy Format")]
-    [Description("The platform's own lossy format (default: Opus on the web, desktop and Android, AAC on iOS), or Opus on every platform: smaller than AAC, but iOS decodes it with more CPU. Ignored when Compression is Lossless.")]
+    [Description("The platform's own lossy format (default: Opus on the web, desktop and Android, AAC on iOS), or Opus on every platform: smaller than AAC, but iOS decodes it with more CPU. For Lossy compression only.")]
     [TypeConverter(typeof(LossyFormatConverter))]
     public string LossyFormat
     {

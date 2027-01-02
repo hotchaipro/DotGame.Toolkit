@@ -90,6 +90,37 @@ public sealed class BankAndFontBuildTests
         Assert.Equal("sfx_0.wav", Assert.Single(project.Manifest(), entry => entry.Key == "sfx_0").Path);
     }
 
+    [Theory]
+    [InlineData(null, "LossyQuality", "6", "sets LossyQuality or LossyFormat")]
+    [InlineData("Lossless", "LossyFormat", "Opus", "sets LossyQuality or LossyFormat")]
+    [InlineData("Lossy", "LosslessFormat", "WAV", "sets LosslessFormat")]
+    public void Bank_WithTheOtherCompressionsSetting_FailsTheBuild(string? compression, string name, string value, string message)
+    {
+        using var project = Project();
+        ContentItem hit = AddSound(project, "hit").With(name, value);
+        if (compression != null)
+        {
+            hit.With("Compression", compression);
+        }
+
+        BuildResult build = project.Build().ShouldFail();
+
+        Assert.Contains("SND0004", build.Output, StringComparison.Ordinal);
+        Assert.Contains(message, build.Output, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Lossless", "LossyFormat", "Default")]
+    [InlineData("Lossy", "LosslessFormat", "Default")]
+    [InlineData("Lossy", "LossyQuality", "6")]
+    public void Bank_WithItsOwnCompressionsSetting_OrADefaultFormat_Builds(string compression, string name, string value)
+    {
+        using var project = Project();
+        AddSound(project, "hit").With("Compression", compression).With(name, value);
+
+        project.Build().ShouldSucceed();
+    }
+
     [Fact]
     public void Bank_WithNoName_IsCalledSoundbank()
     {

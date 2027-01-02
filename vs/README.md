@@ -43,7 +43,8 @@ so a wildcard stays a wildcard:
 - Setting a value to the pipeline's default removes it from the project file.
 - The setting is removed from `Update` elements that set it on the folder's items, so the folder's value
   is the one that counts.
-- Switching an atlas's Compression removes the other compression's quality, which would be an error.
+- Switching an atlas's or bank's Compression removes the other compression's settings, such as its quality,
+  which would be an error.
 - A setting whose items differ shows blank. Setting it makes them the same.
 - The extension refuses a change, and says why, when it would reach beyond the folder: an element that
   also includes items of other folders, an `Update` that also sets other folders' items, or items

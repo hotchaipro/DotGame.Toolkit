@@ -391,6 +391,11 @@
         <ItemGroup Condition="'@(SoundBankContent)' != ''">
             <SoundBankContent>
                 <Compression Condition="'%(SoundBankContent.Compression)' == ''">Lossless</Compression>
+            </SoundBankContent>
+            <!-- Each compression's own settings, before the defaults fill them in -->
+            <_SoundBankContentLossySetting Include="@(SoundBankContent)" Condition="'%(SoundBankContent.Compression)' == 'Lossless' and ('%(SoundBankContent.LossyQuality)' != '' or ('%(SoundBankContent.LossyFormat)' != '' and '%(SoundBankContent.LossyFormat)' != 'Default'))" />
+            <_SoundBankContentLosslessSetting Include="@(SoundBankContent)" Condition="'%(SoundBankContent.Compression)' == 'Lossy' and '%(SoundBankContent.LosslessFormat)' != '' and '%(SoundBankContent.LosslessFormat)' != 'Default'" />
+            <SoundBankContent>
                 <LossyQuality Condition="'%(SoundBankContent.LossyQuality)' == ''">8</LossyQuality>
                 <!-- Default or none: FLAC, as the framework's SoundContent (ContentPipeline.targets) -->
                 <LosslessFormat Condition="'%(SoundBankContent.LosslessFormat)' == '' or '%(SoundBankContent.LosslessFormat)' == 'Default'">FLAC</LosslessFormat>
@@ -406,6 +411,12 @@
                 <_Opus Condition="'%(SoundBankContent.Compression)' == 'Lossy' and '%(SoundBankContent.LossyFormat)' == 'Opus' and '$(SoundContentOpusProcessorCommand)' != ''">true</_Opus>
             </SoundBankContent>
         </ItemGroup>
+        <Error Condition="'@(_SoundBankContentLossySetting)' != ''"
+                      Code="SND0004"
+                      Text="SoundBankContent item '%(_SoundBankContentLossySetting.Identity)' is Compression='Lossless' and sets LossyQuality or LossyFormat, which have no effect.  Remove them, or set Compression to Lossy." />
+        <Error Condition="'@(_SoundBankContentLosslessSetting)' != ''"
+                      Code="SND0004"
+                      Text="SoundBankContent item '%(_SoundBankContentLosslessSetting.Identity)' is Compression='Lossy' and sets LosslessFormat, which has no effect.  Remove it, or set Compression to Lossless." />
         <Error Condition="'@(_SoundBankContentBadLossyFormat)' != ''"
                       Code="SND0003"
                       Text="SoundBankContent item '%(_SoundBankContentBadLossyFormat.Identity)' has LossyFormat='%(_SoundBankContentBadLossyFormat.LossyFormat)': it can be Opus, or Default (or left out) for the platform's own." />

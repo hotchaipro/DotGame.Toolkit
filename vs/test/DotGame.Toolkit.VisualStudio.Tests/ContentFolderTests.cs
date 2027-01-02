@@ -179,6 +179,24 @@ public sealed class ContentFolderTests : IDisposable
         Assert.Equal(["LinkBase", "Compression"], project.Xml.Items.Single().Metadata.Select(metadata => metadata.Name));
     }
 
+    [Theory]
+    [InlineData("<LosslessFormat>WAV</LosslessFormat>", "Lossy", "LinkBase Compression")]
+    [InlineData("<Compression>Lossy</Compression><LossyQuality>6</LossyQuality><LossyFormat>Opus</LossyFormat>", "Lossless", "LinkBase")]
+    public void SwitchingABanksCompressionDropsTheOtherSettings(string settings, string compression, string expected)
+    {
+        Project project = this.Load($"""
+            <SoundBankContent Include="..\Content\Sounds\*.wav">
+                <LinkBase>Content\Sounds</LinkBase>
+                {settings}
+            </SoundBankContent>
+            """);
+        ContentFolder folder = ContentFolder.Find(project, ContentGroupKind.SoundBank, @"Content\Sounds")!;
+
+        folder.SetValue("Compression", compression);
+
+        Assert.Equal(expected.Split(' '), project.Xml.Items.Single().Metadata.Select(metadata => metadata.Name));
+    }
+
     [Fact]
     public void RefusesAnElementThatAlsoMakesOtherFoldersItems()
     {

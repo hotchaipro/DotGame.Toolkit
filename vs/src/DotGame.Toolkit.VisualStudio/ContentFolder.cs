@@ -156,13 +156,16 @@ internal sealed class ContentFolder
             RemoveMetadata(element, name);
         }
 
-        // A lossless atlas can't have LossyQuality, nor a lossy one LosslessQuality: drop the other one's quality
-        if (this.Kind == ContentGroupKind.TextureAtlas && string.Equals(name, "Compression", StringComparison.OrdinalIgnoreCase))
+        // The pipeline refuses a lossy setting on a lossless atlas or bank, and the other way around: drop them
+        if (string.Equals(name, "Compression", StringComparison.OrdinalIgnoreCase))
         {
-            string other = string.Equals(value, "Lossy", StringComparison.OrdinalIgnoreCase) ? "LosslessQuality" : "LossyQuality";
-            foreach (ProjectItemElement element in this.IncludeElements().Concat(this.UpdateElements(other)))
+            string prefix = string.Equals(value, "Lossy", StringComparison.OrdinalIgnoreCase) ? "Lossless" : "Lossy";
+            foreach (string other in this.Kind.Defaults.Keys.Where(key => key.StartsWith(prefix, StringComparison.Ordinal)))
             {
-                RemoveMetadata(element, other);
+                foreach (ProjectItemElement element in this.IncludeElements().Concat(this.UpdateElements(other)))
+                {
+                    RemoveMetadata(element, other);
+                }
             }
         }
     }

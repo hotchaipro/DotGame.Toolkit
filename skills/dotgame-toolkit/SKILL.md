@@ -59,7 +59,7 @@ Without it, loads fail with "No content loader is registered for ...".
 - In a web head, `Link`s start with `wwwroot\`, as for framework items.
 - Atlas packing properties: `TextureAtlasPadding` (default 0; raise it if neighbors bleed, which lossy atlases make likelier), `TextureAtlasExtrude`, `TextureAtlasMaxWidth`/`MaxHeight` (default 4096), `TextureAtlasPowerOfTwo`, `TextureAtlasSquare`. Font atlases: `SpriteFontAtlasMaxWidth`/`MaxHeight` (default 2048).
 - The packing, concatenation, and font rendering run in the toolkit's build tool (from the package, prebuilt; from source, built on demand). `ToolkitContentPipelineBuildTool` points at another build; `GlyphGenExe` at another glyph renderer.
-- Errors: `SND0002` (bad `LosslessFormat`) and `SND0003` (bad `LossyFormat`) as for framework sounds; an invalid `Compression` names the item.
+- Errors: `SND0002` (bad `LosslessFormat`) and `SND0003` (bad `LossyFormat`) as for framework sounds; `SND0004`, a lossy setting on a lossless bank or the other way around; an invalid `Compression` names the item.
 
 ## Fonts and text
 
