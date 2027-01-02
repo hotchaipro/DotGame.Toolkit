@@ -26,13 +26,13 @@
     <ItemGroup Label="Content">
         <!-- PxRange: room in the distance field for the outlines, shadows and glows the sample draws (an effect reaches at most half of it) -->
         <SpriteFontContent Include="..\Content\Fonts\*.ttf" PxRange="12">
-            <LinkBase>wwwroot\Content\Fonts</LinkBase>
+            <LinkBase>Content\Fonts</LinkBase>
         </SpriteFontContent>
         <TextureAtlasContent Include="..\Content\Sprites\*.png">
-            <LinkBase>wwwroot\Content\Sprites</LinkBase>
+            <LinkBase>Content\Sprites</LinkBase>
         </TextureAtlasContent>
         <SoundBankContent Include="..\Content\Sounds\*.wav">
-            <LinkBase>wwwroot\Content\Sounds</LinkBase>
+            <LinkBase>Content\Sounds</LinkBase>
         </SoundBankContent>
     </ItemGroup>
 
